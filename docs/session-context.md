@@ -8,7 +8,7 @@
   - 2a: aviso «Sin actualizar» por día, zona del servidor, zona normalizada en la caché, estado desconocido impide el respaldo 3, escudos corruptos descartados.
   - 2b: panel «Mis ligas» (añadir, quitar, subir/bajar, restablecer) en localStorage.
   - 2c: `/api/equipos` (ESPN teams, caché 24 h) y buscador de favoritos con ★.
-- Acceso desde el móvil: el servidor de desarrollo escucha solo en localhost. Se usó un reenvío socat del puerto 4322 al 4321 y una regla ufw para la LAN.
+- Acceso desde el móvil (pendiente, aplazado por Piero): el servidor de desarrollo escucha solo en localhost. Opción probada: `socat TCP-LISTEN:4322,bind=192.168.1.57,fork,reuseaddr TCP:127.0.0.1:4321`; falta abrir el puerto con `pkexec ufw allow from 192.168.1.0/24 to any port 4322 proto tcp` (el diálogo de polkit caducó dos veces).
 
 ## Verificación
 
