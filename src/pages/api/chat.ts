@@ -43,10 +43,15 @@ export const POST: APIRoute = async ({ request }) => {
     ahora: Date.now(),
     misLigas: limpiarLigas(cuerpo.misLigas),
   };
+  if (!env.AI) return json({ error: "El chat no está disponible ahora" }, 503);
   try {
     const r = await responder(pregunta, limpiarHistorial(cuerpo.historial), ctx, env.AI);
     return json({
-      texto: r.texto,
+      // El modelo pequeño a veces mezcla markdown o caracteres chinos y japoneses: se quitan.
+      texto: r.texto
+        .replace(/\*\*|__|^#+\s*|^\s*[-*]\s+/gm, "")
+        .replace(/[\u3040-\u30ff\u3400-\u9fff\uff00-\uffef]+/g, "")
+        .replace(/ {2,}/g, " "),
       partidos: r.partidos,
       total: r.total,
       fuente: "ESPN",

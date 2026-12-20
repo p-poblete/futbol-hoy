@@ -7,6 +7,9 @@ import {
   MAX_LLAMADAS_VUELTA,
   construirSystem,
   definirHerramientas,
+  diaHumano,
+  equipoEnPregunta,
+  resolverApodo,
   ejecutarHerramienta,
   fechasDisponibles,
   limpiarHistorial,
@@ -80,7 +83,7 @@ describe("fechas", () => {
 
   it("el esquema de fecha es un enum de las fechas válidas y es estricto", () => {
     const t = definirHerramientas(AHORA, "America/Lima");
-    expect(t.map((x) => x.function.name)).toEqual(["partidos_por_fecha", "proximos_de_equipo"]);
+    expect(t.map((x) => x.function.name)).toEqual(["partidos_por_fecha", "proximos_de_equipo", "proximos_de_liga"]);
     for (const x of t) expect(x).toMatchObject({ type: "function", function: { parameters: { additionalProperties: false } } });
     const props = t[0]!.function.parameters.properties as { fecha: { enum: string[] } };
     expect(props.fecha.enum).toContain("2026-12-20");
@@ -88,6 +91,18 @@ describe("fechas", () => {
 });
 
 describe("partidos_por_fecha", () => {
+  it("«todas» se ignora si la pregunta no la pidió (permitirTodas false)", async () => {
+    const r = await ejecutarHerramienta("partidos_por_fecha", { fecha: "2026-12-20", liga: "todas" }, ctx({ permitirTodas: false }));
+    expect(r.partidos.map((p) => p.id)).toEqual(["h1", "h3"]);
+    const t = await ejecutarHerramienta("partidos_por_fecha", { fecha: "2026-12-20", liga: "todas" }, ctx());
+    expect(t.partidos.map((p) => p.id)).toContain("h2");
+  });
+
+  it("un partido por jugar no lleva marcador para el modelo", async () => {
+    const r = await ejecutarHerramienta("partidos_por_fecha", { fecha: "2026-12-20" }, ctx());
+    expect(JSON.parse(r.texto).partidos[0].marcador).toBeNull();
+  });
+
   it("solo el día local, filtrado por Mis ligas y ordenado por hora", async () => {
     const r = await ejecutarHerramienta("partidos_por_fecha", { fecha: "2026-12-20" }, ctx());
     expect(r.partidos.map((p) => p.id)).toEqual(["h1", "h3"]); // sin ayer, sin Perú, sin mañana
@@ -120,10 +135,76 @@ describe("partidos_por_fecha", () => {
   });
 });
 
+describe("«todas» desde responder", () => {
+  const run = (pregunta: string) => {
+    const fn = vi.fn()
+      .mockResolvedValueOnce({ choices: [{ message: { content: null, tool_calls: [{ id: "t", type: "function", function: { name: "partidos_por_fecha", arguments: '{"fecha":"2026-12-20","liga":"todas"}' } }] }, finish_reason: "tool_calls" }] })
+      .mockResolvedValueOnce({ choices: [{ message: { content: "ok" }, finish_reason: "stop" }] });
+    return responder(pregunta, [], ctx(), { run: fn as never });
+  };
+  it("sin pedirlo se queda en Mis ligas; «todas las ligas» las abre", async () => {
+    expect((await run("¿qué hay todo el día de hoy?")).partidos.map((p) => p.id)).toEqual(["h1", "h3"]);
+    expect((await run("partidos de todas las ligas")).partidos.map((p) => p.id)).toContain("h2");
+  });
+});
+
+describe("tarjetas con varias fechas", () => {
+  it("cada partidos_por_fecha sustituye las tarjetas de la anterior", async () => {
+    const fn = vi.fn()
+      .mockResolvedValueOnce({ choices: [{ message: { content: null, tool_calls: [
+        { id: "a", type: "function", function: { name: "partidos_por_fecha", arguments: '{"fecha":"2026-12-20"}' } },
+        { id: "b", type: "function", function: { name: "partidos_por_fecha", arguments: '{"fecha":"2026-12-21"}' } },
+      ] }, finish_reason: "tool_calls" }] })
+      .mockResolvedValueOnce({ choices: [{ message: { content: "ok" }, finish_reason: "stop" }] });
+    const r = await responder("¿y mañana?", [{ rol: "user", texto: "¿qué hay hoy?" }], ctx(), { run: fn as never });
+    expect(r.partidos.map((p) => p.id)).toEqual(["sig"]);
+    expect(r.total).toBe(1);
+  });
+
+  it("una fecha sin partidos también vacía las tarjetas de la anterior", async () => {
+    const fn = vi.fn()
+      .mockResolvedValueOnce({ choices: [{ message: { content: null, tool_calls: [
+        { id: "a", type: "function", function: { name: "partidos_por_fecha", arguments: '{"fecha":"2026-12-20"}' } },
+        { id: "b", type: "function", function: { name: "partidos_por_fecha", arguments: '{"fecha":"2026-12-24"}' } },
+      ] }, finish_reason: "tool_calls" }] })
+      .mockResolvedValueOnce({ choices: [{ message: { content: "ok" }, finish_reason: "stop" }] });
+    const r = await responder("¿y el jueves?", [], ctx(), { run: fn as never });
+    expect(r.partidos).toEqual([]);
+    expect(r.total).toBe(0);
+  });
+});
+
+describe("diaHumano", () => {
+  it("hoy, mañana, ayer y día de la semana", () => {
+    expect(diaHumano("2026-12-20", "2026-12-20")).toBe("hoy");
+    expect(diaHumano("2026-12-21", "2026-12-20")).toBe("mañana");
+    expect(diaHumano("2026-12-19", "2026-12-20")).toBe("ayer");
+    expect(diaHumano("2026-12-23", "2026-12-20")).toBe("el miércoles 23");
+  });
+});
+
+describe("proximos_de_liga", () => {
+  it("próximos de la liga en orden, sin otras ligas ni el de ayer", async () => {
+    const r = await ejecutarHerramienta("proximos_de_liga", { liga: "premier" }, ctx());
+    expect(r.partidos.map((p) => p.id)).toEqual(["h1", "sig"]);
+    expect(JSON.parse(r.texto)).toMatchObject({ total: 2, proximos: [{ fecha: "2026-12-20", hora: "09:00" }, { fecha: "2026-12-21" }] });
+  });
+
+  it("liga desconocida → error", async () => {
+    expect((await ejecutarHerramienta("proximos_de_liga", { liga: "xx" }, ctx())).esError).toBe(true);
+  });
+});
+
 describe("proximos_de_equipo", () => {
   const listaEquipos = {
     sports: [{ leagues: [{ teams: [
       { team: { id: "a", displayName: "Equipo a" } },
+      { team: { id: "g", displayName: "Gamma FC" } },
+      { team: { id: "atm", displayName: "Atlético Madrid" } },
+      { team: { id: "acm", displayName: "AC Milan" } },
+      { team: { id: "int", displayName: "Internazionale" } },
+      { team: { id: "mia", displayName: "Inter Miami CF" } },
+      { team: { id: "boc", displayName: "Boca Juniors" } },
       { team: { id: "g", displayName: "Gamma FC" } },
       { team: { id: "x1", displayName: "Real Uno" } },
       { team: { id: "x2", displayName: "Real Dos" } },
@@ -136,6 +217,64 @@ describe("proximos_de_equipo", () => {
     const j = JSON.parse(r.texto);
     expect(j).toMatchObject({ equipo: "Equipo a", juegaHoy: true });
     expect(r.partidos.map((p) => p.id)).toContain("h1");
+  });
+
+  it("resumen redactado en código: no juega hoy y su próximo partido", async () => {
+    const r = await ejecutarHerramienta("proximos_de_equipo", { equipo: "Gamma" }, ctx({ fetchFn }));
+    expect(JSON.parse(r.texto).resumen).toBe("Gamma FC no juega hoy. Su próximo partido: Equipo a vs Equipo g mañana a las 14:00 (eng.1).");
+  });
+
+  it("detecta el equipo nombrado en la pregunta (nombre completo, sin mayúsculas ni tildes)", async () => {
+    expect(await equipoEnPregunta("¿cuándo juega el gamma fc?", ctx({ fetchFn }))).toBe("Gamma FC");
+    expect(await equipoEnPregunta("¿qué partidos hay hoy?", ctx({ fetchFn }))).toBeNull();
+    expect(await equipoEnPregunta("resultado del Atlético de Madrid", ctx({ fetchFn }))).toBe("Atlético Madrid");
+  });
+
+  it("apodos: Milan, Inter de Milán e Inter Miami no se confunden", async () => {
+    expect(await equipoEnPregunta("¿el Milan ganó?", ctx({ fetchFn }))).toBe("AC Milan");
+    expect(await equipoEnPregunta("¿juega el Inter de Milán?", ctx({ fetchFn }))).toBe("Internazionale");
+    expect(await equipoEnPregunta("¿y el Inter Miami?", ctx({ fetchFn }))).toBe("Inter Miami CF");
+    expect(await equipoEnPregunta("se dice de boca en boca", ctx({ fetchFn }))).toBeNull();
+    expect(resolverApodo("PSG")).toBe("Paris Saint-Germain");
+    expect(resolverApodo("Barça")).toBe("Barcelona");
+  });
+
+  it("si la pregunta nombra un equipo, el agente consulta antes de llamar al modelo", async () => {
+    const run = vi.fn(async () => ({ choices: [{ message: { content: "Gamma FC no juega hoy." }, finish_reason: "stop" }] }) as never);
+    const r = await responder("¿Gamma FC juega hoy?", [], ctx({ fetchFn }), { run });
+    expect(r.partidos.map((p) => p.id)).toEqual(["sig"]);
+    const mensajes = (run.mock.calls[0] as unknown as [string, { messages: { role: string }[] }])[1].messages;
+    expect(mensajes.at(-1)).toMatchObject({ role: "tool" });
+  });
+
+  it("último resultado de ayer como tarjeta; un aplazado no cuenta como resultado", async () => {
+    const fin = (id: string, inicio: string, codigo: string, gl: number | null) => ({ ...partido(id, inicio, "eng.1", "g", "z", codigo), local: eq("g", gl), visitante: eq("z", gl) });
+    const prov: Proveedor = { partidosDelDia: vi.fn(async () => [
+      fin("ayerG", "2026-12-19T20:00:00.000Z", "STATUS_FULL_TIME", 1),
+      fin("aplz", "2026-12-20T15:00:00.000Z", "STATUS_POSTPONED", null),
+      partido("sig", "2026-12-21T19:00:00.000Z", "eng.1", "a", "g"),
+    ]) };
+    const r = await ejecutarHerramienta("proximos_de_equipo", { equipo: "Gamma" }, ctx({ fetchFn, proveedor: prov }));
+    expect(r.partidos.map((p) => p.id)).toEqual(["ayerG", "sig"]);
+    expect(JSON.parse(r.texto).resumen).toMatch(/^Último resultado: Equipo g 1-1 Equipo z, ayer, finalizado/);
+  });
+
+  it("empate de nombre exacto: gana el equipo de una liga de «Mis ligas», aunque esté en varias", async () => {
+    const lista = { sports: [{ leagues: [{ teams: [{ team: { id: "d1", displayName: "Delta" } }] }] }] };
+    const otra = { sports: [{ leagues: [{ teams: [{ team: { id: "d2", displayName: "Delta" } }] }] }] };
+    // La primera competición del catálogo devuelve d1 y el resto d2.
+    let n = 0;
+    const f = (async () => new Response(JSON.stringify(n++ === 0 ? lista : otra))) as unknown as typeof fetch;
+    const { CATALOGO } = await import("../src/lib/catalogo");
+    const r = await ejecutarHerramienta("proximos_de_equipo", { equipo: "Delta" }, ctx({ fetchFn: f, misLigas: [CATALOGO[0]!.id] }));
+    expect(JSON.parse(r.texto).ambiguo).toBeUndefined();
+    expect(JSON.parse(r.texto).equipo).toBe("Delta");
+  });
+
+  it("si el modelo responde vacío, se usa la frase redactada por el código", async () => {
+    const run = vi.fn(async () => ({ choices: [{ message: { content: "" }, finish_reason: "stop" }] }) as never);
+    const r = await responder("¿Gamma FC juega hoy?", [], ctx({ fetchFn }), { run });
+    expect(r.texto).toMatch(/^Gamma FC no juega hoy\./);
   });
 
   it("equipo sin partido hoy: juegaHoy false y su próximo partido", async () => {
