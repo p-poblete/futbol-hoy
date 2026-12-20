@@ -2,7 +2,7 @@
 
 > Fase 1 (Elefante) del Método de trabajo con IA. Lo que no esté aquí no existe para el pez dorado.
 
-Versión: 0.7 · Fecha: 2026-12-20 · Estado: revisada (pez dorado 1), lista para el corte 1
+Versión: 0.8 · Fecha: 2026-12-20 · Estado: cortes 1–3 hechos; revisada (pez dorado 2, operación), lista para el corte 3b
 
 ## 1. Encuadre
 
@@ -59,7 +59,7 @@ Al buscar en Google «partidos de hoy», aparecen los partidos finalizados de ay
   - Chat web: pregunta libre → respuesta breve + tarjetas de partidos con el mismo formato que la portada. El cliente envía «Mis ligas» y la zona horaria. Si la pregunta no nombra una liga, se usan las de «Mis ligas». Se muestran como máximo 10 tarjetas, con un enlace a la portada para ver el resto.
   - Agente con herramientas: `partidos_por_fecha`, `partido_en_vivo`, `tabla_posiciones`, `proximos_de_equipo`. El modelo nunca inventa datos: solo responde con lo que devuelven las herramientas y cita la hora de actualización.
   - Caché de respuestas de la fuente de datos.
-  - Todo se ejecuta en local hasta el último corte. La publicación es una decisión aparte, que se toma después.
+  - Todo se ejecuta en local hasta el último corte. La publicación es una decisión aparte, que se toma después. Excepción: desde el corte 3b el chat usa Workers AI en remoto también en local, así que el desarrollo necesita la cuenta de Cloudflare con sesión iniciada y gasta la misma cuota diaria que el chat publicado.
   - Conjunto de evaluación automatizado (preguntas + respuesta esperada contra datos congelados).
 
 ### Fuera de alcance
@@ -84,6 +84,7 @@ Al buscar en Google «partidos de hoy», aparecen los partidos finalizados de ay
 14. [ ] La suite de evaluación (30 preguntas) se ejecuta con un comando y reporta el porcentaje de aciertos. Supera el umbral si acierta al menos el 90 % y ninguna respuesta confunde «hoy» con «ayer». Cada pregunta fija su `ahora`, su zona y su «Mis ligas» junto a los datos congelados.
 15. [ ] Sin claves de API en el repositorio ni en el cliente.
 16. [ ] Dado que marco como favorito un equipo de la Liga 1 sin tener la Liga 1 en «Mis ligas», cuando ese equipo juega hoy, entonces su partido aparece con ★ fuera de «Ver más». Si empieza en la misma franja de 15 min que un partido de la Champions, va antes. Al recargar, el favorito se conserva.
+17. [ ] Dado que el cliente de IA (inyectado en los tests) responde con error de cuota, o que el límite por IP rechaza la pregunta, entonces el chat muestra «El chat ha llegado a su límite de hoy» o «Demasiadas preguntas seguidas, espera un momento», sin tarjetas ni datos inventados, y la portada sigue funcionando. El error de cuota se reconoce por el código o la forma que devuelve `env.AI.run`, que se averigua con una llamada real en el corte 3b. Si no se puede distinguir, se muestra «El chat no está disponible ahora» y se anota aquí.
 
 ## 5. Cortes verticales
 
@@ -92,6 +93,7 @@ Al buscar en Google «partidos de hoy», aparecen los partidos finalizados de ay
 | 1 | Portada sin IA: «Para ver ahora» con su respaldo, «Más tarde» y «Finalizados», pestañas Ayer/Hoy/Mañana, zona del navegador, en vivo con minuto y actualización automática, caché y errores visibles. Usa la lista inicial | 1, 2, 3, 4, 5, 7, 8, 9, 15 |
 | 2 | «Mis ligas»: elegir, quitar y reordenar competiciones (`localStorage`) y plegado «Ver más»; «Mis equipos» con selector de favoritos | 6, 16 |
 | 3 | Chat con agente y herramientas `partidos_por_fecha` y `proximos_de_equipo` | 8, 10, 11, 12 |
+| 3b | Cambio del chat a Workers AI: `cloudflare.config.ts` (paquete `cf`) con `bindings.ai({ dev: { remote: true } })` y `bindings.rateLimit` (10 preguntas/min por IP); `agente.ts` con `env.AI.run` y cliente inyectable; fuera `@anthropic-ai/sdk` y `ANTHROPIC_API_KEY`. Arreglos de la revisión del corte 3: el historial solo admite turnos del usuario, se exige `Content-Type: application/json` y origen propio, tope de herramientas por vuelta y sin `RangeError` en zonas UTC+12 o más. Mensajes visibles para límite por IP («Demasiadas preguntas seguidas») y cuota agotada («El chat ha llegado a su límite de hoy») | 8, 10, 11, 12, 15, 17 |
 | 4 | Herramientas `partido_en_vivo` y `tabla_posiciones` en el chat | 13 |
 | 5 | Suite de evaluación + página «Cómo funciona» para el portafolio | 14 |
 
@@ -100,7 +102,10 @@ Al buscar en Google «partidos de hoy», aparecen los partidos finalizados de ay
 - **Stack:** Astro + TypeScript, CSS propio; API en Cloudflare Pages Functions / Workers.
 - **Diseño:** la interfaz sigue `docs/diseno.md` (dirección «Cartel» B1, aprobada el 2026-12-20): tokens, reglas de color de los clubes y componentes. Referencia visual en `docs/diseno/cartel.html`.
 - **Objetivo Baseline:** Widely available.
-- **Modelo:** Claude Haiku 5.5 con tool use (barato y rápido); Sonnet 5.5 solo si la evaluación lo exige.
+- **Modelo:** Workers AI de Cloudflare con el binding `AI` (sin clave externa), modelo `@cf/zai-org/glm-4.7-flash` con function calling (0,0605 $ / 0,40 $ por millón de tokens; 10 000 Neurons/día gratis; verificado el 2026-12-20). Si no alcanza el umbral del criterio 14, se prueba otro modelo de Workers AI. Decisión del 2026-12-20: sustituye a Claude Haiku 5.5 para que el chat público no dependa de una clave de pago. Consumo estimado (sin medir; se mide en el corte 3b): unos 75 Neurons por llamada al modelo (10k tokens de entrada y 500 de salida), y entre 150 y 220 por pregunta con 2–3 llamadas, así que la cuota gratuita da unas 45–65 preguntas al día. Una pasada real de la suite (30 preguntas) gasta unos 5000–6600 Neurons, más de media cuota.
+- **Evaluación y cuota:** los tests usan siempre el cliente de IA inyectado y no gastan cuota. La suite del criterio 14 con el modelo real es un comando aparte, que se ejecuta a mano y no el mismo día que se quiera enseñar el chat publicado.
+- **Registro de errores:** los errores del proveedor (ESPN) y de Workers AI (cuota, formato) se registran con `console.error`, sin datos del usuario, y se ven en los logs de Workers.
+- **Origen y límite por IP:** el chat acepta la petición solo si la cabecera `Origin` coincide con el host de la propia petición, lo que vale en local, en la LAN y en producción sin configurar nada. La clave del límite por IP es `CF-Connecting-IP`; en local, el binding se simula.
 - **Datos y dónde viven:** sin base de datos. Caché con la Cache API de Workers (`caches.default`): 30 s si el día tiene partidos en vivo o que empiezan en la próxima hora, y 10 min si no; detrás de una interfaz con respaldo en memoria (en local `caches.default` no está garantizado). No se usa KV: su TTL mínimo es de 60 s (verificado el 2026-12-20). Despliegue en Workers (`@astrojs/cloudflare` ya no admite Pages). Las preferencias se guardan solo en el `localStorage` del navegador.
 - **Resolución del día:** el servidor recibe la fecha local y la zona IANA, valida la zona (si no es válida, usa `America/Lima` y lo indica en la respuesta), calcula el intervalo UTC de ese día local y pide a ESPN los días que lo cubren (uno o dos). Los «días» de ESPN siguen la hora de Nueva York (`America/New_York`), no UTC (verificado en el corte 1), con `soccer/all/scoreboard` o por liga. Después filtra por la hora de inicio convertida a la zona local. Esta lógica es una función pura con tests propios. La selección y el orden de «Para ver ahora» (con su respaldo) son otra función pura, con tests de datos fijos.
 - **Favoritos en la ordenación:** la función pura del bloque recibe también los favoritos: `(partidos, misLigas, misEquipos, ahora, zona) → bloque`.
@@ -110,20 +115,23 @@ Al buscar en Google «partidos de hoy», aparecen los partidos finalizados de ay
   - Endpoints: `site/v2/sports/soccer/{liga}/scoreboard?dates=AAAAMMDD` (un día por llamada; los rangos devolvieron 0 eventos; sin `limit` corta a 100 eventos, así que se pide `limit=1000` y el día falla si llegan 1000), `v2/sports/soccer/{liga}/standings` y `site/v2/sports/soccer/{liga}/teams`. Las horas vienen en UTC. Si falla cualquier llamada de un día (por ejemplo, el segundo día UTC), falla el día completo.
   - Alternativa oficial: Highlightly. El plan gratis da 100 peticiones/día, temporada actual y unas 950 ligas, pero falta confirmar que incluye Liga 1. El plan Pro cuesta 9,49 $/mes por 7.500 peticiones/día.
   - Descartadas: API-Football gratis (solo da las temporadas 2022–2024; el plan Pro cuesta 19 $/mes), football-data.org (su plan gratis no tiene Liga 1 ni Libertadores y da marcadores con retraso), TheSportsDB (el «en vivo» solo está en el plan de pago de 9 $/mes) y Sportmonks (el plan gratis tiene 2 ligas; los de pago cuestan desde 29 €/mes).
-- **Otras dependencias:** API de Claude (pago por uso).
+- **Otras dependencias:** Workers AI (cuota gratuita diaria; después, pago por uso en la cuenta de Cloudflare).
 
 ## 7. Datos, privacidad y seguridad
 
-No se tratan datos personales. Las preferencias de liga y la zona horaria no salen del navegador, salvo la zona, que se envía en cada consulta para resolver el día. La clave de Claude se guarda como secreto del Worker (ESPN no necesita clave). Antes de publicar: límite de peticiones por IP y tope diario de tokens del chat.
+No se tratan datos personales. Las preferencias de liga y la zona horaria no salen del navegador, salvo la zona, que se envía en cada consulta para resolver el día. El chat no necesita claves: usa el binding `AI` del Worker (ESPN tampoco necesita clave). Límite de peticiones por IP con el binding de Rate Limiting. Plan Workers Free (decisión del 2026-12-20): la cuota gratuita diaria de Workers AI hace de tope; al agotarse, el chat lo dice y la portada sigue funcionando. No hay tope diario propio. Antes de publicar, verificar que en el plan Free superar la cuota rechaza las peticiones y no genera cargos (pregunta abierta en §9). Riesgo aceptado: sin tope global, unas pocas IP pueden agotar la cuota y dejar el chat sin servicio hasta el reinicio diario (00:00 UTC).
 
 ## 8. Riesgos y supuestos
 
 | Riesgo o supuesto | Probabilidad | Plan si ocurre |
 |---|---|---|
-| ESPN cambia o bloquea su API no oficial (no tiene SLA ni condiciones de uso para terceros) | Media | Interfaz `Proveedor` y datos congelados para los tests. Se cambia a Highlightly (oficial) si falla o antes de publicar |
+| ESPN cambia o bloquea su API no oficial (no tiene SLA ni condiciones de uso para terceros) | Media | Interfaz `Proveedor` y datos congelados para los tests. Se cambia a Highlightly (oficial) si falla o antes de publicar. Su plan gratuito (100 peticiones/día) no sostiene el refresco en vivo cada 30–60 s: habría que alargar la caché y avisar de que los datos en vivo van con retraso, o pagar el plan Pro (decisión en §9) |
 | ESPN cambia el formato de los datos | Media | El adaptador valida la respuesta y falla de forma visible, nunca con datos vacíos que parezcan reales |
 | El modelo mezcla fechas | Media | La fecha se resuelve en código antes de llamar a la herramienta; el modelo recibe la fecha ya calculada |
-| Coste del chat público | Baja | Límite por IP y tope diario de tokens |
+| Abuso del chat público que agota la cuota gratuita | Media | Límite de 10 preguntas/min por IP. No hay tope global: el chat queda sin servicio hasta las 00:00 UTC y lo dice (criterio 17); la portada no se ve afectada. Plan Free: sin cargos (a verificar, §9) |
+| Límites del plan Workers Free (tiempo de CPU y subpeticiones por invocación) | Media | Antes de publicar, medir `/api/equipos` (unos 30 slugs) y el día con más partidos; si se pasan, repartir la carga de equipos entre peticiones o cachearla más tiempo |
+| La Cache API no tiene efecto en el dominio de despliegue (p. ej., un subdominio `workers.dev`) | Media | Antes de publicar, verificar que `caches.default` guarda en el dominio elegido; si no, usar un dominio propio o subir los TTL del respaldo en memoria |
+| Un modelo abierto falla más con herramientas en español | Media | La suite de evaluación (criterio 14) lo mide; se cambia de modelo de Workers AI sin tocar las herramientas |
 
 ## 9. Preguntas abiertas
 
@@ -131,10 +139,14 @@ No se tratan datos personales. Las preferencias de liga y la zona horaria no sal
 - [x] Despliegue → todo local hasta el último corte · 2026-12-20
 - [x] Enfoque → internacional; la selección y el orden de las ligas los decide el usuario («Mis ligas»), y la Liga 1 se añade desde el catálogo, zona del navegador, pestañas Ayer/Hoy/Mañana, sin canal de TV en la v1 · 2026-12-20
 - [x] Plazo → sin fecha fija · 2026-12-20
-- [ ] Antes de publicar (después del último corte): decidir si se sigue con ESPN o se pasa a Highlightly o a otra fuente oficial · Piero
+- [ ] Antes de publicar (después del último corte): decidir si se sigue con ESPN o se pasa a Highlightly o a otra fuente oficial, sabiendo que Highlightly gratis no sostiene el refresco en vivo · Piero
+- [x] Plan de Cloudflare → Workers Free; sin tope diario propio · 2026-12-20
+- [ ] Antes de publicar: confirmar que en el plan Free superar la cuota de Workers AI rechaza las peticiones y no cobra. Si cobrara, plan B: desactivar el chat con una variable de entorno y dejar solo la portada · Piero
+- [ ] Al decidir la publicación: dominio (`workers.dev` o propio), comando de despliegue y vuelta a una versión anterior · Piero
 
 ## 10. Revisiones (pez dorado)
 
 | Fecha | Enfoque | Veredicto | Aplicados | Descartados (motivo) |
 |---|---|---|---|---|
 | 2026-12-20 | funcionalidad | LISTO CON CAMBIOS, sin bloqueantes | Los 12 hallazgos: respaldo «Mañana a las HH:MM» como excepción en la métrica y el criterio 1; nivel 2 que cae a la siguiente franja de hoy; tabla de estado a apartado; recálculo y refrescos con la página abierta (próximo inicio, medianoche, `visibilitychange`); «Empezó ayer» en el bloque; fallo de una llamada = error del día y aviso «Sin actualizar»; Cache API en lugar de KV y dato ≤ 90 s; «Para ver ahora» solo con «Mis ligas»; entradas del catálogo con varios slugs; franjas alineadas al reloj; chat con «Mis ligas» y máximo 10 tarjetas; umbral del 90 % y `ahora` fijo en la evaluación; entradas inválidas | Ninguno |
+| 2026-12-20 | operación (corte 3b y §6–§8) | LISTO CON CAMBIOS, sin bloqueantes | Los 11: contradicción del tope diario (riesgo aceptado, probabilidad Media); criterio 17 de cuota y límite por IP; la suite y el desarrollo gastan cuota (estimación en Neurons, suite real aparte, matiz en §3); cargos en Free como pregunta abierta con plan B; Highlightly gratis no sostiene el refresco en vivo; límites de CPU y subpeticiones del plan Free; Cache API según el dominio; registro con `console.error`; origen igual al host de la petición y clave `CF-Connecting-IP`; despliegue y vuelta atrás como pregunta abierta; cabecera de estado | Ninguno |
