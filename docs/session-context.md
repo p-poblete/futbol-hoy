@@ -22,7 +22,7 @@
 - (c) `src/lib/servicio.ts:37`: la clave de caché no normaliza la zona.
 - (d) `src/lib/portada.ts:157`: un partido de hoy con estado desconocido no impide el respaldo 3.
 - (e) `fallo` no se reinicia al cambiar de pestaña; `analizarEscudo` acepta un valor guardado corrupto.
-- Decisión de diseño pendiente con Piero: suavizar los azules muy saturados de ESPN (Alavés, Getafe, Brighton, Schalke; el escudo de Schalke apenas se ve).
+- Azules saturados de ESPN suavizados (diseno.md §3, regla 1b), aprobado por Piero; rama `corte-1-portada` fusionada en master.
 - Falta favicon e identidad propia.
 
 ## Siguiente paso

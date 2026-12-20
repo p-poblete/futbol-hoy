@@ -42,8 +42,27 @@ export function normalizarHex(c: string | null | undefined): string | null {
   return /^[0-9a-fA-F]{6}$/.test(s) ? `#${s.toLowerCase()}` : null;
 }
 
-/** Regla 1: un color casi blanco pasa a #f2f2f2. */
-const sinBlanco = (c: string) => (luminancia(c) > 0.85 ? CLARO : c);
+/** Regla 1b: los azules oscuros o medios muy saturados de ESPN (#0000ff y vecinos; los celestes no) bajan a saturación 0,68 en HSL. */
+export function suavizar(hex: string): string {
+  const [r, g, b] = rgb(hex).map((v) => v / 255) as Rgb;
+  const max = Math.max(r, g, b);
+  const min = Math.min(r, g, b);
+  const l = (max + min) / 2;
+  const d = max - min;
+  if (d === 0) return hex;
+  const sat = d / (1 - Math.abs(2 * l - 1));
+  const h = max === r ? ((g - b) / d) % 6 : max === g ? (b - r) / d + 2 : (r - g) / d + 4;
+  const tono = (h * 60 + 360) % 360;
+  if (sat <= 0.8 || l > 0.55 || tono < 200 || tono > 260) return hex;
+  const c = (1 - Math.abs(2 * l - 1)) * 0.68;
+  const x = c * (1 - Math.abs(((tono / 60) % 2) - 1));
+  const m = l - c / 2;
+  const [r1, g1, b1]: Rgb = tono < 240 ? [0, x, c] : [x, 0, c];
+  return aHex([r1, g1, b1].map((v) => Math.round((v + m) * 255)) as Rgb);
+}
+
+/** Regla 1: un color casi blanco pasa a #f2f2f2; los azules muy saturados se suavizan. */
+const sinBlanco = (c: string) => (luminancia(c) > 0.85 ? CLARO : suavizar(c));
 
 /** Regla 5: texto sobre la mitad. */
 export const textoSobre = (fondo: string) => (luminancia(fondo) > 0.6 ? "#111" : "#fff");

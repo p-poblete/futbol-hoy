@@ -31,6 +31,7 @@ El único acento de la interfaz es `--vivo`. Los demás colores vienen de los cl
 Fuente: `team.color` y `team.alternateColor` de ESPN (hex sin `#`). Reglas, en este orden:
 
 1. **Blanco:** si la luminancia del color es > 0,85, el fondo es `#f2f2f2`.
+   - **Azules saturados:** un azul (tono 200–260°) con saturación HSL > 0,8 y luminosidad ≤ 0,55 baja a saturación 0,68 (`#0000ff` → `#2929d6`). Los celestes no se tocan.
 2. **Choque entre los dos clubes:** si la distancia RGB entre local y visitante es < 110, el visitante usa su `alternateColor` (aplicando también la regla 1). Si el alternativo también choca, pasa a `#141414` (o a `#f2f2f2` si el local tiene luminancia < 0,15).
 3. **Contraste del escudo, sin medallón:** si más del 20 % de los píxeles opacos del escudo están a menos de 90 de distancia RGB del fondo, se prueba, en orden, oscurecer el fondo un 20 %, 32 % y 45 % y aclararlo un 25 % y 40 % (para un fondo blanco: `#dcdcd6`, `#c4c4bc` y `#141414`). Se elige el primero que baje del 20 % o, si ninguno, el de menor choque. Contraste justo, no máximo.
 4. **Repaso final:** si tras el ajuste las dos mitades quedan a menos de 90 de distancia, el visitante pasa a `#141414` (o `#f2f2f2`).
