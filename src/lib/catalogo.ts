@@ -105,3 +105,38 @@ export function posicionCatalogo(slug: string): number {
   const c = POR_SLUG.get(slug);
   return c ? CATALOGO.indexOf(c) : CATALOGO.length;
 }
+
+/** Id del logo en el CDN de ESPN por slug (no coincide con el id de liga; verificado 2026-12-20). */
+const LOGO_DE_SLUG: Record<string, number> = {
+  "uefa.champions": 2,
+  "eng.1": 23,
+  "esp.1": 15,
+  "ita.1": 12,
+  "ger.1": 10,
+  "fra.1": 9,
+  "uefa.europa": 2310,
+  "conmebol.libertadores": 58,
+  "fifa.world": 4,
+  "fifa.worldq.conmebol": 65,
+  "fifa.worldq.uefa": 67,
+  "conmebol.america": 83,
+  "uefa.euro": 74,
+  "uefa.nations": 2395,
+  "fifa.friendly": 53,
+  "per.1": 1813,
+  "bra.1": 85,
+  "arg.1": 1,
+  "conmebol.sudamericana": 1208,
+  "usa.1": 19,
+  "ned.1": 11,
+  "por.1": 14,
+  "mex.1": 22,
+  "eng.2": 24,
+};
+
+/** URL del logo de una liga a `px` (el combinador de ESPN lo reduce); `oscuro` usa la variante para fondo oscuro. */
+export function logoLiga(slug: string, px: number, oscuro = false): string | null {
+  const n = LOGO_DE_SLUG[slug];
+  if (n === undefined) return null;
+  return `https://a.espncdn.com/combiner/i?img=/i/leaguelogos/soccer/500${oscuro ? "-dark" : ""}/${n}.png&w=${px}&h=${px}`;
+}

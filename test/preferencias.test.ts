@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { LISTA_INICIAL } from "../src/lib/catalogo";
-import { equiposConocidos, escribirEquipos, escribirLigas, leerEquipos, leerLigas } from "../src/lib/preferencias";
+import { equiposConocidos, escribirEquipos, escribirLigas, leerEquipos, leerLigas, moverA } from "../src/lib/preferencias";
 
 describe("preferencias de ligas", () => {
   it("sin clave o JSON inválido → lista inicial", () => {
@@ -34,5 +34,17 @@ describe("preferencias de equipos", () => {
   it("ids desconocidos se ignoran al mostrar", () => {
     const lista = [{ id: "1" }, { id: "2" }];
     expect(equiposConocidos(["2", "zzz", "1"], lista)).toEqual([{ id: "2" }, { id: "1" }]);
+  });
+});
+
+describe("moverA", () => {
+  it("mueve hacia arriba, abajo y acota los extremos", () => {
+    expect(moverA(["a", "b", "c", "d"], "d", 1)).toEqual(["a", "d", "b", "c"]);
+    expect(moverA(["a", "b", "c", "d"], "a", 2)).toEqual(["b", "c", "a", "d"]);
+    expect(moverA(["a", "b", "c"], "b", -5)).toEqual(["b", "a", "c"]);
+    expect(moverA(["a", "b", "c"], "b", 99)).toEqual(["a", "c", "b"]);
+  });
+  it("un id ausente deja la lista igual", () => {
+    expect(moverA(["a", "b"], "z", 0)).toEqual(["a", "b"]);
   });
 });

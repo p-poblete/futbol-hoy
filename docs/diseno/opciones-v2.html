@@ -1,0 +1,308 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Futbol-hoy · Maquetas para decidir la dirección</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--suelo:#efefea;--tinta:#111;--suave:#5d5d57;--tab:#dcdcd5;--vivo:#e8231e;--verde:#123f2b}
+body{font:16px/1.5 Archivo,system-ui,sans-serif;font-stretch:80%;font-variant-numeric:tabular-nums;background:#d9d9d2;color:var(--tinta)}
+img{display:block;object-fit:contain}
+.doc{max-width:1240px;margin:0 auto;padding:40px 24px 80px}
+.doc>header{max-width:720px;margin-bottom:40px}
+.doc h1{font-size:44px;font-weight:900;line-height:1;letter-spacing:-.02em;margin-bottom:12px}
+.doc>header p{font-size:17px;color:#3e3e3a;max-width:62ch;margin-bottom:8px}
+.decision{margin:56px 0 0}
+.decision>h2{font-size:30px;font-weight:900;line-height:1.05;letter-spacing:-.01em}
+.decision>h2 span{font-weight:600;color:var(--suave)}
+.decision>p{max-width:70ch;color:#3e3e3a;margin:6px 0 18px}
+.fila-op{display:flex;gap:24px;overflow-x:auto;padding-bottom:12px;align-items:flex-start}
+figure{flex:none;width:360px}
+figcaption{padding:12px 4px 0}
+figcaption b{display:block;font-size:19px;font-weight:900;line-height:1.15}
+figcaption span{display:block;font-size:14px;color:#3e3e3a;margin-top:3px;max-width:42ch}
+.base{display:inline-block;font-size:12px;font-weight:800;text-transform:uppercase;background:var(--tinta);color:var(--suelo);padding:1px 6px;margin-left:6px;vertical-align:3px}
+
+/* ---------- Teléfono ---------- */
+.tel{width:360px;height:720px;overflow:auto;background:var(--suelo);border-radius:28px;outline:8px solid #1a1a18;outline-offset:-1px;position:relative;scrollbar-width:none}
+.tel::-webkit-scrollbar{display:none}
+
+/* Cabeceras */
+.cab{padding:16px 16px 12px}
+.cab .top{display:flex;align-items:center;justify-content:space-between}
+.marca{font-size:23px;font-weight:900;text-transform:uppercase;letter-spacing:-.01em;line-height:1}
+.marca b{padding:0 5px;margin-left:3px}
+.aj{display:flex;align-items:center;gap:6px;font-size:14px;font-weight:700;min-height:40px;padding:0 4px}
+.aj svg{width:18px;height:18px}
+.dias{display:flex;gap:6px;margin-top:14px}
+.dias span{flex:1;text-align:center;padding:6px 4px 7px;line-height:1.1;font-size:15px;font-weight:700}
+.dias small{display:block;font-size:11px;font-weight:600;opacity:.8}
+.dias .on{font-weight:900}
+.cab.verde{background:var(--verde);color:#eef3ee}
+.cab.verde .marca b{background:#eef3ee;color:var(--verde)}
+.cab.verde .dias span{background:rgb(238 243 238/.1);color:rgb(238 243 238/.85)}
+.cab.verde .dias .on{background:#eef3ee;color:var(--verde)}
+.cab.tinta{background:#111;color:#efefea}
+.cab.tinta .marca b{background:var(--vivo);color:#fff}
+.cab.tinta .dias span{background:#262624;color:#c9c9c2}
+.cab.tinta .dias .on{background:#efefea;color:#111}
+.cab.suelo .marca b{background:#111;color:#efefea}
+.cab.suelo .dias{border-bottom:2px solid var(--tab);gap:0}
+.cab.suelo .dias span{color:var(--suave);padding-bottom:9px}
+.cab.suelo .dias .on{color:var(--tinta);box-shadow:inset 0 -4px 0 var(--tinta)}
+
+/* Encabezados de capa y de liga */
+.capa{display:flex;align-items:baseline;justify-content:space-between;padding:22px 16px 10px}
+.capa h3{font-size:26px;font-weight:900;line-height:1;text-transform:uppercase;letter-spacing:-.01em}
+.capa .cuenta{font-size:13px;font-weight:700;color:var(--suave)}
+.capa.vivo h3{display:flex;align-items:center;gap:8px}
+.capa.vivo h3::before{content:"";width:10px;height:10px;border-radius:50%;background:var(--vivo)}
+.liga{display:flex;align-items:center;gap:8px;padding:4px 16px 8px;font-size:15px;font-weight:800}
+.liga img{width:22px;height:22px}
+.liga em{font-style:normal;font-weight:600;color:var(--suave);margin-left:auto;font-size:13px}
+
+/* Cartel grande */
+.c{margin:0 16px 12px;display:grid;grid-template-columns:minmax(0,1fr) 92px minmax(0,1fr);gap:3px}
+.h{display:flex;flex-direction:column;align-items:center;gap:8px;padding:14px 6px 12px;text-align:center}
+.h img{width:56px;height:56px}
+.n{font-size:15px;font-weight:800;line-height:1.05;text-transform:uppercase;overflow-wrap:anywhere;text-wrap:balance}
+.pl{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;background:#111;color:#efefea;text-align:center;padding:0 4px}
+.pl b{font-size:34px;font-weight:900;line-height:1}
+.pl i{font-style:normal;font-size:12px;font-weight:700;text-transform:uppercase}
+.pl i.v{background:var(--vivo);color:#fff;padding:1px 6px}
+.pl i.v::before{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:#fff;margin-right:4px;vertical-align:1px}
+
+/* Tipografía: A actual · B escala de 3 pesos · C editorial */
+.t-b .n{text-transform:none;font-weight:700;font-size:15.5px;letter-spacing:-.005em}
+.t-b .capa h3{font-size:24px;font-weight:800;text-transform:none;letter-spacing:-.015em}
+.t-b .liga{font-weight:700}
+.t-b .marca{text-transform:none;letter-spacing:-.02em}
+.t-b .dias span{text-transform:none}
+.t-a .liga,.t-a .dias span,.t-a .aj{text-transform:uppercase;font-weight:800}
+.t-a .liga{font-size:13px}
+.t-a .fr .nm,.t-a .fb .nm{text-transform:uppercase;font-weight:800}
+.t-c .capa h3{font-stretch:115%;font-size:22px;font-weight:800;text-transform:uppercase;letter-spacing:.01em}
+.t-c .n{text-transform:none;font-weight:700;font-stretch:70%;font-size:17px}
+.t-c .liga{font-stretch:100%;font-weight:700;font-size:14px}
+.t-c .marca{font-stretch:115%;font-size:20px}
+
+/* Placa: A fija · B por estado · C sin placa */
+.p-b .pl.prox{background:#111}
+.p-b .pl.vivo{background:var(--vivo);color:#fff}
+.p-b .pl.vivo i.v{background:#fff;color:var(--vivo)}
+.p-b .pl.vivo i.v::before{background:var(--vivo)}
+.p-c .c{gap:0}
+.p-c .pl{background:var(--suelo);color:var(--tinta)}
+.p-c .pl i.v{background:none;color:#c0140f;padding:0}
+.p-c .pl i.v::before{background:var(--vivo)}
+
+/* Resultados: A fila neutra · B mini cartel · C fichas */
+.fr{display:grid;grid-template-columns:22px minmax(0,1fr) auto minmax(0,1fr) 22px;align-items:center;gap:8px;margin:0 16px;padding:9px 0;border-bottom:1px solid var(--tab)}
+.fr img{width:22px;height:22px}
+.fr .nm{font-size:15px;font-weight:600;line-height:1.1;overflow-wrap:anywhere}
+.fr .nm.d{text-align:right}
+.fr .nm.g{font-weight:800}
+.fr b{font-size:17px;font-weight:900;min-width:44px;text-align:center}
+.fb{display:grid;grid-template-columns:minmax(0,1fr) 56px minmax(0,1fr);gap:2px;margin:0 16px 4px;height:40px}
+.fb>div{display:flex;align-items:center;gap:7px;padding:0 8px;min-width:0}
+.fb>div:last-child{flex-direction:row-reverse}
+.fb img{width:24px;height:24px;flex:none}
+.fb .nm{font-size:14px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fb b{display:grid;place-items:center;background:#111;color:#efefea;font-size:17px;font-weight:900}
+.p-c .fb b{background:var(--suelo);color:var(--tinta)}
+.fc{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:0 16px 6px}
+.fc>div{background:#fff;padding:8px 10px;display:grid;grid-template-columns:20px 1fr auto;gap:4px 8px;align-items:center}
+.fc img{width:20px;height:20px}
+.fc span{font-size:13.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fc b{font-size:15px;font-weight:900}
+.fc .g{font-weight:900}
+.mas{display:flex;align-items:center;justify-content:space-between;margin:10px 16px 6px;padding:11px 0;border-top:2px solid var(--tinta);font-size:15px;font-weight:800}
+.mas span{font-weight:600;color:var(--suave);font-size:13px}
+
+/* Línea de tiempo */
+.hito{display:flex;align-items:center;gap:10px;padding:14px 16px 8px;font-size:14px;font-weight:800}
+.hito::after{content:"";flex:1;height:2px;background:var(--tab)}
+.hito.ahora{color:var(--vivo)}
+.hito.ahora::after{background:var(--vivo)}
+
+/* Ajustes */
+.velo{position:absolute;inset:0;background:rgb(17 17 17/.45)}
+.hoja{position:absolute;left:0;right:0;bottom:0;top:120px;background:var(--suelo);border-radius:18px 18px 0 0;overflow:hidden}
+.hoja .asa{width:40px;height:5px;border-radius:3px;background:#bdbdb5;margin:8px auto 0}
+.lateral{position:absolute;top:0;bottom:0;right:0;width:300px;background:var(--suelo)}
+.aj-cab{display:flex;align-items:center;justify-content:space-between;padding:14px 16px 6px}
+.aj-cab h4{font-size:24px;font-weight:900;letter-spacing:-.015em}
+.aj-cab button,.volver{font:inherit;font-weight:800;font-size:14px;border:0;background:#111;color:#efefea;padding:8px 14px}
+.volver{background:none;color:var(--tinta);padding:8px 0;display:flex;align-items:center;gap:4px}
+.seg{display:flex;margin:4px 16px 8px;background:var(--tab);padding:3px}
+.seg span{flex:1;text-align:center;font-size:14px;font-weight:700;padding:6px}
+.seg .on{background:var(--suelo);font-weight:900}
+.ll{list-style:none;margin:0 16px}
+.ll li{display:flex;align-items:center;gap:10px;min-height:48px;border-bottom:1px solid var(--tab);font-size:15px;font-weight:700}
+.ll li svg{width:18px;height:18px;color:var(--suave);flex:none}
+.ll li img{width:26px;height:26px}
+.ll li .x{margin-left:auto}
+.ll .gr{display:block;min-height:0;border:0;padding:16px 0 4px;font-size:12px;font-weight:800;text-transform:uppercase;color:var(--suave);letter-spacing:.04em}
+.ll li.arr{background:#fff;box-shadow:0 10px 22px -8px rgb(0 0 0/.35);margin:0 -8px;padding:0 8px}
+.nota-ej{font-size:12px;color:var(--suave);padding:14px 16px 24px}
+
+@media (prefers-reduced-motion:no-preference){.pl i.v::before{animation:late 2s ease-in-out infinite}}
+@keyframes late{50%{opacity:.25}}
+</style>
+</head>
+<body>
+<div class="doc">
+  <header>
+    <h1>Maquetas para decidir la dirección</h1>
+    <p>Datos reales de ESPN (equipos, escudos, colores y marcadores del 19 y 20 de diciembre). Los estados «en vivo» y «próximo» son de ejemplo, para simular la portada un sábado a las 21:00 en Lima.</p>
+    <p>Cada fila cambia <b>una sola cosa</b>; el resto está fijo en la propuesta base, marcada como <span class="base">Base</span>. Desliza horizontalmente si no caben todas.</p>
+  </header>
+  <main id="decisiones"></main>
+</div>
+<script>
+const MUESTRA = [{"liga":"Eredivisie","slug":"ned.1","L":{"n":"NEC","a":"NEC","c":"ef2f24","c2":"84aee7","l":"teamlogos/soccer/500/147.png","g":3},"V":{"n":"ADO Den Haag","a":"ADO","c":"307B64","c2":"a0ffe5","l":"teamlogos/soccer/500/2726.png","g":0}},{"liga":"Serie A","slug":"ita.1","L":{"n":"Fiorentina","a":"FIO","c":"4c1d84","c2":"ffffff","l":"teamlogos/soccer/500/109.png","g":1},"V":{"n":"Bologna","a":"BOL","c":"04043d","c2":"ffffff","l":"teamlogos/soccer/500/107.png","g":3}},{"liga":"LaLiga","slug":"esp.1","L":{"n":"Rayo","a":"RAY","c":"ffffff","c2":"cd0000","l":"teamlogos/soccer/500/101.png","g":3},"V":{"n":"Málaga","a":"MCF","c":"b9e8f0","c2":"D19CA4","l":"teamlogos/soccer/500/99.png","g":2}},{"liga":"Eredivisie","slug":"ned.1","L":{"n":"Feyenoord","a":"FEY","c":"ef2f24","c2":"000000","l":"teamlogos/soccer/500/142.png","g":1},"V":{"n":"FC Twente","a":"TWE","c":"F31522","c2":"9df9f7","l":"teamlogos/soccer/500/152.png","g":4}},{"liga":"Eredivisie","slug":"ned.1","L":{"n":"Cambuur","a":"CAM","c":"FCEE33","c2":"98994e","l":"teamlogos/soccer/500/3736.png","g":1},"V":{"n":"FC Groningen","a":"GRO","c":"ffffff","c2":"30565c","l":"teamlogos/soccer/500/145.png","g":2}},{"liga":"Premier League","slug":"eng.1","L":{"n":"Brighton","a":"BHA","c":"0606fa","c2":"005F60","l":"teamlogos/soccer/500/331.png","g":4},"V":{"n":"Ipswich","a":"IPS","c":"0000fa","c2":"F5F2DC","l":"teamlogos/soccer/500/373.png","g":0}},{"liga":"Premier League","slug":"eng.1","L":{"n":"Nottm Forest","a":"NFO","c":"c8102e","c2":"1B3624","l":"teamlogos/soccer/500/393.png","g":2},"V":{"n":"Everton","a":"EVE","c":"0606fa","c2":"ffffff","l":"teamlogos/soccer/500/368.png","g":1}},{"liga":"Premier League","slug":"eng.1","L":{"n":"Sunderland","a":"SUN","c":"EB172B","c2":"FFB6C1","l":"teamlogos/soccer/500/366.png","g":2},"V":{"n":"C Palace","a":"CRY","c":"0202fb","c2":"000000","l":"teamlogos/soccer/500/384.png","g":2}},{"liga":"Serie A","slug":"ita.1","L":{"n":"Torino","a":"TOR","c":"9f0000","c2":"ffffff","l":"teamlogos/soccer/500/239.png","g":1},"V":{"n":"Cagliari","a":"CAG","c":"282846","c2":"ffffff","l":"teamlogos/soccer/500/2925.png","g":0}},{"liga":"Serie A","slug":"ita.1","L":{"n":"Venezia","a":"VEN","c":"000000","c2":"ffffff","l":"teamlogos/soccer/500/17530.png","g":1},"V":{"n":"Monza","a":"MON","c":"C8142F","c2":"ffffff","l":"teamlogos/soccer/500/4007.png","g":2}},{"liga":"Bundesliga","slug":"ger.1","L":{"n":"Freiburg","a":"SCF","c":"DA0308","c2":"ffffff","l":"teamlogos/soccer/500/126.png","g":2},"V":{"n":"Stuttgart","a":"VFB","c":"ffffff","c2":"DA0308","l":"teamlogos/soccer/500/134.png","g":1}},{"liga":"LaLiga","slug":"esp.1","L":{"n":"Celta Vigo","a":"CEL","c":"6cace4","c2":"004996","l":"teamlogos/soccer/500/85.png","g":0},"V":{"n":"Atlético","a":"ATM","c":"ca3624","c2":"000000","l":"teamlogos/soccer/500/1068.png","g":2}},{"liga":"Eredivisie","slug":"ned.1","L":{"n":"Go Ahead Eagles","a":"GAE","c":"F80017","c2":"8f0058","l":"teamlogos/soccer/500/3706.png","g":0},"V":{"n":"Ajax","a":"AJA","c":"DF1B27","c2":"4d6286","l":"teamlogos/soccer/500/139.png","g":0}},{"liga":"Premier League","slug":"eng.1","L":{"n":"Arsenal","a":"ARS","c":"e20520","c2":"003399","l":"teamlogos/soccer/500/359.png","g":3},"V":{"n":"Man Utd","a":"MAN","c":"da020e","c2":"4169E1","l":"teamlogos/soccer/500/360.png","g":2}},{"liga":"Bundesliga","slug":"ger.1","L":{"n":"Union Berlin","a":"FCU","c":"DA0308","c2":"d4d4d4","l":"teamlogos/soccer/500/598.png","g":1},"V":{"n":"Hoffenheim","a":"TSG","c":"003399","c2":"000055","l":"teamlogos/soccer/500/7911.png","g":5}},{"liga":"Serie A","slug":"ita.1","L":{"n":"Genoa","a":"GEN","c":"08305d","c2":"ffffff","l":"teamlogos/soccer/500/3263.png","g":0},"V":{"n":"Udinese","a":"UDI","c":"19161D","c2":"0F1C3F","l":"teamlogos/soccer/500/118.png","g":2}},{"liga":"LaLiga","slug":"esp.1","L":{"n":"Alavés","a":"ALA","c":"0000ff","c2":"FFC0CB","l":"teamlogos/soccer/500/96.png","g":2},"V":{"n":"Elche","a":"ELC","c":"288A00","c2":"4B2B67","l":"teamlogos/soccer/500/3751.png","g":0}},{"liga":"LaLiga","slug":"esp.1","L":{"n":"Getafe","a":"GET","c":"0000ff","c2":"7F1734","l":"teamlogos/soccer/500/2922.png","g":1},"V":{"n":"Levante","a":"LEV","c":"C8142F","c2":"000000","l":"teamlogos/soccer/500/1538.png","g":0}},{"liga":"Bundesliga","slug":"ger.1","L":{"n":"Schalke","a":"S04","c":"0000dd","c2":"ffffff","l":"teamlogos/soccer/500/133.png","g":2},"V":{"n":"Gladbach","a":"BMG","c":"ffffff","c2":"03915c","l":"teamlogos/soccer/500/268.png","g":1}},{"liga":"Eredivisie","slug":"ned.1","L":{"n":"PSV","a":"PSV","c":"ef2f24","c2":"000000","l":"teamlogos/soccer/500/148.png","g":1},"V":{"n":"PEC Zwolle","a":"PEC","c":"0000d4","c2":"000000","l":"teamlogos/soccer/500/2565.png","g":0}},{"liga":"Serie A","slug":"ita.1","L":{"n":"Atalanta","a":"ATA","c":"1157bf","c2":"ffffff","l":"teamlogos/soccer/500/105.png","g":2},"V":{"n":"Napoli","a":"NAP","c":"0677d2","c2":"ffffff","l":"teamlogos/soccer/500/114.png","g":2}},{"liga":"LaLiga","slug":"esp.1","L":{"n":"Deportivo","a":"DEP","c":"3366CC","c2":"000000","l":"teamlogos/soccer/500/90.png","g":0},"V":{"n":"Real Madrid","a":"RMA","c":"ffffff","c2":"1B4D3E","l":"teamlogos/soccer/500/86.png","g":3}},{"liga":"Club Friendly","slug":"espn.19834","L":{"n":"Brasiliense","a":"BRAS","c":"FEC459","c2":"4C4C4C","l":"teamlogos/soccer/500/9968.png","g":0},"V":{"n":"Anápolis","a":"ANA","c":"000000","c2":"C60000","l":"teamlogos/soccer/500/18424.png","g":0}},{"liga":"Premier League","slug":"eng.1","L":{"n":"Brentford","a":"BRE","c":"f42727","c2":"0f1c3f","l":"teamlogos/soccer/500/337.png","g":1},"V":{"n":"Newcastle","a":"NEW","c":"000000","c2":"0B1B3D","l":"teamlogos/soccer/500/361.png","g":4}},{"liga":"Championship","slug":"eng.2","L":{"n":"Birmingham","a":"BIR","c":"0000fa","c2":"fe5442","l":"teamlogos/soccer/500/392.png","g":0},"V":{"n":"West Ham","a":"WHU","c":"7c2c3b","c2":"F1E7E0","l":"teamlogos/soccer/500/371.png","g":2}},{"liga":"Championship","slug":"eng.2","L":{"n":"Bristol City","a":"BRC","c":"f42727","c2":"ffffff","l":"teamlogos/soccer/500/333.png","g":1},"V":{"n":"Cardiff","a":"CAR","c":"0000fa","c2":"c6d4db","l":"teamlogos/soccer/500/347.png","g":4}},{"liga":"Championship","slug":"eng.2","L":{"n":"Millwall","a":"MIL","c":"091453","c2":"007066","l":"teamlogos/soccer/500/391.png","g":1},"V":{"n":"Charlton","a":"CHA","c":"C8142F","c2":"020202","l":"teamlogos/soccer/500/372.png","g":1}},{"liga":"Championship","slug":"eng.2","L":{"n":"Swansea","a":"SWA","c":"ffffff","c2":"1D428A","l":"teamlogos/soccer/500/318.png","g":1},"V":{"n":"Preston","a":"PNE","c":"ffffff","c2":"87cced","l":"teamlogos/soccer/500/394.png","g":1}},{"liga":"Championship","slug":"eng.2","L":{"n":"Watford","a":"WAT","c":"ffff00","c2":"1D428A","l":"teamlogos/soccer/500/395.png","g":3},"V":{"n":"Bolton","a":"BOL","c":"ffffff","c2":"1a1a1a","l":"teamlogos/soccer/500/358.png","g":2}},{"liga":"LaLiga","slug":"esp.1","L":{"n":"Sevilla","a":"SEV","c":"ffffff","c2":"d81022","l":"teamlogos/soccer/500/243.png","g":4},"V":{"n":"Racing","a":"RAC","c":"ffffff","c2":"3B6C1A","l":"teamlogos/soccer/500/87.png","g":0}},{"liga":"Serie A","slug":"ita.1","L":{"n":"Sassuolo","a":"SAS","c":"0fa653","c2":"ADAEB0","l":"teamlogos/soccer/500/3997.png","g":4},"V":{"n":"Parma","a":"PAR","c":"19161D","c2":"ffdd30","l":"teamlogos/soccer/500/115.png","g":1}},{"liga":"Bundesliga","slug":"ger.1","L":{"n":"Leverkusen","a":"B04","c":"DA0308","c2":"f9fbfc","l":"teamlogos/soccer/500/131.png","g":4},"V":{"n":"Frankfurt","a":"SGE","c":"ffffff","c2":"272726","l":"teamlogos/soccer/500/125.png","g":1}},{"liga":"Bundesliga","slug":"ger.1","L":{"n":"Augsburg","a":"FCA","c":"ffffff","c2":"03915c","l":"teamlogos/soccer/500/3841.png","g":3},"V":{"n":"Paderborn","a":"SCP","c":"0000dd","c2":"ffffff","l":"teamlogos/soccer/500/3307.png","g":2}},{"liga":"Bundesliga","slug":"ger.1","L":{"n":"Mainz","a":"M05","c":"DA0308","c2":"000055","l":"teamlogos/soccer/500/2950.png","g":2},"V":{"n":"Cologne","a":"KOE","c":"ffffff","c2":"DA0308","l":"teamlogos/soccer/500/122.png","g":2}},{"liga":"Bundesliga","slug":"ger.1","L":{"n":"Elversberg","a":"ELV","c":"000000","c2":"FFFFFF","l":"teamlogos/soccer/500/10388.png","g":1},"V":{"n":"Hamburg","a":"HSV","c":"1a26af","c2":"1a1a1a","l":"teamlogos/soccer/500/127.png","g":1}},{"liga":"Premier League","slug":"eng.1","L":{"n":"Bournemouth","a":"BOU","c":"f42727","c2":"B57EDC","l":"teamlogos/soccer/500/349.png","g":1},"V":{"n":"Coventry","a":"COV","c":"87cced","c2":"ffffff","l":"teamlogos/soccer/500/388.png","g":1}},{"liga":"Premier League","slug":"eng.1","L":{"n":"Leeds","a":"LEE","c":"ffffff","c2":"FFCD00","l":"teamlogos/soccer/500/357.png","g":3},"V":{"n":"Fulham","a":"FUL","c":"ffffff","c2":"CC0000","l":"teamlogos/soccer/500/370.png","g":0}},{"liga":"Premier League","slug":"eng.1","L":{"n":"Man City","a":"MNC","c":"99c5ea","c2":"000000","l":"teamlogos/soccer/500/382.png","g":2},"V":{"n":"Hull","a":"HUL","c":"f28800","c2":"ffffff","l":"teamlogos/soccer/500/306.png","g":1}},{"liga":"Championship","slug":"eng.2","L":{"n":"Burnley","a":"BUR","c":"6C1D45","c2":"00FFFF","l":"teamlogos/soccer/500/379.png","g":3},"V":{"n":"Stoke","a":"STK","c":"f42727","c2":"1a1a1a","l":"teamlogos/soccer/500/336.png","g":3}},{"liga":"Championship","slug":"eng.2","L":{"n":"Derby","a":"DER","c":"ffffff","c2":"abebc5","l":"teamlogos/soccer/500/374.png","g":1},"V":{"n":"Lincoln City","a":"LCN","c":"C8142F","c2":"c6d4db","l":"teamlogos/soccer/500/314.png","g":1}},{"liga":"Championship","slug":"eng.2","L":{"n":"Boro","a":"MID","c":"f42727","c2":"87cced","l":"teamlogos/soccer/500/369.png","g":1},"V":{"n":"Portsmouth","a":"POR","c":"0000fa","c2":"1a1a1a","l":"teamlogos/soccer/500/385.png","g":0}},{"liga":"Championship","slug":"eng.2","L":{"n":"Norwich City","a":"NOR","c":"ffff00","c2":"1D428A","l":"teamlogos/soccer/500/381.png","g":3},"V":{"n":"Wolves","a":"WOL","c":"fdb913","c2":"32A8DD","l":"teamlogos/soccer/500/380.png","g":1}},{"liga":"Championship","slug":"eng.2","L":{"n":"Southampton","a":"SOU","c":"ED1A3B","c2":"f1ee13","l":"teamlogos/soccer/500/376.png","g":3},"V":{"n":"Blackburn","a":"BLK","c":"0000fa","c2":"1a1a1a","l":"teamlogos/soccer/500/365.png","g":2}},{"liga":"Championship","slug":"eng.2","L":{"n":"Wrexham","a":"WXM","c":"C8142F","c2":"ffffff","l":"teamlogos/soccer/500/352.png","g":2},"V":{"n":"QPR","a":"QPR","c":"0000d4","c2":"1a1a1a","l":"teamlogos/soccer/500/334.png","g":1}},{"liga":"LaLiga","slug":"esp.1","L":{"n":"Valencia","a":"VAL","c":"ffffff","c2":"FF6F00","l":"teamlogos/soccer/500/94.png","g":0},"V":{"n":"Espanyol","a":"ESP","c":"3366CC","c2":"C8142F","l":"teamlogos/soccer/500/88.png","g":2}},{"liga":"Eredivisie","slug":"ned.1","L":{"n":"Excelsior","a":"EXC","c":"000000","c2":"b41226","l":"teamlogos/soccer/500/2566.png","g":1},"V":{"n":"AZ Alkmaar","a":"AZ","c":"ef2f24","c2":"ffffff","l":"teamlogos/soccer/500/140.png","g":3}},{"liga":"Club Friendly","slug":"espn.19834","L":{"n":"Dorados","a":"DOR","c":"ffff00","c2":"001C58","l":"teamlogos/soccer/500/3432.png","g":1},"V":{"n":"Juárez","a":"JUA","c":"89f442","c2":"ffffff","l":"teamlogos/soccer/500/17851.png","g":1}},{"liga":"Serie A","slug":"ita.1","L":{"n":"Milan","a":"MIL","c":"e4002b","c2":"ffffff","l":"teamlogos/soccer/500/103.png","g":1},"V":{"n":"Como","a":"COMO","c":"4169E1","c2":"FFFFFF","l":"teamlogos/soccer/500/2572.png","g":1}},{"liga":"Premier League","slug":"eng.1","L":{"n":"Liverpool","a":"LIV","c":"d11317","c2":"FFFFFF","l":"teamlogos/soccer/500/364.png","g":2},"V":{"n":"Spurs","a":"TOT","c":"ffffff","c2":"0B1426","l":"teamlogos/soccer/500/367.png","g":1}},{"liga":"LaLiga","slug":"esp.1","L":{"n":"Osasuna","a":"OSA","c":"cd0000","c2":"ffffff","l":"teamlogos/soccer/500/97.png","g":1},"V":{"n":"Villarreal","a":"VIL","c":"ffff00","c2":"6cace4","l":"teamlogos/soccer/500/102.png","g":3}},{"liga":"Bundesliga","slug":"ger.1","L":{"n":"RB Leipzig","a":"RBL","c":"ffffff","c2":"740c14","l":"teamlogos/soccer/500/11420.png","g":2},"V":{"n":"Dortmund","a":"DOR","c":"ffee00","c2":"272726","l":"teamlogos/soccer/500/124.png","g":0}},{"liga":"Eredivisie","slug":"ned.1","L":{"n":"Fortuna","a":"FOR","c":"FCEE33","c2":"ffffff","l":"teamlogos/soccer/500/143.png","g":1},"V":{"n":"Sparta","a":"SPA","c":"F31522","c2":"84aee7","l":"teamlogos/soccer/500/151.png","g":2}},{"liga":"Serie A","slug":"ita.1","L":{"n":"AS Roma","a":"ROMA","c":"990a2c","c2":"F5F3E5","l":"teamlogos/soccer/500/104.png","g":0},"V":{"n":"Juventus","a":"JUV","c":"000000","c2":"E8A2B0","l":"teamlogos/soccer/500/111.png","g":3}},{"liga":"LaLiga","slug":"esp.1","L":{"n":"Barcelona","a":"BAR","c":"990000","c2":"FCE38A","l":"teamlogos/soccer/500/83.png","g":3},"V":{"n":"Real Sociedad","a":"RSO","c":"3366CC","c2":"000000","l":"teamlogos/soccer/500/89.png","g":0}},{"liga":"Eredivisie","slug":"ned.1","L":{"n":"FC Utrecht","a":"UTR","c":"F31522","c2":"1a316b","l":"teamlogos/soccer/500/153.png","g":0},"V":{"n":"Heerenveen","a":"HEE","c":"003eff","c2":"1a316b","l":"teamlogos/soccer/500/146.png","g":0}},{"liga":"Club Friendly","slug":"espn.19834","L":{"n":"Cruz Azul","a":"CAZ","c":"0000ff","c2":"ffffff","l":"teamlogos/soccer/500/218.png","g":0},"V":{"n":"Necaxa","a":"NCX","c":"EF0107","c2":"000000","l":"teamlogos/soccer/500/229.png","g":0}}].filter((m) => !/Nottm/.test(m.L.n + m.V.n));
+const CDN = "https://a.espncdn.com/combiner/i?img=/i/";
+const esc = (u, px) => `${CDN}${u.split("?")[0]}&w=${px * 2}&h=${px * 2}`;
+const LOGOS = { "Premier League": 23, "LaLiga": 15, "Serie A": 12, "Bundesliga": 10, "Eredivisie": 11, "Championship": 24, "Club Friendly": 53 };
+const logoLiga = (n) => (LOGOS[n] ? `<img src="${CDN}leaguelogos/soccer/500/${LOGOS[n]}.png&w=44&h=44" alt="">` : "");
+
+// Color: misma lógica que la app (blanco suavizado, choque → alternativo, texto por contraste WCAG)
+const rgb = (h) => { const n = parseInt(h, 16); return [(n >> 16) & 255, (n >> 8) & 255, n & 255]; };
+const lumY = (h) => { const [r, g, b] = rgb(h); return (0.299 * r + 0.587 * g + 0.114 * b) / 255; };
+const dist = (a, b) => { const x = rgb(a), y = rgb(b); return Math.hypot(x[0] - y[0], x[1] - y[1], x[2] - y[2]); };
+const lw = (h) => { const [r, g, b] = rgb(h).map((v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
+const con = (a, b) => { const [x, y] = [lw(a), lw(b)].sort((m, n) => n - m); return (x + 0.05) / (y + 0.05); };
+const fondo = (h) => (lumY(h) > 0.85 ? "f2f2f2" : h);
+function colores(m) {
+  let l = fondo(m.L.c || "3a3a38"), v = fondo(m.V.c || "3a3a38");
+  if (dist(l, v) < 110 && m.V.c2) v = fondo(m.V.c2);
+  if (dist(l, v) < 90) v = lumY(l) < 0.15 ? "f2f2f2" : "141414";
+  const t = (h) => (con(h, "111111") >= con(h, "ffffff") ? "#111" : "#fff");
+  return { l: "#" + l, v: "#" + v, tl: t(l), tv: t(v) };
+}
+
+const de = (liga) => MUESTRA.filter((m) => m.liga === liga);
+const P = de("Premier League"), L = de("LaLiga"), S = de("Serie A"), B = de("Bundesliga"), E = de("Eredivisie"), C = de("Championship"), A = de("Club Friendly");
+const VIVO = [{ m: P[0], g: [2, 1], e: "67’" }, { m: P[1], g: [0, 0], e: "Descanso" }, { m: L[0], g: [1, 0], e: "23’" }];
+const VIVO_OTRAS = [{ m: A[0], g: [1, 1], e: "81’" }];
+const PROX = [{ m: S[0], h: "21:45", f: "En 45 min" }, { m: S[1], h: "22:00", f: "En 1 h" }, { m: B[0], h: "23:30", f: "En 2 h 30" }];
+const FIN = [["Premier League", P.slice(2, 5)], ["LaLiga", L.slice(1, 4)], ["Eredivisie", E.slice(0, 3)]];
+const FIN_OTRAS = C.length + A.length - 1 + 64;
+
+const nom = (e) => e.n;
+function cartel(x) {
+  const c = colores(x.m);
+  const centro = x.e
+    ? `<div class="pl vivo"><b>${x.g[0]}–${x.g[1]}</b><i class="v">${x.e === "Descanso" ? "Descanso" : "En vivo " + x.e}</i></div>`
+    : `<div class="pl prox"><b>${x.h}</b><i>${x.f}</i></div>`;
+  const lado = (e, bg, tx) => `<div class="h" style="background:${bg};color:${tx}"><img src="${esc(e.l, 56)}" alt=""><span class="n">${nom(e)}</span></div>`;
+  return `<div class="c">${lado(x.m.L, c.l, c.tl)}${centro}${lado(x.m.V, c.v, c.tv)}</div>`;
+}
+const gan = (m, k) => (m.L.g > m.V.g ? k === "L" : m.V.g > m.L.g ? k === "V" : false) ? " g" : "";
+const RES = {
+  a: (m) => `<div class="fr"><img src="${esc(m.L.l, 22)}" alt=""><span class="nm d${gan(m, "L")}">${nom(m.L)}</span><b>${m.L.g}–${m.V.g}</b><span class="nm${gan(m, "V")}">${nom(m.V)}</span><img src="${esc(m.V.l, 22)}" alt=""></div>`,
+  b: (m) => { const c = colores(m); return `<div class="fb"><div style="background:${c.l};color:${c.tl}"><img src="${esc(m.L.l, 24)}" alt=""><span class="nm">${m.L.n}</span></div><b>${m.L.g}–${m.V.g}</b><div style="background:${c.v};color:${c.tv}"><img src="${esc(m.V.l, 24)}" alt=""><span class="nm">${m.V.n}</span></div></div>`; },
+  c: null,
+};
+const fichas = (ms) => `<div class="fc">${ms.map((m) => `<div><img src="${esc(m.L.l, 20)}" alt=""><span class="${gan(m, "L").trim()}">${m.L.a}</span><b>${m.L.g}</b><img src="${esc(m.V.l, 20)}" alt=""><span class="${gan(m, "V").trim()}">${m.V.a}</span><b>${m.V.g}</b></div>`).join("")}</div>`;
+const resultados = (ms, r) => (r === "c" ? fichas(ms) : ms.map(RES[r]).join(""));
+
+const ICO_AJ = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><path d="M14 4v6M6 14v6"/></svg>`;
+function cabecera(o) {
+  return `<div class="cab ${o.cab}"><div class="top"><span class="marca">${o.marca}</span><span class="aj">${ICO_AJ}Ajustes</span></div><div class="dias"><span>Ayer<small>vie 19</small></span><span class="on">Hoy<small>sáb 20</small></span><span>Mañana<small>dom 21</small></span></div></div>`;
+}
+const grupoLiga = (n, cuerpo, extra = "") => `<div class="liga">${logoLiga(n)}${n}${extra}</div>${cuerpo}`;
+const capa = (t, n, cls = "") => `<div class="capa ${cls}"><h3>${t}</h3><span class="cuenta">${n}</span></div>`;
+
+// Estructura A: tres capas
+function vistaCapas(o) {
+  return capa("En vivo", "3 de tus ligas", "vivo") +
+    grupoLiga("Premier League", VIVO.slice(0, 2).map(cartel).join("")) +
+    grupoLiga("LaLiga", cartel(VIVO[2])) +
+    capa("Próximos", "3 hoy") +
+    grupoLiga("Serie A", PROX.slice(0, 2).map(cartel).join("")) +
+    grupoLiga("Bundesliga", cartel(PROX[2])) +
+    capa("Resultados", "9 de tus ligas", "res") +
+    FIN.map(([n, ms]) => grupoLiga(n, resultados(ms, o.res))).join("") +
+    `<div class="mas">Otras ligas<span>1 en vivo · ${FIN_OTRAS} resultados</span></div>`;
+}
+// Estructura B: por mis ligas
+function vistaLigas(o) {
+  const bloque = (n, vivos, prox, fin) =>
+    `<div class="capa"><h3 style="display:flex;align-items:center;gap:10px">${logoLiga(n).replace('alt=""', 'alt="" style="width:28px;height:28px"')}${n}</h3><span class="cuenta">${vivos.length ? vivos.length + " en vivo" : prox.length ? "Próx. " + prox[0].h : "Finalizado"}</span></div>` +
+    vivos.map(cartel).join("") + prox.map(cartel).join("") + resultados(fin, o.res);
+  return bloque("Premier League", VIVO.slice(0, 2), [], P.slice(2, 5)) +
+    bloque("LaLiga", [VIVO[2]], [], L.slice(1, 4)) +
+    bloque("Serie A", [], PROX.slice(0, 2), S.slice(2, 4)) +
+    bloque("Bundesliga", [], [PROX[2]], B.slice(1, 3)) +
+    `<div class="mas">Otras ligas<span>1 en vivo · ${FIN_OTRAS} resultados</span></div>`;
+}
+// Estructura C: línea de tiempo
+function vistaTiempo(o) {
+  return `<div class="hito ahora">Ahora · 21:00</div>` + VIVO.map((x) => `<div class="liga">${logoLiga(x.m.liga)}${x.m.liga}</div>${cartel(x)}`).join("") +
+    `<div class="hito">21:45</div><div class="liga">${logoLiga("Serie A")}Serie A</div>${cartel(PROX[0])}` +
+    `<div class="hito">22:00</div><div class="liga">${logoLiga("Serie A")}Serie A</div>${cartel(PROX[1])}` +
+    `<div class="hito">23:30</div><div class="liga">${logoLiga("Bundesliga")}Bundesliga</div>${cartel(PROX[2])}` +
+    `<div class="hito res">Antes · terminados</div>` + resultados(FIN.flatMap(([, ms]) => ms).slice(0, 6), o.res);
+}
+const VISTAS = { capas: vistaCapas, ligas: vistaLigas, tiempo: vistaTiempo };
+
+const BASE = { vista: "capas", res: "b", tipo: "t-b", placa: "p-a", cab: "verde", marca: "Futbol<b>hoy</b>" };
+function telefono(o) {
+  o = { ...BASE, ...o };
+  return `<div class="tel ${o.tipo} ${o.placa}"${o.scroll ? " data-scroll" : ""}>${cabecera(o)}${VISTAS[o.vista](o)}<p class="nota-ej">Estados de ejemplo · datos de ESPN</p>${o.capaExtra ?? ""}</div>`;
+}
+
+// Ajustes
+const G = `<svg viewBox="0 0 24 24" fill="currentColor"><rect x="7" y="4" width="4" height="4"/><rect x="13" y="4" width="4" height="4"/><rect x="7" y="10" width="4" height="4"/><rect x="13" y="10" width="4" height="4"/><rect x="7" y="16" width="4" height="4"/><rect x="13" y="16" width="4" height="4"/></svg>`;
+const X = `<svg class="x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M6 6l12 12M18 6 6 18"/></svg>`;
+const MAS = `<svg class="x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 4v16M4 12h16"/></svg>`;
+const lg = (id) => `<img src="${CDN}leaguelogos/soccer/500/${id}.png&w=52&h=52" alt="">`;
+const misLigas = `<ul class="ll"><li>${G}${lg(2)}Champions League${X}</li><li class="arr">${G}${lg(23)}Premier League${X}</li><li>${G}${lg(15)}LaLiga${X}</li><li>${G}${lg(12)}Serie A${X}</li><li>${G}${lg(10)}Bundesliga${X}</li><li>${G}${lg(1813)}Liga 1 Perú${X}</li>
+<li class="gr">Añadir · Sudamérica</li><li>${lg(58)}Copa Libertadores${MAS}</li><li>${lg(1208)}Copa Sudamericana${MAS}</li><li>${lg(85)}Brasileirão${MAS}</li></ul>`;
+const contenidoAj = (cab) => `${cab}<div class="seg"><span class="on">Ligas</span><span>Equipos</span></div>${misLigas}`;
+const AJ = {
+  hoja: `<div class="velo"></div><div class="hoja"><div class="asa"></div>${contenidoAj(`<div class="aj-cab"><h4>Mis ligas</h4><button>Listo</button></div>`)}</div>`,
+  lateral: `<div class="velo"></div><div class="lateral">${contenidoAj(`<div class="aj-cab"><h4>Ajustes</h4><button>Listo</button></div>`)}</div>`,
+  pagina: `<div class="hoja" style="top:0;border-radius:0">${contenidoAj(`<div class="aj-cab"><span class="volver">‹ Volver</span></div><div class="capa" style="padding-top:4px"><h3 style="text-transform:none">Ajustes</h3></div>`)}</div>`,
+};
+
+const DECISIONES = [
+  { t: "Estructura de «Hoy»", q: "¿Cómo se ordena la portada para responder «qué veo ahora»?", ops: [
+    { k: "A", n: "Tres capas", d: "En vivo → Próximos → Resultados. Cada capa agrupa por liga en tu orden. Lo terminado nunca empuja a lo vivo.", o: { vista: "capas" }, base: 1 },
+    { k: "B", n: "Por mis ligas", d: "Cada liga es un bloque con su vivo, próximos y resultados. Ideal si sigues pocas ligas y su orden importa más que la hora.", o: { vista: "ligas" } },
+    { k: "C", n: "Línea de tiempo", d: "Una sola lista por hora con la marca «Ahora». Los terminados van al final, compactos.", o: { vista: "tiempo" } } ] },
+  { t: "Resultados (finalizados)", q: "¿Cómo se ve un partido que ya terminó?", ops: [
+    { k: "A", n: "Fila neutra", d: "Escudo, nombre, marcador. Sin color de club: lo terminado se apaga y lo vivo destaca. El ganador en negrita.", o: { res: "a", scroll: 1 } },
+    { k: "B", n: "Mini cartel", d: "El mismo lenguaje bicolor en 40 px de alto. Conserva la identidad del cartel.", o: { res: "b", scroll: 1 }, base: 1 },
+    { k: "C", n: "Fichas en rejilla", d: "Dos por fila, siglas y marcador. La más densa: muchos resultados en poca pantalla.", o: { res: "c", scroll: 1 } } ] },
+  { t: "Tipografía", q: "¿Cuánta voz de cartel conserva el texto?", ops: [
+    { k: "A", n: "Cartel actual", d: "Todo en mayúsculas y negrita máxima. Fuerte, pero plano: nada destaca sobre nada.", o: { tipo: "t-a" } },
+    { k: "B", n: "Escala de tres pesos", d: "Mayúsculas solo en estados y marca. Nombres en minúscula 700, apartados 800, apoyo 600. Se lee más rápido.", o: { tipo: "t-b" }, base: 1 },
+    { k: "C", n: "Editorial", d: "Titulares anchos tipo diario deportivo y nombres muy condensados. Más carácter, más riesgo.", o: { tipo: "t-c" } } ] },
+  { t: "Placa central", q: "¿Qué hace la placa de la hora y el marcador?", ops: [
+    { k: "A", n: "Fija", d: "Siempre negra con filete. Si un club choca con ella, cambia el club, no la placa.", o: { placa: "p-a" }, base: 1 },
+    { k: "B", n: "Por estado", d: "Roja en vivo, negra antes. El estado se ve a dos metros; el rojo deja de ser solo una etiqueta.", o: { placa: "p-b" } },
+    { k: "C", n: "Sin placa", d: "Marcador sobre el fondo, entre las dos mitades. Más ligera; pierde algo de impacto.", o: { placa: "p-c" } } ] },
+  { t: "Ajustes", q: "¿Dónde viven Mis ligas y Mis equipos?", ops: [
+    { k: "A", n: "Hoja inferior", d: "Sube desde abajo sobre la portada, al alcance del pulgar. Pestañas Ligas / Equipos. Añadir agrupado por región.", o: { capaExtra: AJ.hoja }, base: 1 },
+    { k: "B", n: "Panel lateral", d: "Entra desde la derecha. Familiar en escritorio, menos cómodo con una mano.", o: { capaExtra: AJ.lateral } },
+    { k: "C", n: "Pantalla propia", d: "Como ahora, pero con «Volver» y un solo título. La más simple.", o: { capaExtra: AJ.pagina } } ] },
+  { t: "Cabecera y marca", q: "¿Qué color tiene la franja superior?", ops: [
+    { k: "A", n: "Verde césped", d: "La actual. Da identidad propia, pero el verde es el lugar común del fútbol.", o: { cab: "verde" }, base: 1 },
+    { k: "B", n: "Tinta", d: "Negra, con «hoy» en el rojo de «en vivo». Más sobria; el único color fuerte es el de los clubes.", o: { cab: "tinta" } },
+    { k: "C", n: "Sin franja", d: "Mismo fondo que la página; las pestañas se subrayan. Todo el color queda para los carteles.", o: { cab: "suelo" } } ] },
+];
+
+document.getElementById("decisiones").innerHTML = DECISIONES.map((d, i) => `<section class="decision"><h2>${i + 1}. ${d.t} <span>· ${d.q}</span></h2><div class="fila-op">${d.ops.map((op) => `<figure>${telefono(op.o)}<figcaption><b>${op.k} · ${op.n}${op.base ? '<span class="base">Base</span>' : ""}</b><span>${op.d}</span></figcaption></figure>`).join("")}</div></section>`).join("");
+for (const t of document.querySelectorAll(".tel[data-scroll]")) {
+  const r = t.querySelector(".res");
+  if (r) t.scrollTop = r.offsetTop - 260;
+}
+</script>
+</body>
+</html>

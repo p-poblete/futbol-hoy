@@ -45,3 +45,12 @@ export const escribirEquipos = (ids: string[]): string => JSON.stringify(limpiar
 /** Para mostrar: solo los ids presentes en la lista de equipos cargada. */
 export const equiposConocidos = <T extends { id: string }>(ids: string[], lista: T[]): T[] =>
   ids.flatMap((id) => lista.find((e) => e.id === id) ?? []);
+
+/** Mueve `id` a la posición `destino` (acotada a la lista). Devuelve una lista nueva. */
+export function moverA(lista: string[], id: string, destino: number): string[] {
+  const i = lista.indexOf(id);
+  if (i < 0) return [...lista];
+  const l = lista.filter((x) => x !== id);
+  l.splice(Math.max(0, Math.min(destino, l.length)), 0, id);
+  return l;
+}

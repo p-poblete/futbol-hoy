@@ -2,6 +2,14 @@
 
 ## Estado actual (2026-12-20)
 
+- Ronda visual (sin commit):
+  - Chat fuera de la vista: se quitaron el botón y la sección, y ya no se importa `chat.ts`; el backend sigue.
+  - Franja superior verde `#123f2b` a todo el ancho; Ajustes se despliega en ella como vista propia.
+  - Ligas ordenables arrastrando con la agarradera o con el teclado (Espacio, flechas, Escape); `moverA` en `preferencias.ts` con su test.
+  - Logos de liga del CDN de ESPN (`logoLiga` en `catalogo.ts`) y escudos reducidos con el combinador.
+  - Partidos agrupados por liga, iconos SVG y placa al tono `--tab` cuando una mitad se le parece.
+  - Revisado con Impeccable (A y B): media de Nielsen 3,0 y CLI sin hallazgos.
+
 - Dirección visual «Cartel» B1 aprobada (`docs/diseno.md`, `docs/diseno/`).
 - Corte 1 (portada sin IA) terminado; azules saturados de ESPN suavizados.
 - Corte 2 terminado (2a, 2b, 2c). El botón de cabecera ahora se llama «Ajustes».

@@ -1,0 +1,579 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Futbol-hoy · Configurador por bloques</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=Barlow+Condensed:wght@500;600;700;800;900&family=Barlow:wght@500;600;700&family=Big+Shoulders+Display:wght@600;700;800;900&family=Saira+Extra+Condensed:wght@500;600;700;800&family=Bebas+Neue&family=Public+Sans:wght@400..800&family=IBM+Plex+Sans+Condensed:wght@500;600;700&family=Familjen+Grotesk:wght@500;600;700&family=Anybody:wdth,wght@50..150,500..900&family=Teko:wght@500;600;700&family=Six+Caps&family=Chakra+Petch:wght@600;700&family=DM+Serif+Display&family=Atkinson+Hyperlegible:wght@400;700&family=Schibsted+Grotesk:wght@500;600;700;800&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{font:15px/1.45 "Public Sans",system-ui,sans-serif;background:#e4e4de;color:#141414;display:grid;grid-template-columns:minmax(360px,1fr) 440px;min-height:100vh}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+:focus-visible{outline:3px solid #141414;outline-offset:2px}
+
+/* ---------- Panel de bloques ---------- */
+.panel{padding:28px 28px 120px;overflow:auto;height:100vh}
+.panel>header h1{font-size:30px;font-weight:800;letter-spacing:-.02em;line-height:1.05}
+.panel>header p{color:#4a4a45;max-width:62ch;margin:8px 0 4px}
+.fijas{font-size:13px;color:#4a4a45;margin-top:6px}
+.fijas b{color:#141414}
+.bloques{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px;margin-top:22px}
+.bloque{background:#f4f4f0;padding:14px 14px 12px}
+.bloque h2{font-size:15px;font-weight:800;display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.bloque h2 small{font-size:12px;font-weight:600;color:#6a6a63}
+.bloque>p{font-size:12.5px;color:#5a5a54;margin:2px 0 10px}
+.ops{display:flex;flex-wrap:wrap;gap:6px}
+.ops button{font-size:13px;font-weight:600;padding:7px 10px;background:#fff;border:1.5px solid #d3d3cc;min-height:36px;text-align:left;line-height:1.15}
+.ops button:hover{border-color:#8a8a82}
+.ops button[aria-pressed="true"]{background:#141414;color:#f4f4f0;border-color:#141414}
+.ops button i{display:block;font-style:normal;font-size:11px;font-weight:500;opacity:.7;margin-top:1px}
+.barra{position:fixed;left:0;bottom:0;width:calc(100% - 440px);display:flex;gap:10px;align-items:center;padding:12px 28px;background:#141414;color:#f4f4f0}
+.barra button{font-weight:700;padding:9px 16px;background:#f4f4f0;color:#141414}
+.barra button.sec{background:none;color:#f4f4f0;text-decoration:underline;text-underline-offset:3px;padding:9px 6px}
+.barra output{font-size:13px;opacity:.8;margin-left:auto}
+
+/* ---------- Vista previa ---------- */
+.previa{background:#cfcfc8;height:100vh;position:sticky;top:0;display:flex;flex-direction:column;align-items:center;padding:20px 0}
+.previa .modo{display:flex;gap:4px;margin-bottom:14px;background:#bdbdb5;padding:3px}
+.previa .modo button{font-size:13px;font-weight:700;padding:6px 14px}
+.previa .modo button[aria-pressed="true"]{background:#f4f4f0}
+.tel{width:375px;flex:1;max-height:800px;overflow:auto;border-radius:30px;outline:9px solid #161615;position:relative;scrollbar-width:none;
+  --suelo:#efefea;--tinta:#111;--suave:#5d5d57;--linea:#dcdcd5;--tab:#dcdcd5;--placa:#111;--placa-tx:#efefea;--acento:#e8231e;--acento-tx:#fff;
+  --fd:"Archivo";--fd-st:75%;--ft:"Archivo";--ft-st:75%;--radio:0px;--esc:56px;--d:1;
+  background:var(--suelo);color:var(--tinta);font-family:var(--ft),system-ui,sans-serif;font-stretch:var(--ft-st);font-variant-numeric:tabular-nums}
+.tel::-webkit-scrollbar{display:none}
+.tel img{display:block;object-fit:contain}
+.tel .disp{font-family:var(--fd),system-ui,sans-serif;font-stretch:var(--fd-st)}
+
+/* Cabecera */
+.cab{padding:calc(16px*var(--d)) 16px calc(12px*var(--d));background:var(--cab-bg,transparent);color:var(--cab-tx,var(--tinta))}
+.cab .top{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:44px}
+
+/* Marca */
+.marca{display:flex;align-items:center;gap:8px;line-height:1;white-space:nowrap}
+.m-placa{font-size:24px;font-weight:900;text-transform:uppercase;letter-spacing:-.01em}
+.m-placa b{background:var(--cab-tx,var(--tinta));color:var(--cab-bg-solido,var(--suelo));padding:0 5px;margin-left:3px}
+.m-min{font-size:26px;font-weight:800;letter-spacing:-.03em}
+.m-min b{color:var(--acento-marca,var(--acento))}
+.m-mono .sello{display:grid;place-items:center;width:34px;height:34px;background:var(--acento);color:var(--acento-tx);font-size:17px;font-weight:900;border-radius:min(var(--radio),8px);letter-spacing:-.04em}
+.m-mono span{font-size:19px;font-weight:800;letter-spacing:-.02em}
+.m-apilada{flex-direction:column;align-items:flex-start;gap:0}
+.m-apilada small{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.14em;opacity:.8}
+.m-apilada b{font-size:30px;font-weight:900;text-transform:uppercase;letter-spacing:-.02em;line-height:.9}
+.m-vivo{font-size:22px;font-weight:900;text-transform:uppercase;letter-spacing:.01em}
+.m-vivo i{width:10px;height:10px;border-radius:50%;background:var(--acento);display:inline-block}
+.m-sobria{font-size:21px;font-weight:700;letter-spacing:-.01em}
+.m-marcador{font-size:16px;font-weight:800;text-transform:uppercase;gap:0}
+.m-marcador span{padding:5px 8px;background:var(--cab-tx,var(--tinta));color:var(--cab-bg-solido,var(--suelo))}
+.m-marcador b{padding:5px 8px;background:var(--acento);color:var(--acento-tx);font-weight:900}
+
+/* Botones */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:40px;padding:0 14px;font-weight:700;font-size:14px;border-radius:var(--radio)}
+.btn svg{width:18px;height:18px;flex:none}
+.b-solido .btn{background:var(--tab);color:var(--tinta)}
+.b-solido .btn.pri{background:var(--placa);color:var(--placa-tx)}
+.b-contorno .btn{box-shadow:inset 0 0 0 2px currentColor}
+.b-contorno .btn.pri{background:var(--placa);color:var(--placa-tx);box-shadow:none}
+.b-pildora .btn{border-radius:999px;background:var(--tab);color:var(--tinta)}
+.b-pildora .btn.pri{background:var(--placa);color:var(--placa-tx)}
+.b-texto .btn{padding:0 4px;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:4px}
+.b-texto .btn.pri{background:var(--placa);color:var(--placa-tx);text-decoration:none;padding:0 14px}
+.b-icono .btn{width:40px;padding:0;border-radius:50%;background:var(--tab);color:var(--tinta)}
+.b-icono .btn .tx{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.b-icono .btn.pri,.b-icono .btn.ancho{width:auto;padding:0 14px;border-radius:var(--radio)}
+.b-icono .btn.pri .tx,.b-icono .btn.ancho .tx{position:static;width:auto;height:auto;clip-path:none}
+.b-icono .btn.pri{background:var(--placa);color:var(--placa-tx)}
+.cab .btn{--tab:var(--cab-hueco,var(--linea));color:var(--cab-tx,var(--tinta))}
+.cab.cab-solida .btn.pri{background:var(--cab-tx);color:var(--cab-bg-solido)}
+
+/* Pestañas de día */
+.dias{display:flex;gap:6px;margin-top:calc(12px*var(--d))}
+.dias span{flex:1;text-align:center;padding:6px 4px 7px;line-height:1.1;font-size:15px;font-weight:700;border-radius:var(--radio)}
+.dias small{display:block;font-size:11px;font-weight:600;opacity:.75}
+.dias .on{font-weight:900}
+.d-caja .dias span{background:var(--cab-hueco,var(--tab))}
+.d-caja .dias .on{background:var(--cab-tx,var(--placa));color:var(--cab-bg-solido,var(--placa-tx))}
+.d-sub .dias{gap:0;border-bottom:2px solid var(--cab-hueco,var(--tab))}
+.d-sub .dias span{opacity:.72;padding-bottom:10px}
+.d-sub .dias .on{opacity:1;box-shadow:inset 0 -4px 0 currentColor}
+.d-pild .dias{background:var(--cab-hueco,var(--tab));padding:4px;border-radius:999px;gap:2px}
+.d-pild .dias span{border-radius:999px}
+.d-pild .dias .on{background:var(--cab-tx,var(--placa));color:var(--cab-bg-solido,var(--placa-tx))}
+.d-tira .dias{overflow:hidden;gap:6px;margin-right:-16px}
+.d-tira .dias span{flex:none;width:58px;padding:8px 0;background:var(--cab-hueco,var(--tab));font-size:20px;font-weight:900}
+.d-tira .dias span small{font-size:11px;font-weight:700;text-transform:uppercase;opacity:.8;margin-bottom:2px}
+.d-tira .dias .on{background:var(--cab-tx,var(--placa));color:var(--cab-bg-solido,var(--placa-tx))}
+.d-flechas .dias{justify-content:space-between;align-items:center}
+.d-flechas .dias span{flex:none}
+.d-flechas .dias .fl{width:40px;height:40px;display:grid;place-items:center;background:var(--cab-hueco,var(--tab));font-size:20px;padding:0}
+.d-flechas .dias .on{font-size:20px}
+
+/* Capas */
+.capa{display:flex;align-items:baseline;justify-content:space-between;gap:10px;padding:calc(24px*var(--d)) 16px calc(10px*var(--d))}
+.capa h3{display:flex;align-items:center;gap:8px}
+.capa .n{font-size:13px;font-weight:600;color:var(--suave)}
+.vivo-dot{width:9px;height:9px;border-radius:50%;background:var(--acento);flex:none}
+.k-grande .capa h3{font-size:27px;font-weight:900;text-transform:uppercase;letter-spacing:-.01em;line-height:1}
+.k-medio .capa h3{font-size:23px;font-weight:800;letter-spacing:-.02em;line-height:1}
+.k-linea .capa{align-items:center}
+.k-linea .capa h3{font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.12em;color:var(--suave);flex:none}
+.k-linea .capa::after{content:"";order:1;flex:1;height:2px;background:var(--linea)}
+.k-linea .capa .n{order:2}
+.k-banda .capa{background:var(--tinta);color:var(--suelo);margin:calc(18px*var(--d)) 0 calc(10px*var(--d));padding:9px 16px}
+.k-banda .capa h3{font-size:16px;font-weight:900;text-transform:uppercase;letter-spacing:.04em}
+.k-banda .capa .n{color:inherit;opacity:.7}
+
+/* Encabezado de liga */
+.liga{display:flex;align-items:center;gap:8px;padding:2px 16px calc(8px*var(--d));font-size:15px;font-weight:700}
+.liga img{width:22px;height:22px;flex:none}
+.l-chip .liga{padding:0 16px calc(8px*var(--d))}
+.l-chip .liga>span{display:inline-flex;align-items:center;gap:6px;background:var(--tab);padding:4px 10px 4px 6px;border-radius:var(--radio);font-size:13px}
+.l-chip .liga img{width:20px;height:20px}
+.l-grande .liga{font-size:18px;font-weight:800;padding-top:6px}
+.l-grande .liga img{width:30px;height:30px}
+.l-regla .liga{font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;color:var(--suave)}
+.l-regla .liga::after{content:"";flex:1;height:1px;background:var(--linea)}
+.l-regla .liga img{width:18px;height:18px}
+
+/* Cartel */
+.c{margin:0 16px calc(12px*var(--d));display:grid;grid-template-columns:minmax(0,1fr) 92px minmax(0,1fr);gap:3px;border-radius:var(--radio);overflow:hidden;position:relative}
+.h{display:flex;flex-direction:column;align-items:center;gap:8px;padding:calc(14px*var(--d)) 6px calc(12px*var(--d));text-align:center}
+.h img{width:var(--esc);height:var(--esc)}
+.e-teja .h img{background:#f6f6f2;padding:6px;border-radius:min(var(--radio),12px)}
+.nm{font-size:15.5px;font-weight:700;line-height:1.05;overflow-wrap:anywhere;text-wrap:balance}
+.pl{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;background:var(--placa);color:var(--placa-tx);text-align:center;padding:0 4px}
+.pl b{font-size:34px;font-weight:900;line-height:1}
+.pl i{font-style:normal;font-size:12px;font-weight:700;text-transform:uppercase}
+/* En vivo */
+.v-caja .pl i.v{background:var(--acento);color:var(--acento-tx);padding:1px 6px}
+.v-punto .pl i.v{color:var(--acento)}
+.v-punto .pl i.v::before,.v-caja .pl i.v::before{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:currentColor;margin-right:4px;vertical-align:1px}
+.v-punto .pl i.v{filter:brightness(1.25)}
+.v-minuto .pl i.v{font-size:22px;font-weight:900;color:var(--acento);filter:brightness(1.25);order:-1}
+.v-minuto .pl i.v::after{content:"en vivo";display:block;font-size:10px;font-weight:800;letter-spacing:.08em;color:var(--placa-tx)}
+.v-barra .pl i.v{color:var(--placa-tx)}
+.v-barra .c.vivo::after{content:"";position:absolute;left:0;bottom:0;height:4px;width:var(--pct);background:var(--acento)}
+@media (prefers-reduced-motion:no-preference){.pl i.v::before{animation:late 2s ease-in-out infinite}}
+@keyframes late{50%{opacity:.25}}
+/* Mini cartel */
+.fb{display:grid;grid-template-columns:minmax(0,1fr) 56px minmax(0,1fr);gap:2px;margin:0 16px calc(4px*var(--d));height:calc(40px + 4px*var(--d));border-radius:var(--radio);overflow:hidden}
+.fb>div{display:flex;align-items:center;gap:7px;padding:0 8px;min-width:0}
+.fb>div:last-child{flex-direction:row-reverse}
+.fb img{width:24px;height:24px;flex:none}
+.e-teja .fb img{background:#f6f6f2;padding:2px;border-radius:min(var(--radio),6px)}
+.fb .nm{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fb b{display:grid;place-items:center;background:var(--placa);color:var(--placa-tx);font-size:17px;font-weight:900}
+.otras{display:flex;margin:calc(16px*var(--d)) 16px 0}
+.otras .btn{flex:1;justify-content:space-between}
+.otras .btn small{font-weight:600;opacity:.7}
+.pie{font-size:12px;font-weight:600;color:var(--suave);padding:14px 16px 28px}
+
+/* Hoja de Ajustes */
+.velo{position:absolute;inset:0;background:rgb(10 10 10/.45)}
+.hoja{position:absolute;left:0;right:0;bottom:0;top:110px;background:var(--suelo);border-radius:max(var(--radio),14px) max(var(--radio),14px) 0 0;overflow:auto}
+.hoja .asa{width:40px;height:5px;border-radius:3px;background:var(--linea);margin:8px auto 0}
+.aj-cab{display:flex;align-items:center;justify-content:space-between;padding:12px 16px 6px}
+.aj-cab h4{font-size:24px;font-weight:900;letter-spacing:-.015em}
+.seg{display:flex;margin:6px 16px 8px;background:var(--tab);padding:3px;border-radius:var(--radio)}
+.seg span{flex:1;text-align:center;font-size:14px;font-weight:700;padding:6px;border-radius:var(--radio)}
+.seg .on{background:var(--suelo);font-weight:900}
+.ll{list-style:none;margin:0 16px}
+.ll li{display:flex;align-items:center;gap:10px;min-height:48px;border-bottom:1px solid var(--linea);font-size:15px;font-weight:700}
+.ll svg{width:18px;height:18px;color:var(--suave);flex:none}
+.ll img{width:26px;height:26px}
+.ll .x{margin-left:auto}
+.ll .gr{display:block;min-height:0;border:0;padding:16px 0 4px;font-size:12px;font-weight:800;text-transform:uppercase;color:var(--suave);letter-spacing:.06em}
+/* ===== Estilo de cartel ===== */
+.c{background:linear-gradient(90deg,var(--cl) 50%,var(--cv) 50%)}
+.s-diagonal .c{background:linear-gradient(108deg,var(--cl) 0 49.6%,var(--cv) 50.4% 100%);gap:0}
+.s-diagonal .h{background:none!important}
+.s-diagonal .pl{clip-path:polygon(14% 0,100% 0,86% 100%,0 100%);padding:0 12px}
+.s-ticket .c{gap:0;overflow:visible}
+.s-ticket .pl{position:relative;border-left:2px dashed var(--suelo);border-right:2px dashed var(--suelo)}
+.s-ticket .pl::before,.s-ticket .pl::after{content:"";position:absolute;left:50%;width:20px;height:20px;border-radius:50%;background:var(--suelo);translate:-50% 0}
+.s-ticket .pl::before{top:-10px}.s-ticket .pl::after{bottom:-10px}
+.s-led .c{background:#0a0a0a;gap:0;padding:4px}
+.s-led .h{background:#141414!important;color:#f2f2f2!important;border-top:5px solid var(--clr,#444)}
+.s-led .h.l{--clr:var(--cl)}.s-led .h.v{--clr:var(--cv)}
+.s-led .pl{background:#0a0a0a;color:#ffb21a}
+.s-led .pl b{font-family:"Chakra Petch",monospace;font-stretch:100%;text-shadow:0 0 10px rgb(255 178 26/.55);letter-spacing:.02em}
+.s-led .pl i{color:#ffb21a}
+.s-cromo .c{gap:6px;background:none}
+.s-cromo .h{box-shadow:inset 0 0 0 5px #fbfbf7;padding-bottom:0;border-radius:var(--radio)}
+.s-cromo .h .nm{background:#fbfbf7;color:#111;align-self:stretch;padding:5px 4px;margin:0 5px 5px;font-size:13px;text-transform:uppercase}
+.s-cromo .pl{border-radius:var(--radio)}
+.s-gigante .h{position:relative;overflow:hidden;min-height:128px;justify-content:flex-end}
+.s-gigante .h img{position:absolute;width:150%;height:150%;top:-30%;opacity:.38;max-width:none}
+.s-gigante .h.l img{left:-55%}.s-gigante .h.v img{right:-55%}
+.s-gigante .h .nm{position:relative;font-size:17px}
+.tvb{margin:0 16px calc(10px*var(--d));display:grid;grid-template-columns:1fr 84px;border-radius:var(--radio);overflow:hidden;background:var(--placa)}
+.tvb .eqs{display:grid;gap:2px}
+.tvb .fl{display:grid;grid-template-columns:30px 1fr 34px;align-items:center;gap:8px;padding:7px 10px;min-height:calc(40px + 4px*var(--d))}
+.tvb .fl img{width:28px;height:28px}
+.tvb .fl .nm{font-size:16px}
+.tvb .fl b{font-size:22px;font-weight:900;text-align:right}
+.tvb .tm{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;color:var(--placa-tx);text-align:center}
+.tvb .tm b{font-size:22px;font-weight:900}
+.tvb .tm i{font-style:normal;font-size:11px;font-weight:700;text-transform:uppercase}
+.tvb .tm i.v{background:var(--acento);color:var(--acento-tx);padding:1px 5px}
+/* Forma de la placa */
+.f-redonda .c{grid-template-columns:minmax(0,1fr) 0 minmax(0,1fr);gap:0}
+.f-redonda .pl{width:88px;height:88px;border-radius:50%;align-self:center;justify-self:center;position:relative;z-index:1;box-shadow:0 0 0 3px var(--suelo)}
+.f-redonda .pl b{font-size:26px}.f-redonda .pl i{font-size:10px}
+.f-estrecha .c{grid-template-columns:minmax(0,1fr) 64px minmax(0,1fr)}
+.f-estrecha .pl b{font-size:24px}
+.f-estrecha .pl i{font-size:10px}
+.f-superior .c{grid-template-columns:1fr 1fr;grid-template-rows:auto 1fr}
+.f-superior .pl{grid-column:1/3;grid-row:1;flex-direction:row;gap:10px;padding:6px}
+.f-superior .pl b{font-size:24px}
+.f-superior .h.v{grid-column:2}
+/* Tu equipo */
+.heroe .c{margin-bottom:6px}
+.heroe .h{padding:calc(22px*var(--d)) 6px}
+.heroe .h img{width:calc(var(--esc) * 1.45);height:calc(var(--esc) * 1.45)}
+.heroe .nm{font-size:19px}
+.heroe .pl b{font-size:42px}
+.heroe-meta{display:flex;justify-content:space-between;padding:0 16px 4px;font-size:13px;font-weight:600;color:var(--suave)}
+.c.favb{box-shadow:0 0 0 3px var(--acento);overflow:visible}
+.estrella{display:inline-block;width:.9em;height:.9em;vertical-align:-.08em;margin-left:3px;color:var(--acento)}
+/* Extras de cabecera */
+.ticker{overflow:hidden;margin:12px -16px 0;border-top:1px solid var(--cab-hueco,var(--linea));padding-top:8px;white-space:nowrap;font-size:13px;font-weight:700}
+.ticker span{display:inline-block;padding-left:16px;animation:tick 22s linear infinite}
+.ticker em{font-style:normal;color:var(--acento);filter:brightness(1.2);margin-right:4px}
+@keyframes tick{to{translate:-50% 0}}
+@media (prefers-reduced-motion:reduce){.ticker span{animation:none}}
+.reloj{display:flex;align-items:baseline;gap:10px;margin-top:10px}
+.reloj b{font-size:46px;font-weight:900;line-height:.9;letter-spacing:-.02em}
+.reloj span{font-size:14px;font-weight:600;opacity:.8;line-height:1.2}
+.resumen{display:flex;gap:6px;margin-top:12px}
+.resumen span{flex:1;padding:8px 10px;background:var(--cab-hueco,var(--tab));font-size:12px;font-weight:600;line-height:1.1;border-radius:var(--radio)}
+.resumen b{display:block;font-size:22px;font-weight:900}
+.resumen .v b{color:var(--acento);filter:brightness(1.15)}
+/* Días abajo */
+.d-abajo .cab .dias{display:none}
+.navabajo{position:sticky;bottom:0;z-index:5;display:flex;gap:4px;padding:8px 10px calc(10px + 4px);background:var(--cab-bg-solido,var(--suelo));color:var(--cab-tx,var(--tinta));border-top:1px solid var(--linea)}
+.navabajo span{flex:1;text-align:center;padding:7px 2px;font-size:14px;font-weight:700;line-height:1.1;border-radius:var(--radio)}
+.navabajo small{display:block;font-size:11px;font-weight:600;opacity:.75}
+.navabajo .on{background:var(--cab-tx,var(--placa));color:var(--cab-bg-solido,var(--placa-tx));font-weight:900}
+.d-calendario .dias span{background:none;padding:6px 0 0}
+.d-calendario .dias{gap:8px}
+.d-calendario .dias span{border-top:6px solid var(--cab-hueco,var(--tab));font-size:13px}
+.d-calendario .dias span small{font-size:30px;font-weight:900;opacity:1;line-height:1;margin-top:2px;font-family:var(--fd),system-ui;font-stretch:var(--fd-st)}
+.d-calendario .dias .on{border-top-color:var(--acento)}
+/* Capas: número gigante */
+.k-numero .capa{align-items:flex-end;gap:12px;justify-content:flex-start}
+.k-numero .capa .big{font-size:64px;font-weight:900;line-height:.8;letter-spacing:-.04em;font-family:var(--fd),system-ui;font-stretch:var(--fd-st)}
+.k-numero .capa h3{font-size:18px;font-weight:800;line-height:1;flex-direction:column;align-items:flex-start;gap:2px}
+.k-numero .capa .n{margin-left:auto}
+.k-numero .capa.esvivo .big{color:var(--acento)}
+.k-lateral .seccion{display:grid;grid-template-columns:26px 1fr;margin-top:calc(16px*var(--d))}
+.k-lateral .seccion>.capa{writing-mode:vertical-rl;rotate:180deg;padding:6px 0;justify-content:flex-end;align-items:center;background:var(--tinta);color:var(--suelo);margin-left:0}
+.k-lateral .seccion>.capa h3{font-size:13px;font-weight:900;text-transform:uppercase;letter-spacing:.12em}
+.k-lateral .seccion>.capa .n{display:none}
+.k-lateral .seccion .c,.k-lateral .seccion .fb,.k-lateral .seccion .tvb{margin-left:10px}
+.k-lateral .seccion .liga{padding-left:10px}
+/* Liga: solo logo / pegajoso */
+.l-logo .liga{font-size:0;gap:0;padding-bottom:6px}
+.l-logo .liga img{width:34px;height:34px}
+.l-pegajoso .liga{position:sticky;top:0;z-index:3;background:var(--suelo);padding-top:8px;font-weight:800;box-shadow:0 1px 0 var(--linea)}
+/* En vivo: borde que late / franja lateral / saturación */
+.v-borde .c.vivo{outline:3px solid var(--acento);outline-offset:2px}
+@media (prefers-reduced-motion:no-preference){.v-borde .c.vivo{animation:borde 1.6s ease-in-out infinite}}
+@keyframes borde{50%{outline-color:transparent}}
+.v-borde .pl i.v{color:var(--acento);filter:brightness(1.25)}
+.v-franja .c.vivo{padding-left:24px;background:linear-gradient(90deg,var(--acento) 24px,var(--cl) 24px 50%,var(--cv) 50%)}
+.v-franja .c.vivo::before{content:"EN VIVO " attr(data-min);position:absolute;left:0;top:0;bottom:0;width:24px;writing-mode:vertical-rl;rotate:180deg;display:grid;place-items:center;font-size:11px;font-weight:900;letter-spacing:.1em;color:var(--acento-tx)}
+.v-franja .pl i.v{color:var(--placa-tx)}
+.v-apagar .c:not(.vivo){filter:saturate(.35);opacity:.8}
+.v-apagar .pl i.v{background:var(--acento);color:var(--acento-tx);padding:1px 6px}
+/* Escudos */
+.e-mono .h img,.e-mono .fb img,.e-mono .tvb img{filter:grayscale(1) contrast(1.1)}
+.e-sin .h img,.e-sin .fb img,.e-sin .tvb img{display:none}
+.e-sin .h{justify-content:center;min-height:96px}
+.e-sin .nm{font-size:19px}
+/* Resultados */
+.r-ganador .fb>div.pierde{filter:saturate(.12);opacity:.62}
+.r-ganador .fb>div.gana .nm{font-weight:900}
+.r-neutro .fb{gap:0;border-bottom:1px solid var(--linea);border-radius:0;height:auto;padding:4px 0}
+.r-neutro .fb>div{background:none!important;color:var(--tinta)!important;padding:0}
+.r-neutro .fb b{background:none;color:var(--tinta)}
+.r-linea .fb{display:flex;height:auto;gap:8px;align-items:center;padding:7px 0;border-bottom:1px solid var(--linea);border-radius:0}
+.r-linea .fb>div{background:none!important;color:var(--tinta)!important;padding:0;flex:1}
+.r-linea .fb>div:last-child{flex-direction:row}
+.r-linea .fb b{background:var(--tinta);color:var(--suelo);padding:2px 8px;font-size:15px;order:3}
+.r-linea .fb>div:first-child{order:1}.r-linea .fb>div:last-child{order:2}
+/* Fondos con dibujo */
+.fondo-cancha{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='375' height='600' fill='none' stroke='%23000' stroke-opacity='.06' stroke-width='3'%3E%3Crect x='12' y='12' width='351' height='576'/%3E%3Cpath d='M12 300h351'/%3E%3Ccircle cx='187.5' cy='300' r='70'/%3E%3Crect x='97' y='12' width='181' height='90'/%3E%3Crect x='97' y='498' width='181' height='90'/%3E%3C/svg%3E");background-attachment:local;background-size:375px 600px}
+@media (max-width:900px){body{grid-template-columns:1fr}.previa{position:relative;height:auto}.barra{width:100%}}
+</style>
+</head>
+<body>
+<section class="panel" aria-labelledby="t">
+  <header>
+    <h1 id="t">Configurador por bloques</h1>
+    <p>Elige una opción por bloque; el teléfono de la derecha cambia al momento. Tu selección se guarda en este navegador. Cuando te guste, pulsa «Copiar mi selección» y pégamela en el chat.</p>
+    <p class="fijas">Fijo según tus decisiones: <b>tres capas</b> (En vivo, Próximos, Resultados), <b>mini cartel</b> en resultados, <b>escala de tres pesos</b>, <b>placa fija</b>, Ajustes en <b>hoja inferior</b>. Datos reales de ESPN; los estados son de ejemplo.</p>
+  </header>
+  <div class="bloques" id="bloques"></div>
+</section>
+<aside class="previa" aria-label="Vista previa">
+  <div class="modo" role="group" aria-label="Pantalla"><button type="button" data-vista="portada" aria-pressed="true">Portada</button><button type="button" data-vista="ajustes" aria-pressed="false">Ajustes abierto</button></div>
+  <div class="tel" id="tel"></div>
+</aside>
+<div class="barra"><button type="button" id="copiar">Copiar mi selección</button><button type="button" class="sec" id="reset">Restablecer</button><output id="estado"></output></div>
+<script>
+const MUESTRA = [{"liga":"Eredivisie","slug":"ned.1","L":{"n":"NEC","a":"NEC","c":"ef2f24","c2":"84aee7","l":"teamlogos/soccer/500/147.png","g":3},"V":{"n":"ADO Den Haag","a":"ADO","c":"307B64","c2":"a0ffe5","l":"teamlogos/soccer/500/2726.png","g":0}},{"liga":"Serie A","slug":"ita.1","L":{"n":"Fiorentina","a":"FIO","c":"4c1d84","c2":"ffffff","l":"teamlogos/soccer/500/109.png","g":1},"V":{"n":"Bologna","a":"BOL","c":"04043d","c2":"ffffff","l":"teamlogos/soccer/500/107.png","g":3}},{"liga":"LaLiga","slug":"esp.1","L":{"n":"Rayo","a":"RAY","c":"ffffff","c2":"cd0000","l":"teamlogos/soccer/500/101.png","g":3},"V":{"n":"Málaga","a":"MCF","c":"b9e8f0","c2":"D19CA4","l":"teamlogos/soccer/500/99.png","g":2}},{"liga":"Eredivisie","slug":"ned.1","L":{"n":"Feyenoord","a":"FEY","c":"ef2f24","c2":"000000","l":"teamlogos/soccer/500/142.png","g":1},"V":{"n":"FC Twente","a":"TWE","c":"F31522","c2":"9df9f7","l":"teamlogos/soccer/500/152.png","g":4}},{"liga":"Eredivisie","slug":"ned.1","L":{"n":"Cambuur","a":"CAM","c":"FCEE33","c2":"98994e","l":"teamlogos/soccer/500/3736.png","g":1},"V":{"n":"FC Groningen","a":"GRO","c":"ffffff","c2":"30565c","l":"teamlogos/soccer/500/145.png","g":2}},{"liga":"Premier League","slug":"eng.1","L":{"n":"Brighton","a":"BHA","c":"0606fa","c2":"005F60","l":"teamlogos/soccer/500/331.png","g":4},"V":{"n":"Ipswich","a":"IPS","c":"0000fa","c2":"F5F2DC","l":"teamlogos/soccer/500/373.png","g":0}},{"liga":"Premier League","slug":"eng.1","L":{"n":"Nottm Forest","a":"NFO","c":"c8102e","c2":"1B3624","l":"teamlogos/soccer/500/393.png","g":2},"V":{"n":"Everton","a":"EVE","c":"0606fa","c2":"ffffff","l":"teamlogos/soccer/500/368.png","g":1}},{"liga":"Premier League","slug":"eng.1","L":{"n":"Sunderland","a":"SUN","c":"EB172B","c2":"FFB6C1","l":"teamlogos/soccer/500/366.png","g":2},"V":{"n":"C Palace","a":"CRY","c":"0202fb","c2":"000000","l":"teamlogos/soccer/500/384.png","g":2}},{"liga":"Serie A","slug":"ita.1","L":{"n":"Torino","a":"TOR","c":"9f0000","c2":"ffffff","l":"teamlogos/soccer/500/239.png","g":1},"V":{"n":"Cagliari","a":"CAG","c":"282846","c2":"ffffff","l":"teamlogos/soccer/500/2925.png","g":0}},{"liga":"Serie A","slug":"ita.1","L":{"n":"Venezia","a":"VEN","c":"000000","c2":"ffffff","l":"teamlogos/soccer/500/17530.png","g":1},"V":{"n":"Monza","a":"MON","c":"C8142F","c2":"ffffff","l":"teamlogos/soccer/500/4007.png","g":2}},{"liga":"Bundesliga","slug":"ger.1","L":{"n":"Freiburg","a":"SCF","c":"DA0308","c2":"ffffff","l":"teamlogos/soccer/500/126.png","g":2},"V":{"n":"Stuttgart","a":"VFB","c":"ffffff","c2":"DA0308","l":"teamlogos/soccer/500/134.png","g":1}},{"liga":"LaLiga","slug":"esp.1","L":{"n":"Celta Vigo","a":"CEL","c":"6cace4","c2":"004996","l":"teamlogos/soccer/500/85.png","g":0},"V":{"n":"Atlético","a":"ATM","c":"ca3624","c2":"000000","l":"teamlogos/soccer/500/1068.png","g":2}},{"liga":"Eredivisie","slug":"ned.1","L":{"n":"Go Ahead Eagles","a":"GAE","c":"F80017","c2":"8f0058","l":"teamlogos/soccer/500/3706.png","g":0},"V":{"n":"Ajax","a":"AJA","c":"DF1B27","c2":"4d6286","l":"teamlogos/soccer/500/139.png","g":0}},{"liga":"Premier League","slug":"eng.1","L":{"n":"Arsenal","a":"ARS","c":"e20520","c2":"003399","l":"teamlogos/soccer/500/359.png","g":3},"V":{"n":"Man Utd","a":"MAN","c":"da020e","c2":"4169E1","l":"teamlogos/soccer/500/360.png","g":2}},{"liga":"Bundesliga","slug":"ger.1","L":{"n":"Union Berlin","a":"FCU","c":"DA0308","c2":"d4d4d4","l":"teamlogos/soccer/500/598.png","g":1},"V":{"n":"Hoffenheim","a":"TSG","c":"003399","c2":"000055","l":"teamlogos/soccer/500/7911.png","g":5}},{"liga":"Serie A","slug":"ita.1","L":{"n":"Genoa","a":"GEN","c":"08305d","c2":"ffffff","l":"teamlogos/soccer/500/3263.png","g":0},"V":{"n":"Udinese","a":"UDI","c":"19161D","c2":"0F1C3F","l":"teamlogos/soccer/500/118.png","g":2}},{"liga":"LaLiga","slug":"esp.1","L":{"n":"Alavés","a":"ALA","c":"0000ff","c2":"FFC0CB","l":"teamlogos/soccer/500/96.png","g":2},"V":{"n":"Elche","a":"ELC","c":"288A00","c2":"4B2B67","l":"teamlogos/soccer/500/3751.png","g":0}},{"liga":"LaLiga","slug":"esp.1","L":{"n":"Getafe","a":"GET","c":"0000ff","c2":"7F1734","l":"teamlogos/soccer/500/2922.png","g":1},"V":{"n":"Levante","a":"LEV","c":"C8142F","c2":"000000","l":"teamlogos/soccer/500/1538.png","g":0}},{"liga":"Bundesliga","slug":"ger.1","L":{"n":"Schalke","a":"S04","c":"0000dd","c2":"ffffff","l":"teamlogos/soccer/500/133.png","g":2},"V":{"n":"Gladbach","a":"BMG","c":"ffffff","c2":"03915c","l":"teamlogos/soccer/500/268.png","g":1}},{"liga":"Eredivisie","slug":"ned.1","L":{"n":"PSV","a":"PSV","c":"ef2f24","c2":"000000","l":"teamlogos/soccer/500/148.png","g":1},"V":{"n":"PEC Zwolle","a":"PEC","c":"0000d4","c2":"000000","l":"teamlogos/soccer/500/2565.png","g":0}},{"liga":"Serie A","slug":"ita.1","L":{"n":"Atalanta","a":"ATA","c":"1157bf","c2":"ffffff","l":"teamlogos/soccer/500/105.png","g":2},"V":{"n":"Napoli","a":"NAP","c":"0677d2","c2":"ffffff","l":"teamlogos/soccer/500/114.png","g":2}},{"liga":"LaLiga","slug":"esp.1","L":{"n":"Deportivo","a":"DEP","c":"3366CC","c2":"000000","l":"teamlogos/soccer/500/90.png","g":0},"V":{"n":"Real Madrid","a":"RMA","c":"ffffff","c2":"1B4D3E","l":"teamlogos/soccer/500/86.png","g":3}},{"liga":"Club Friendly","slug":"espn.19834","L":{"n":"Brasiliense","a":"BRAS","c":"FEC459","c2":"4C4C4C","l":"teamlogos/soccer/500/9968.png","g":0},"V":{"n":"Anápolis","a":"ANA","c":"000000","c2":"C60000","l":"teamlogos/soccer/500/18424.png","g":0}},{"liga":"Premier League","slug":"eng.1","L":{"n":"Brentford","a":"BRE","c":"f42727","c2":"0f1c3f","l":"teamlogos/soccer/500/337.png","g":1},"V":{"n":"Newcastle","a":"NEW","c":"000000","c2":"0B1B3D","l":"teamlogos/soccer/500/361.png","g":4}},{"liga":"Championship","slug":"eng.2","L":{"n":"Birmingham","a":"BIR","c":"0000fa","c2":"fe5442","l":"teamlogos/soccer/500/392.png","g":0},"V":{"n":"West Ham","a":"WHU","c":"7c2c3b","c2":"F1E7E0","l":"teamlogos/soccer/500/371.png","g":2}},{"liga":"Championship","slug":"eng.2","L":{"n":"Bristol City","a":"BRC","c":"f42727","c2":"ffffff","l":"teamlogos/soccer/500/333.png","g":1},"V":{"n":"Cardiff","a":"CAR","c":"0000fa","c2":"c6d4db","l":"teamlogos/soccer/500/347.png","g":4}},{"liga":"Championship","slug":"eng.2","L":{"n":"Millwall","a":"MIL","c":"091453","c2":"007066","l":"teamlogos/soccer/500/391.png","g":1},"V":{"n":"Charlton","a":"CHA","c":"C8142F","c2":"020202","l":"teamlogos/soccer/500/372.png","g":1}},{"liga":"Championship","slug":"eng.2","L":{"n":"Swansea","a":"SWA","c":"ffffff","c2":"1D428A","l":"teamlogos/soccer/500/318.png","g":1},"V":{"n":"Preston","a":"PNE","c":"ffffff","c2":"87cced","l":"teamlogos/soccer/500/394.png","g":1}},{"liga":"Championship","slug":"eng.2","L":{"n":"Watford","a":"WAT","c":"ffff00","c2":"1D428A","l":"teamlogos/soccer/500/395.png","g":3},"V":{"n":"Bolton","a":"BOL","c":"ffffff","c2":"1a1a1a","l":"teamlogos/soccer/500/358.png","g":2}},{"liga":"LaLiga","slug":"esp.1","L":{"n":"Sevilla","a":"SEV","c":"ffffff","c2":"d81022","l":"teamlogos/soccer/500/243.png","g":4},"V":{"n":"Racing","a":"RAC","c":"ffffff","c2":"3B6C1A","l":"teamlogos/soccer/500/87.png","g":0}},{"liga":"Serie A","slug":"ita.1","L":{"n":"Sassuolo","a":"SAS","c":"0fa653","c2":"ADAEB0","l":"teamlogos/soccer/500/3997.png","g":4},"V":{"n":"Parma","a":"PAR","c":"19161D","c2":"ffdd30","l":"teamlogos/soccer/500/115.png","g":1}},{"liga":"Bundesliga","slug":"ger.1","L":{"n":"Leverkusen","a":"B04","c":"DA0308","c2":"f9fbfc","l":"teamlogos/soccer/500/131.png","g":4},"V":{"n":"Frankfurt","a":"SGE","c":"ffffff","c2":"272726","l":"teamlogos/soccer/500/125.png","g":1}},{"liga":"Bundesliga","slug":"ger.1","L":{"n":"Augsburg","a":"FCA","c":"ffffff","c2":"03915c","l":"teamlogos/soccer/500/3841.png","g":3},"V":{"n":"Paderborn","a":"SCP","c":"0000dd","c2":"ffffff","l":"teamlogos/soccer/500/3307.png","g":2}},{"liga":"Bundesliga","slug":"ger.1","L":{"n":"Mainz","a":"M05","c":"DA0308","c2":"000055","l":"teamlogos/soccer/500/2950.png","g":2},"V":{"n":"Cologne","a":"KOE","c":"ffffff","c2":"DA0308","l":"teamlogos/soccer/500/122.png","g":2}},{"liga":"Bundesliga","slug":"ger.1","L":{"n":"Elversberg","a":"ELV","c":"000000","c2":"FFFFFF","l":"teamlogos/soccer/500/10388.png","g":1},"V":{"n":"Hamburg","a":"HSV","c":"1a26af","c2":"1a1a1a","l":"teamlogos/soccer/500/127.png","g":1}},{"liga":"Premier League","slug":"eng.1","L":{"n":"Bournemouth","a":"BOU","c":"f42727","c2":"B57EDC","l":"teamlogos/soccer/500/349.png","g":1},"V":{"n":"Coventry","a":"COV","c":"87cced","c2":"ffffff","l":"teamlogos/soccer/500/388.png","g":1}},{"liga":"Premier League","slug":"eng.1","L":{"n":"Leeds","a":"LEE","c":"ffffff","c2":"FFCD00","l":"teamlogos/soccer/500/357.png","g":3},"V":{"n":"Fulham","a":"FUL","c":"ffffff","c2":"CC0000","l":"teamlogos/soccer/500/370.png","g":0}},{"liga":"Premier League","slug":"eng.1","L":{"n":"Man City","a":"MNC","c":"99c5ea","c2":"000000","l":"teamlogos/soccer/500/382.png","g":2},"V":{"n":"Hull","a":"HUL","c":"f28800","c2":"ffffff","l":"teamlogos/soccer/500/306.png","g":1}},{"liga":"Championship","slug":"eng.2","L":{"n":"Burnley","a":"BUR","c":"6C1D45","c2":"00FFFF","l":"teamlogos/soccer/500/379.png","g":3},"V":{"n":"Stoke","a":"STK","c":"f42727","c2":"1a1a1a","l":"teamlogos/soccer/500/336.png","g":3}},{"liga":"Championship","slug":"eng.2","L":{"n":"Derby","a":"DER","c":"ffffff","c2":"abebc5","l":"teamlogos/soccer/500/374.png","g":1},"V":{"n":"Lincoln City","a":"LCN","c":"C8142F","c2":"c6d4db","l":"teamlogos/soccer/500/314.png","g":1}},{"liga":"Championship","slug":"eng.2","L":{"n":"Boro","a":"MID","c":"f42727","c2":"87cced","l":"teamlogos/soccer/500/369.png","g":1},"V":{"n":"Portsmouth","a":"POR","c":"0000fa","c2":"1a1a1a","l":"teamlogos/soccer/500/385.png","g":0}},{"liga":"Championship","slug":"eng.2","L":{"n":"Norwich City","a":"NOR","c":"ffff00","c2":"1D428A","l":"teamlogos/soccer/500/381.png","g":3},"V":{"n":"Wolves","a":"WOL","c":"fdb913","c2":"32A8DD","l":"teamlogos/soccer/500/380.png","g":1}},{"liga":"Championship","slug":"eng.2","L":{"n":"Southampton","a":"SOU","c":"ED1A3B","c2":"f1ee13","l":"teamlogos/soccer/500/376.png","g":3},"V":{"n":"Blackburn","a":"BLK","c":"0000fa","c2":"1a1a1a","l":"teamlogos/soccer/500/365.png","g":2}},{"liga":"Championship","slug":"eng.2","L":{"n":"Wrexham","a":"WXM","c":"C8142F","c2":"ffffff","l":"teamlogos/soccer/500/352.png","g":2},"V":{"n":"QPR","a":"QPR","c":"0000d4","c2":"1a1a1a","l":"teamlogos/soccer/500/334.png","g":1}},{"liga":"LaLiga","slug":"esp.1","L":{"n":"Valencia","a":"VAL","c":"ffffff","c2":"FF6F00","l":"teamlogos/soccer/500/94.png","g":0},"V":{"n":"Espanyol","a":"ESP","c":"3366CC","c2":"C8142F","l":"teamlogos/soccer/500/88.png","g":2}},{"liga":"Eredivisie","slug":"ned.1","L":{"n":"Excelsior","a":"EXC","c":"000000","c2":"b41226","l":"teamlogos/soccer/500/2566.png","g":1},"V":{"n":"AZ Alkmaar","a":"AZ","c":"ef2f24","c2":"ffffff","l":"teamlogos/soccer/500/140.png","g":3}},{"liga":"Club Friendly","slug":"espn.19834","L":{"n":"Dorados","a":"DOR","c":"ffff00","c2":"001C58","l":"teamlogos/soccer/500/3432.png","g":1},"V":{"n":"Juárez","a":"JUA","c":"89f442","c2":"ffffff","l":"teamlogos/soccer/500/17851.png","g":1}},{"liga":"Serie A","slug":"ita.1","L":{"n":"Milan","a":"MIL","c":"e4002b","c2":"ffffff","l":"teamlogos/soccer/500/103.png","g":1},"V":{"n":"Como","a":"COMO","c":"4169E1","c2":"FFFFFF","l":"teamlogos/soccer/500/2572.png","g":1}},{"liga":"Premier League","slug":"eng.1","L":{"n":"Liverpool","a":"LIV","c":"d11317","c2":"FFFFFF","l":"teamlogos/soccer/500/364.png","g":2},"V":{"n":"Spurs","a":"TOT","c":"ffffff","c2":"0B1426","l":"teamlogos/soccer/500/367.png","g":1}},{"liga":"LaLiga","slug":"esp.1","L":{"n":"Osasuna","a":"OSA","c":"cd0000","c2":"ffffff","l":"teamlogos/soccer/500/97.png","g":1},"V":{"n":"Villarreal","a":"VIL","c":"ffff00","c2":"6cace4","l":"teamlogos/soccer/500/102.png","g":3}},{"liga":"Bundesliga","slug":"ger.1","L":{"n":"RB Leipzig","a":"RBL","c":"ffffff","c2":"740c14","l":"teamlogos/soccer/500/11420.png","g":2},"V":{"n":"Dortmund","a":"DOR","c":"ffee00","c2":"272726","l":"teamlogos/soccer/500/124.png","g":0}},{"liga":"Eredivisie","slug":"ned.1","L":{"n":"Fortuna","a":"FOR","c":"FCEE33","c2":"ffffff","l":"teamlogos/soccer/500/143.png","g":1},"V":{"n":"Sparta","a":"SPA","c":"F31522","c2":"84aee7","l":"teamlogos/soccer/500/151.png","g":2}},{"liga":"Serie A","slug":"ita.1","L":{"n":"AS Roma","a":"ROMA","c":"990a2c","c2":"F5F3E5","l":"teamlogos/soccer/500/104.png","g":0},"V":{"n":"Juventus","a":"JUV","c":"000000","c2":"E8A2B0","l":"teamlogos/soccer/500/111.png","g":3}},{"liga":"LaLiga","slug":"esp.1","L":{"n":"Barcelona","a":"BAR","c":"990000","c2":"FCE38A","l":"teamlogos/soccer/500/83.png","g":3},"V":{"n":"Real Sociedad","a":"RSO","c":"3366CC","c2":"000000","l":"teamlogos/soccer/500/89.png","g":0}},{"liga":"Eredivisie","slug":"ned.1","L":{"n":"FC Utrecht","a":"UTR","c":"F31522","c2":"1a316b","l":"teamlogos/soccer/500/153.png","g":0},"V":{"n":"Heerenveen","a":"HEE","c":"003eff","c2":"1a316b","l":"teamlogos/soccer/500/146.png","g":0}},{"liga":"Club Friendly","slug":"espn.19834","L":{"n":"Cruz Azul","a":"CAZ","c":"0000ff","c2":"ffffff","l":"teamlogos/soccer/500/218.png","g":0},"V":{"n":"Necaxa","a":"NCX","c":"EF0107","c2":"000000","l":"teamlogos/soccer/500/229.png","g":0}}].filter((m) => !/Nottm/.test(m.L.n + m.V.n));
+const CDN = "https://a.espncdn.com/combiner/i?img=/i/";
+const esc = (u, px) => `${CDN}${u}&w=${px * 2}&h=${px * 2}`;
+const LOGOS = { "Premier League": 23, "LaLiga": 15, "Serie A": 12, "Bundesliga": 10, "Eredivisie": 11 };
+const logoLiga = (n, px = 22) => (LOGOS[n] ? `<img src="${CDN}leaguelogos/soccer/500/${LOGOS[n]}.png&w=${px * 2}&h=${px * 2}" alt="">` : "");
+
+const rgb = (h) => { const n = parseInt(h, 16); return [(n >> 16) & 255, (n >> 8) & 255, n & 255]; };
+const lumY = (h) => { const [r, g, b] = rgb(h); return (0.299 * r + 0.587 * g + 0.114 * b) / 255; };
+const dist = (a, b) => { const x = rgb(a), y = rgb(b); return Math.hypot(x[0] - y[0], x[1] - y[1], x[2] - y[2]); };
+const lw = (h) => { const [r, g, b] = rgb(h).map((v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
+const con = (a, b) => { const [x, y] = [lw(a), lw(b)].sort((m, n) => n - m); return (x + 0.05) / (y + 0.05); };
+const fondo = (h) => (lumY(h) > 0.85 ? "f2f2f2" : h);
+const txt = (h) => (con(h, "111111") >= con(h, "ffffff") ? "#111" : "#fff");
+function colores(m) {
+  let l = fondo(m.L.c || "3a3a38"), v = fondo(m.V.c || "3a3a38");
+  if (dist(l, v) < 110 && m.V.c2) v = fondo(m.V.c2);
+  if (dist(l, v) < 90) v = lumY(l) < 0.15 ? "f2f2f2" : "3a3a38";
+  return { l: "#" + l, v: "#" + v, tl: txt(l), tv: txt(v) };
+}
+const de = (liga) => MUESTRA.filter((m) => m.liga === liga);
+const P = de("Premier League"), L = de("LaLiga"), S = de("Serie A"), B = de("Bundesliga"), E = de("Eredivisie");
+const VIVO = [{ m: P[0], g: [2, 1], e: "67’", pct: "74%" }, { m: P[1], g: [0, 0], e: "Descanso", pct: "50%" }, { m: L[0], g: [1, 0], e: "23’", pct: "26%" }];
+const PROX = [{ m: S[0], h: "21:45", f: "En 45 min" }, { m: S[1], h: "22:00", f: "En 1 h" }, { m: B[0], h: "23:30", f: "En 2 h 30" }];
+const FIN = [["Premier League", P.slice(2, 5)], ["LaLiga", L.slice(1, 4)], ["Eredivisie", E.slice(0, 3)]];
+const FAV = MUESTRA.flatMap((m) => [m.L, m.V]).find((e) => e.c && lumY(e.c) > 0.18 && lumY(e.c) < 0.55) ?? { n: "—", c: "123f2b" };
+
+// ---------- Bloques y opciones ----------
+// Cada opción: clase en el teléfono (c) y/o variables CSS (v). La primera es la actual.
+const BLOQUES = [
+  { id: "marca", t: "Marca", d: "Cómo se presenta la app en la cabecera.", ops: [
+    { k: "placa", n: "Placa", s: "la actual" }, { k: "min", n: "Minúscula", s: "«hoy» en acento" }, { k: "mono", n: "Monograma", s: "sello FH + nombre" },
+    { k: "apilada", n: "Apilada", s: "fútbol / HOY" }, { k: "vivo", n: "Punto en vivo", s: "FÚTBOL ● HOY" }, { k: "marcador", n: "Marcador", s: "como un cartel de estadio" }, { k: "sobria", n: "Sobria", s: "solo texto" },
+    { k: "escudo", n: "Escudo propio", s: "blasón FH" }, { k: "gigante", n: "Titular gigante", s: "ocupa todo el ancho" }, { k: "reloj", n: "Con la hora", s: "hoy · 21:00" }, { k: "balon", n: "La o es un balón", s: "fútb●l hoy" } ] },
+  { id: "tilde", t: "Nombre", d: "Con o sin tilde.", ops: [ { k: "sin", n: "Futbol hoy" }, { k: "con", n: "Fútbol hoy" } ] },
+  { id: "fd", t: "Fuente de titulares", d: "Marca, capas, horas y marcadores.", ops: [
+    { k: "archivo", n: "Archivo condensada", s: "la actual", v: { "--fd": '"Archivo"', "--fd-st": "75%" } },
+    { k: "shoulders", n: "Big Shoulders", s: "carteles de estadio", v: { "--fd": '"Big Shoulders Display"', "--fd-st": "100%" } },
+    { k: "barlowc", n: "Barlow Condensed", s: "señalética, neutra", v: { "--fd": '"Barlow Condensed"', "--fd-st": "100%" } },
+    { k: "saira", n: "Saira Extra Condensed", s: "deportiva, técnica", v: { "--fd": '"Saira Extra Condensed"', "--fd-st": "100%" } },
+    { k: "anybody", n: "Anybody ancha", s: "expandida, editorial", v: { "--fd": '"Anybody"', "--fd-st": "125%" } },
+    { k: "bebas", n: "Bebas Neue", s: "clásica de deporte, solo mayúsculas", v: { "--fd": '"Bebas Neue"', "--fd-st": "100%" } },
+    { k: "teko", n: "Teko", s: "dorsales y camisetas", v: { "--fd": '"Teko"', "--fd-st": "100%" } },
+    { k: "sixcaps", n: "Six Caps", s: "ultra condensada, póster", v: { "--fd": '"Six Caps"', "--fd-st": "100%" } },
+    { k: "chakra", n: "Chakra Petch", s: "videomarcador digital", v: { "--fd": '"Chakra Petch"', "--fd-st": "100%" } },
+    { k: "serif", n: "DM Serif Display", s: "serif de revista deportiva", v: { "--fd": '"DM Serif Display"', "--fd-st": "100%" } } ] },
+  { id: "ft", t: "Fuente de texto", d: "Nombres de equipos, ligas, botones.", ops: [
+    { k: "archivo", n: "Archivo condensada", s: "la actual", v: { "--ft": '"Archivo"', "--ft-st": "75%" } },
+    { k: "archivon", n: "Archivo normal", s: "más ancha, más legible", v: { "--ft": '"Archivo"', "--ft-st": "100%" } },
+    { k: "barlow", n: "Barlow", s: "redondeada, amable", v: { "--ft": '"Barlow"', "--ft-st": "100%" } },
+    { k: "plex", n: "IBM Plex Condensed", s: "técnica, precisa", v: { "--ft": '"IBM Plex Sans Condensed"', "--ft-st": "100%" } },
+    { k: "familjen", n: "Familjen Grotesk", s: "grotesca con carácter", v: { "--ft": '"Familjen Grotesk"', "--ft-st": "100%" } },
+    { k: "public", n: "Public Sans", s: "neutra, institucional", v: { "--ft": '"Public Sans"', "--ft-st": "100%" } },
+    { k: "atkinson", n: "Atkinson Hyperlegible", s: "máxima legibilidad", v: { "--ft": '"Atkinson Hyperlegible"', "--ft-st": "100%" } },
+    { k: "schibsted", n: "Schibsted Grotesk", s: "de periódico", v: { "--ft": '"Schibsted Grotesk"', "--ft-st": "100%" } } ] },
+  { id: "fondo", t: "Fondo y tinta", d: "El suelo de la página.", ops: [
+    { k: "calido", n: "Gris cálido", s: "el actual", v: { "--suelo": "#efefea", "--tinta": "#111", "--suave": "#5d5d57", "--linea": "#dcdcd5", "--tab": "#dcdcd5", "--placa": "#111", "--placa-tx": "#efefea" } },
+    { k: "blanco", n: "Blanco", s: "limpio, alto contraste", v: { "--suelo": "#ffffff", "--tinta": "#0d0d0d", "--suave": "#5f5f5f", "--linea": "#e6e6e6", "--tab": "#efefef", "--placa": "#0d0d0d", "--placa-tx": "#fff" } },
+    { k: "papel", n: "Papel de diario", s: "crema, editorial", v: { "--suelo": "#f3ede0", "--tinta": "#1b1712", "--suave": "#6b6152", "--linea": "#e0d6c3", "--tab": "#e6dcc8", "--placa": "#1b1712", "--placa-tx": "#f3ede0" } },
+    { k: "frio", n: "Gris frío", s: "técnico", v: { "--suelo": "#eceff1", "--tinta": "#0f1419", "--suave": "#56606b", "--linea": "#d5dbe0", "--tab": "#dde3e8", "--placa": "#0f1419", "--placa-tx": "#eceff1" } },
+    { k: "noche", n: "Noche", s: "oscuro siempre", v: { "--suelo": "#0f0f0e", "--tinta": "#efefea", "--suave": "#a3a39b", "--linea": "#2a2a27", "--tab": "#262624", "--placa": "#efefea", "--placa-tx": "#111" } },
+    { k: "estadio", n: "Estadio de noche", s: "azul muy oscuro", v: { "--suelo": "#0b1220", "--tinta": "#eef2f8", "--suave": "#9aa6b8", "--linea": "#1e2a3d", "--tab": "#18233a", "--placa": "#eef2f8", "--placa-tx": "#0b1220" } },
+    { k: "pizarra", n: "Pizarra táctica", s: "verde gris de vestuario", v: { "--suelo": "#1f2a26", "--tinta": "#eef1ea", "--suave": "#a5b0a8", "--linea": "#33413b", "--tab": "#2d3a35", "--placa": "#eef1ea", "--placa-tx": "#1f2a26" } },
+    { k: "hormigon", n: "Hormigón de tribuna", s: "gris medio", v: { "--suelo": "#d6d4ce", "--tinta": "#121212", "--suave": "#4d4c48", "--linea": "#c2c0b9", "--tab": "#c6c4bd", "--placa": "#121212", "--placa-tx": "#e9e8e3" } },
+    { k: "cancha", n: "Líneas de cancha", s: "cálido con el dibujo del campo", c: "fondo-cancha", v: { "--suelo": "#efefea", "--tinta": "#111", "--suave": "#5d5d57", "--linea": "#dcdcd5", "--tab": "#dcdcd5", "--placa": "#111", "--placa-tx": "#efefea" } } ] },
+  { id: "acento", t: "Acento", d: "El único color de la interfaz: en vivo, marca, sello.", ops: [
+    { k: "rojo", n: "Rojo vivo", s: "el actual", v: { "--acento": "#e8231e", "--acento-tx": "#fff" } },
+    { k: "naranja", n: "Naranja", v: { "--acento": "#ff5a1f", "--acento-tx": "#111" } },
+    { k: "amarillo", n: "Amarillo tarjeta", v: { "--acento": "#ffd400", "--acento-tx": "#111" } },
+    { k: "lima", n: "Lima", v: { "--acento": "#b6f000", "--acento-tx": "#111" } },
+    { k: "magenta", n: "Magenta", v: { "--acento": "#e5177e", "--acento-tx": "#fff" } },
+    { k: "celeste", n: "Celeste", v: { "--acento": "#3fb2ff", "--acento-tx": "#06121c" } },
+    { k: "neon", n: "Verde neón", v: { "--acento": "#00e07a", "--acento-tx": "#06120c" } },
+    { k: "dorado", n: "Dorado trofeo", v: { "--acento": "#d9a106", "--acento-tx": "#140f00" } } ] },
+  { id: "cab", t: "Cabecera", d: "La franja superior y la hoja de Ajustes.", ops: [
+    { k: "verde", n: "Verde césped", s: "la actual", c: "cab-solida", v: { "--cab-bg": "#123f2b", "--cab-bg-solido": "#123f2b", "--cab-tx": "#eef3ee", "--cab-hueco": "rgb(238 243 238/.12)" } },
+    { k: "tinta", n: "Tinta", s: "negra", c: "cab-solida", v: { "--cab-bg": "#111", "--cab-bg-solido": "#111", "--cab-tx": "#efefea", "--cab-hueco": "#2a2a28" } },
+    { k: "suelo", n: "Sin franja", s: "mismo fondo que la página", v: {} },
+    { k: "acento", n: "Color de acento", s: "franja en el acento", c: "cab-solida cab-acento" },
+    { k: "favorito", n: "Tu equipo favorito", s: "toma el color de tu club", c: "cab-solida cab-fav" },
+    { k: "foto", n: "Césped (textura)", s: "rayas de corte de pasto", c: "cab-solida cab-cesped", v: { "--cab-bg": "repeating-linear-gradient(90deg,#1c5a3b 0 28px,#185235 28px 56px)", "--cab-bg-solido": "#185235", "--cab-tx": "#f2f7f2", "--cab-hueco": "rgb(242 247 242/.14)" } } ] },
+  { id: "dias", t: "Selector de día", d: "Ayer / Hoy / Mañana, con fecha.", ops: [
+    { k: "caja", n: "Cajas", s: "el actual", c: "d-caja" }, { k: "sub", n: "Subrayado", c: "d-sub" }, { k: "pild", n: "Segmentado píldora", c: "d-pild" },
+    { k: "tira", n: "Tira de fechas", s: "varios días deslizables", c: "d-tira" }, { k: "flechas", n: "Flechas", s: "‹ Hoy, sáb 20 ›", c: "d-flechas" },
+    { k: "abajo", n: "Barra inferior", s: "al alcance del pulgar", c: "d-abajo" }, { k: "calendario", n: "Hojas de calendario", s: "número grande", c: "d-calendario" } ] },
+  { id: "btn", t: "Botones", d: "Ajustes, Listo, Otras ligas.", ops: [
+    { k: "solido", n: "Sólidos rectos", s: "el actual", c: "b-solido" }, { k: "contorno", n: "Contorno", c: "b-contorno" }, { k: "pildora", n: "Píldora", c: "b-pildora" },
+    { k: "texto", n: "Texto subrayado", c: "b-texto" }, { k: "icono", n: "Solo icono", s: "círculos", c: "b-icono" } ] },
+  { id: "radio", t: "Esquinas", d: "Carteles, botones, pestañas.", ops: [
+    { k: "rectas", n: "Rectas", s: "las actuales", v: { "--radio": "0px" } }, { k: "sutiles", n: "Sutiles", s: "4 px", v: { "--radio": "4px" } }, { k: "suaves", n: "Suaves", s: "10 px", v: { "--radio": "10px" } }, { k: "redondas", n: "Redondas", s: "16 px", v: { "--radio": "16px" } } ] },
+  { id: "capa", t: "Títulos de capa", d: "En vivo, Próximos, Resultados.", ops: [
+    { k: "grande", n: "Grandes", s: "mayúsculas 900", c: "k-grande" }, { k: "medio", n: "Medianos", s: "oración + contador", c: "k-medio" }, { k: "linea", n: "Etiqueta con línea", s: "discretos", c: "k-linea" }, { k: "banda", n: "Banda", s: "franja de tinta", c: "k-banda" },
+    { k: "numero", n: "Número gigante", s: "«3» en vivo", c: "k-numero" }, { k: "lateral", n: "Lomo lateral", s: "texto vertical", c: "k-lateral" } ] },
+  { id: "liga", t: "Encabezado de liga", d: "Sobre cada grupo de partidos.", ops: [
+    { k: "normal", n: "Logo + nombre", s: "el actual", c: "l-normal" }, { k: "grande", n: "Grande", c: "l-grande" }, { k: "chip", n: "Chip", c: "l-chip" }, { k: "regla", n: "Con regla", s: "mayúsculas pequeñas", c: "l-regla" },
+    { k: "logo", n: "Solo logo", s: "sin texto", c: "l-logo" }, { k: "pegajoso", n: "Fijo al desplazar", s: "se queda arriba", c: "l-pegajoso" } ] },
+  { id: "vivo", t: "Indicador en vivo", d: "Cómo se marca un partido en juego.", ops: [
+    { k: "caja", n: "Caja de color", s: "la actual", c: "v-caja" }, { k: "punto", n: "Punto y texto", c: "v-punto" }, { k: "minuto", n: "Minuto grande", c: "v-minuto" }, { k: "barra", n: "Barra de progreso", s: "avance del partido", c: "v-barra" },
+    { k: "borde", n: "Borde que late", c: "v-borde" }, { k: "franja", n: "Franja lateral", s: "EN VIVO en vertical", c: "v-franja" }, { k: "apagar", n: "Apagar lo demás", s: "solo lo vivo a todo color", c: "v-apagar" } ] },
+  { id: "esc", t: "Escudos", d: "Tamaño y soporte.", ops: [
+    { k: "m", n: "Medianos", s: "56 px", v: { "--esc": "56px" } }, { k: "g", n: "Grandes", s: "72 px", v: { "--esc": "72px" } }, { k: "p", n: "Pequeños", s: "44 px", v: { "--esc": "44px" } }, { k: "teja", n: "Con teja clara", s: "siempre legibles", c: "e-teja", v: { "--esc": "56px" } },
+    { k: "mono", n: "Monocromos", s: "en gris", c: "e-mono", v: { "--esc": "56px" } }, { k: "sin", n: "Sin escudos", s: "solo color y nombre", c: "e-sin" } ] },
+  { id: "dens", t: "Densidad", d: "Aire entre bloques.", ops: [
+    { k: "normal", n: "Normal", v: { "--d": "1" } }, { k: "compacta", n: "Compacta", v: { "--d": ".7" } }, { k: "aireada", n: "Aireada", v: { "--d": "1.35" } } ] },
+  { id: "cartel", t: "Estilo de cartel", d: "La pieza que te gusta, reinterpretada.", ops: [
+    { k: "bicolor", n: "Bicolor", s: "el actual", c: "s-bicolor" }, { k: "diagonal", n: "Diagonal", s: "corte en ángulo", c: "s-diagonal" }, { k: "ticket", n: "Entrada", s: "troquel de ticket", c: "s-ticket" },
+    { k: "led", n: "Videomarcador", s: "LED del estadio", c: "s-led" }, { k: "cromo", n: "Cromo de álbum", s: "marco y rótulo", c: "s-cromo" }, { k: "gigante", n: "Escudos recortados", s: "gigantes, de fondo", c: "s-gigante" }, { k: "tv", n: "Marcador de TV", s: "dos filas, como en la tele", c: "s-tv" } ] },
+  { id: "forma", t: "Forma de la placa", d: "Dónde y cómo va la hora o el marcador.", ops: [
+    { k: "rect", n: "Rectangular", s: "la actual", c: "f-rect" }, { k: "redonda", n: "Redonda", s: "un balón en el centro", c: "f-redonda" }, { k: "estrecha", n: "Estrecha", c: "f-estrecha" }, { k: "superior", n: "Encima", s: "franja sobre los equipos", c: "f-superior" } ] },
+  { id: "fav", t: "Tu equipo", d: "Cómo destaca tu favorito (ejemplo: " + VIVO[0].m.L.n + ").", ops: [
+    { k: "estrella", n: "Estrella", s: "junto al nombre" }, { k: "heroe", n: "Protagonista", s: "cartel grande arriba de todo" }, { k: "borde", n: "Borde de acento" }, { k: "nada", n: "Sin distinción" } ] },
+  { id: "extra", t: "Extra de cabecera", d: "Lo que acompaña a la marca.", ops: [
+    { k: "nada", n: "Nada" }, { k: "ticker", n: "Marquesina", s: "marcadores en vivo corriendo" }, { k: "reloj", n: "Reloj grande", s: "la hora manda" }, { k: "resumen", n: "Resumen del día", s: "3 en vivo · 3 próximos · 9 resultados" } ] },
+  { id: "hora", t: "Formato de hora", d: "En los partidos por jugar.", ops: [
+    { k: "24", n: "21:45", s: "24 horas" }, { k: "12", n: "9:45 p. m.", s: "12 horas" }, { k: "rel", n: "«45 min» grande", s: "cuenta atrás primero" } ] },
+  { id: "res", t: "Resultados", d: "Variantes del mini cartel.", ops: [
+    { k: "mini", n: "Mini cartel", s: "tu elección" }, { k: "ganador", n: "Ganador a color", s: "el perdedor se apaga", c: "r-ganador" }, { k: "neutro", n: "Mini sin color", c: "r-neutro" }, { k: "linea", n: "Línea de texto", s: "lo más compacto", c: "r-linea" } ] },
+];
+
+const GUARDADO = "futbolhoy:configurador";
+const porDefecto = () => Object.fromEntries(BLOQUES.map((b) => [b.id, b.ops[0].k]));
+let sel = { ...porDefecto(), ...(JSON.parse(localStorage.getItem(GUARDADO) || "{}")) };
+let vista = "portada";
+
+// ---------- Teléfono ----------
+const ICO = {
+  aj: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><path d="M14 4v6M6 14v6"/></svg>`,
+  der: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg>`,
+  g: `<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="7" y="4" width="4" height="4"/><rect x="13" y="4" width="4" height="4"/><rect x="7" y="10" width="4" height="4"/><rect x="13" y="10" width="4" height="4"/><rect x="7" y="16" width="4" height="4"/><rect x="13" y="16" width="4" height="4"/></svg>`,
+  x: `<svg class="x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>`,
+  mas: `<svg class="x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M12 4v16M4 12h16"/></svg>`,
+};
+function marca() {
+  const f = sel.tilde === "con" ? "Fútbol" : "Futbol", F = f.toUpperCase();
+  return {
+    placa: `<span class="marca disp m-placa">${f}<b>hoy</b></span>`,
+    min: `<span class="marca disp m-min">${f.toLowerCase()}<b>hoy</b></span>`,
+    mono: `<span class="marca m-mono"><span class="sello disp">FH</span><span class="disp">${f} hoy</span></span>`,
+    apilada: `<span class="marca disp m-apilada"><small>${f}</small><b>hoy</b></span>`,
+    vivo: `<span class="marca disp m-vivo">${F}<i></i>HOY</span>`,
+    marcador: `<span class="marca disp m-marcador"><span>${F}</span><b>HOY</b></span>`,
+    sobria: `<span class="marca disp m-sobria">${f} hoy</span>`,
+    escudo: `<span class="marca m-escudo"><svg viewBox="0 0 40 46" width="34" height="39" aria-hidden="true"><path d="M20 2 37 8v14c0 11-7.5 18.5-17 22C10.5 40.5 3 33 3 22V8z" fill="var(--acento)"/><text x="20" y="29" text-anchor="middle" font-size="16" font-weight="900" fill="var(--acento-tx)" font-family="Archivo" style="font-stretch:75%">FH</text></svg><span class="disp" style="font-size:20px;font-weight:800">${f} hoy</span></span>`,
+    gigante: `<span class="marca disp m-gigante" style="font-size:40px;font-weight:900;text-transform:uppercase;letter-spacing:-.03em;line-height:.85">${f}<br>hoy</span>`,
+    reloj: `<span class="marca disp" style="font-size:21px;font-weight:800;gap:10px">${f} hoy <span style="font-weight:600;opacity:.7">21:00</span></span>`,
+    balon: `<span class="marca disp" style="font-size:25px;font-weight:900;letter-spacing:-.02em">${f.slice(0, -2).toLowerCase()}<svg viewBox="0 0 24 24" width=".72em" height=".72em" style="margin:0 1px;vertical-align:-.05em" aria-hidden="true"><circle cx="12" cy="12" r="10.5" fill="none" stroke="currentColor" stroke-width="2.6"/><path d="M12 7.2l4.2 3-1.6 4.9H9.4L7.8 10.2z" fill="currentColor"/></svg>l hoy</span>`,
+  }[sel.marca];
+}
+function dias() {
+  if (sel.dias === "tira") return `<div class="dias">${[["vie", 19], ["sáb", 20], ["dom", 21], ["lun", 22], ["mar", 23], ["mié", 24]].map(([d, n], i) => `<span class="disp${i === 1 ? " on" : ""}"><small>${i === 1 ? "Hoy" : d}</small>${n}</span>`).join("")}</div>`;
+  if (sel.dias === "flechas") return `<div class="dias"><span class="fl">‹</span><span class="on disp">Hoy<small>sábado 20 dic</small></span><span class="fl">›</span></div>`;
+  return `<div class="dias"><span>Ayer<small>vie 19</small></span><span class="on">Hoy<small>sáb 20</small></span><span>Mañana<small>dom 21</small></span></div>`;
+}
+const boton = (t, ico, cls = "") => `<span class="btn ${cls}">${ico ?? ""}<span class="tx">${t}</span></span>`;
+const extra = () => ({
+  ticker: `<div class="ticker"><span>${[...VIVO, ...VIVO].map((x) => `<em>●</em>${x.m.L.a} ${x.g[0]}–${x.g[1]} ${x.m.V.a} · ${x.e}`).join("&nbsp;&nbsp;&nbsp;")}</span></div>`,
+  reloj: `<div class="reloj"><b class="disp">21:00</b><span>sábado 20 de diciembre<br>3 partidos en vivo</span></div>`,
+  resumen: `<div class="resumen"><span class="v"><b class="disp">3</b>en vivo</span><span><b class="disp">3</b>próximos</span><span><b class="disp">9</b>resultados</span></div>`,
+}[sel.extra] ?? "");
+const cabecera = () => `<div class="cab ${CAB_CLASES()}"><div class="top">${marca()}${boton("Ajustes", ICO.aj)}</div>${extra()}${dias()}</div>`;
+const navAbajo = () => `<div class="navabajo"><span>Ayer<small>vie 19</small></span><span class="on">Hoy<small>sáb 20</small></span><span>Mañana<small>dom 21</small></span></div>`;
+const H12 = { "21:45": ["9:45", "p. m."], "22:00": ["10:00", "p. m."], "23:30": ["11:30", "p. m."] };
+const horaDe = (x) => sel.hora === "12" ? [`${H12[x.h][0]}<small style="font-size:.45em;margin-left:2px">${H12[x.h][1]}</small>`, x.f] : sel.hora === "rel" ? [x.f.replace("En ", ""), x.h] : [x.h, x.f];
+const FAVID = () => VIVO[0].m.L.n;
+const estrella = (e) => (sel.fav === "estrella" && e.n === FAVID() ? `<svg class="estrella" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="m12 2.5 2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.3 1.3-6.6-4.9-4.6 6.6-.8z"/></svg>` : "");
+const CAB_CLASES = () => (BLOQUES.find((b) => b.id === "cab").ops.find((o) => o.k === sel.cab).c ?? "");
+
+function cartel(x) {
+  const c = colores(x.m);
+  const [hp, hs] = x.e ? [] : horaDe(x);
+  const etV = x.e === "Descanso" ? "Descanso" : sel.vivo === "minuto" ? x.e : "En vivo " + x.e;
+  const fav = sel.fav === "borde" && x.m.L.n === FAVID() ? " favb" : "";
+  if (sel.cartel === "tv") {
+    const fila = (e, g, bg, tx) => `<div class="fl" style="background:${bg};color:${tx}"><img src="${esc(e.l, 28)}" alt=""><span class="nm">${e.n}${estrella(e)}</span><b class="disp">${g ?? ""}</b></div>`;
+    return `<div class="tvb${x.e ? " vivo" : ""}${fav}"><div class="eqs">${fila(x.m.L, x.g?.[0], c.l, c.tl)}${fila(x.m.V, x.g?.[1], c.v, c.tv)}</div><div class="tm">${x.e ? `<i class="v">${x.e === "Descanso" ? "Desc." : x.e}</i>` : `<b class="disp">${hp}</b><i>${hs}</i>`}</div></div>`;
+  }
+  const centro = x.e ? `<div class="pl"><b class="disp">${x.g[0]}–${x.g[1]}</b><i class="v">${etV}</i></div>` : `<div class="pl"><b class="disp">${hp}</b><i>${hs}</i></div>`;
+  const lado = (e, k, bg, tx) => `<div class="h ${k}" style="background:${bg};color:${tx}"><img src="${esc(e.l, 72)}" alt=""><span class="nm">${e.n}${estrella(e)}</span></div>`;
+  return `<div class="c${x.e ? " vivo" : ""}${fav}" data-min="${x.e ?? ""}" style="--pct:${x.pct ?? 0};--cl:${c.l};--cv:${c.v}">${lado(x.m.L, "l", c.l, c.tl)}${centro}${lado(x.m.V, "v", c.v, c.tv)}</div>`;
+}
+const mini = (m) => { const c = colores(m); const gl = m.L.g > m.V.g ? "gana" : m.L.g < m.V.g ? "pierde" : "", gv = m.V.g > m.L.g ? "gana" : m.V.g < m.L.g ? "pierde" : ""; return `<div class="fb"><div class="${gl}" style="background:${c.l};color:${c.tl}"><img src="${esc(m.L.l, 24)}" alt=""><span class="nm">${m.L.n}</span></div><b class="disp">${m.L.g}–${m.V.g}</b><div class="${gv}" style="background:${c.v};color:${c.tv}"><img src="${esc(m.V.l, 24)}" alt=""><span class="nm">${m.V.n}</span></div></div>`; };
+const liga = (n) => `<div class="liga">${sel.liga === "chip" ? `<span>${logoLiga(n)}${n}</span>` : logoLiga(n, sel.liga === "grande" ? 30 : 22) + n}</div>`;
+const capa = (t, n, vivo) => sel.capa === "numero"
+  ? `<div class="capa${vivo ? " esvivo" : ""}"><span class="big">${n.match(/\d+/)[0]}</span><h3 class="disp">${t}</h3></div>`
+  : `<div class="capa"><h3 class="disp">${vivo && !["banda", "lateral"].includes(sel.capa) ? '<span class="vivo-dot"></span>' : ""}${t}</h3><span class="n">${n}</span></div>`;
+const seccion = (cab, cuerpo) => `<div class="seccion">${cab}<div>${cuerpo}</div></div>`;
+
+function portada() {
+  const heroe = sel.fav === "heroe";
+  const vivos = heroe ? VIVO.slice(1, 2) : VIVO.slice(0, 2);
+  return (heroe ? seccion(capa("Tu equipo", "1 en vivo", true), `<div class="heroe">${cartel(VIVO[0])}</div><div class="heroe-meta"><span>Premier League · ${VIVO[0].e}</span><span>Próximo: sáb 27</span></div>`) : "") +
+    seccion(capa("En vivo", heroe ? "2 de tus ligas" : "3 de tus ligas", true), liga("Premier League") + vivos.map(cartel).join("") + liga("LaLiga") + cartel(VIVO[2])) +
+    seccion(capa("Próximos", "3 hoy"), liga("Serie A") + PROX.slice(0, 2).map(cartel).join("") + liga("Bundesliga") + cartel(PROX[2])) +
+    seccion(capa("Resultados", "9 de tus ligas"), FIN.map(([n, ms]) => liga(n) + ms.map(mini).join("")).join("")) +
+    `<div class="otras">${boton(`Otras ligas <small>1 en vivo · 74 resultados</small>`, null, "ancho")}</div>` +
+    `<p class="pie">ESPN · actualizado 21:00</p>`;
+}
+const lg = (id) => `<img src="${CDN}leaguelogos/soccer/500/${id}.png&w=52&h=52" alt="">`;
+const hoja = () => `<div class="velo"></div><div class="hoja"><div class="asa"></div><div class="aj-cab"><h4 class="disp">Mis ligas</h4>${boton("Listo", null, "pri")}</div><div class="seg"><span class="on">Ligas</span><span>Equipos</span></div><ul class="ll">
+<li>${ICO.g}${lg(2)}Champions League${ICO.x}</li><li>${ICO.g}${lg(23)}Premier League${ICO.x}</li><li>${ICO.g}${lg(15)}LaLiga${ICO.x}</li><li>${ICO.g}${lg(12)}Serie A${ICO.x}</li><li>${ICO.g}${lg(1813)}Liga 1 Perú${ICO.x}</li>
+<li class="gr">Añadir · Sudamérica</li><li>${lg(58)}Copa Libertadores${ICO.mas}</li><li>${lg(1208)}Copa Sudamericana${ICO.mas}</li><li>${lg(85)}Brasileirão${ICO.mas}</li>
+<li class="gr">Añadir · Europa</li><li>${lg(2310)}Europa League${ICO.mas}</li><li>${lg(11)}Eredivisie${ICO.mas}</li></ul></div>`;
+
+const tel = document.getElementById("tel");
+function pintar() {
+  const clases = [], vars = {};
+  for (const b of BLOQUES) {
+    const o = b.ops.find((x) => x.k === sel[b.id]) ?? b.ops[0];
+    if (o.c) clases.push(...o.c.split(" "));
+    Object.assign(vars, o.v ?? {});
+  }
+  if (clases.includes("cab-acento")) Object.assign(vars, { "--cab-bg": "var(--acento)", "--cab-bg-solido": "var(--acento)", "--cab-tx": "var(--acento-tx)", "--cab-hueco": "rgb(0 0 0/.12)", "--acento-marca": "currentColor" });
+  if (clases.includes("cab-fav")) { const h = "#" + FAV.c; Object.assign(vars, { "--cab-bg": h, "--cab-bg-solido": h, "--cab-tx": txt(FAV.c), "--cab-hueco": "rgb(255 255 255/.14)" }); }
+  const top = tel.scrollTop;
+  tel.className = "tel " + clases.join(" ");
+  tel.removeAttribute("style");
+  for (const [k, v] of Object.entries(vars)) tel.style.setProperty(k, v);
+  tel.innerHTML = cabecera() + portada() + (sel.dias === "abajo" ? navAbajo() : "") + (vista === "ajustes" ? hoja() : "");
+  tel.scrollTop = vista === "ajustes" ? 0 : top;
+  localStorage.setItem(GUARDADO, JSON.stringify(sel));
+  document.getElementById("estado").textContent = BLOQUES.filter((b) => sel[b.id] !== b.ops[0].k).length + " bloques cambiados";
+}
+
+const cont = document.getElementById("bloques");
+function pintarBloques() {
+  cont.innerHTML = BLOQUES.map((b) => `<div class="bloque" role="group" aria-labelledby="b-${b.id}"><h2 id="b-${b.id}">${b.t}<small>${b.ops.find((o) => o.k === sel[b.id])?.n ?? ""}</small></h2><p>${b.d}</p><div class="ops">${b.ops.map((o) => `<button type="button" data-b="${b.id}" data-k="${o.k}" aria-pressed="${sel[b.id] === o.k}">${o.n}${o.s ? `<i>${o.s}</i>` : ""}</button>`).join("")}</div></div>`).join("");
+}
+cont.addEventListener("click", (e) => {
+  const b = e.target.closest("button[data-b]");
+  if (!b) return;
+  sel[b.dataset.b] = b.dataset.k;
+  pintarBloques();
+  cont.querySelector(`button[data-b="${b.dataset.b}"][data-k="${b.dataset.k}"]`).focus();
+  pintar();
+});
+document.querySelector(".modo").addEventListener("click", (e) => {
+  const b = e.target.closest("button[data-vista]");
+  if (!b) return;
+  vista = b.dataset.vista;
+  for (const x of document.querySelectorAll(".modo button")) x.setAttribute("aria-pressed", String(x === b));
+  pintar();
+});
+document.getElementById("reset").addEventListener("click", () => { sel = porDefecto(); pintarBloques(); pintar(); });
+document.getElementById("copiar").addEventListener("click", async () => {
+  const texto = "Mi selección del configurador:\n" + BLOQUES.map((b) => { const o = b.ops.find((x) => x.k === sel[b.id]); return `- ${b.t}: ${o.n}`; }).join("\n");
+  try { await navigator.clipboard.writeText(texto); document.getElementById("estado").textContent = "Copiado: pégalo en el chat"; }
+  catch { prompt("Copia este texto:", texto); }
+});
+pintarBloques();
+pintar();
+</script>
+</body>
+</html>

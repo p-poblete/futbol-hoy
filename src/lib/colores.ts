@@ -65,7 +65,23 @@ export function suavizar(hex: string): string {
 const sinBlanco = (c: string) => (luminancia(c) > 0.85 ? CLARO : suavizar(c));
 
 /** Regla 5: texto sobre la mitad. */
-export const textoSobre = (fondo: string) => (luminancia(fondo) > 0.6 ? "#111" : "#fff");
+/** Luminancia relativa WCAG 2.x (0..1). */
+function luminanciaWcag(hex: string): number {
+  const [r, g, b] = rgb(hex).map((v) => {
+    const c = v / 255;
+    return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+  }) as Rgb;
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+}
+
+/** Contraste WCAG entre dos colores (1..21). */
+export function contraste(a: string, b: string): number {
+  const [x, y] = [luminanciaWcag(a), luminanciaWcag(b)].sort((m, n) => n - m) as [number, number];
+  return (x + 0.05) / (y + 0.05);
+}
+
+/** Texto sobre la mitad: el de mayor contraste WCAG entre #111 y #fff. */
+export const textoSobre = (fondo: string) => (contraste(fondo, "#111111") >= contraste(fondo, "#ffffff") ? "#111" : "#fff");
 
 export interface ColoresClub {
   color: string | null;
