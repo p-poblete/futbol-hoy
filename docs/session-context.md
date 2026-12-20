@@ -1,0 +1,4 @@
+# Continuidad — Futbol-hoy
+
+2026-12-20: proyecto creado. Spec v0.6 (revisada con pez dorado; después se añadió «Mis equipos», en el corte 2) (`docs/spec.md`), con las preguntas abiertas resueltas: datos de la API pública de ESPN (verificada con Liga 1, Libertadores, Champions, eliminatorias y tablas) detrás de una interfaz `Proveedor`, con Highlightly como alternativa; enfoque internacional («Mis ligas»: el usuario elige y ordena las competiciones; lista inicial con las ligas top), portada que prioriza «Para ver ahora» (en vivo + próximas 3 h; manda la hora y desempata la liga; respaldo escalonado), zona del navegador, pestañas Ayer/Hoy/Mañana, 5 cortes, todo local hasta el último; sin fecha fija. Sin código.
+Siguiente paso: corte 1 con `/minerva` (portada sin IA). Al empezar, verificar los slugs de ESPN del catálogo y el TTL mínimo de KV.
