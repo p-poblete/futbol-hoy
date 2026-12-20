@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Futbol-hoy · Exploración estética</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=Barlow+Condensed:wght@500;600;700&family=Fraunces:ital,opsz,wght@0,9..144,400..800;1,9..144,400..800&family=Geist:wght@400..800&family=Saira+Condensed:wght@500;600;700;800&family=Bricolage+Grotesque:opsz,wght@12..96,400..800&display=swap" rel="stylesheet">
+<script src="datos.js"></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font:16px/1.5 Geist,system-ui,sans-serif;background:#e7e7e4;color:#111;padding:40px 32px 80px}
+img{display:block}
+.intro{max-width:760px;margin-bottom:40px}
+.intro h1{font-size:40px;line-height:1.05;letter-spacing:-.02em;margin-bottom:12px}
+.intro p{font-size:17px}
+h2.parte{font-size:28px;letter-spacing:-.01em;margin:56px 0 20px}
+.rejilla{display:flex;flex-wrap:wrap;gap:40px 32px}
+.opcion{width:360px}
+.opcion h3{font-size:22px;line-height:1.15;margin-bottom:4px}
+.opcion .idea{font-size:15px;margin-bottom:14px;min-height:68px}
+.fono{width:360px;height:740px;overflow:auto;border-radius:28px;outline:8px solid #111;outline-offset:-1px;scrollbar-width:none}
+.fono::-webkit-scrollbar{display:none}
+.tabs{display:flex}
+.tabs a{text-decoration:none;color:inherit}
+.hora i{font-style:normal}
+.esc{object-fit:contain}
+.mas{font-size:13px;opacity:.7;padding:14px 18px}
+.dir-a .marcador,.dir-c .marcador,.dir-d .marcador{display:none}
+
+/* ---------- A · Tablero de salidas ---------- */
+.dir-a{background:#0b0b0c;color:#e9e6dc;font-family:'Barlow Condensed',sans-serif;font-variant-numeric:tabular-nums}
+.dir-a .cab{padding:22px 18px 10px}
+.dir-a .marca{font-size:22px;font-weight:700;letter-spacing:.04em;text-transform:uppercase}
+.dir-a .marca b{color:#ffc72c}
+.dir-a .tabs{gap:18px;padding:0 18px 14px;font-size:18px;font-weight:600;text-transform:uppercase;color:#77756f}
+.dir-a .tabs .on{color:#ffc72c}
+.dir-a .apartado{font-size:15px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:#ffc72c;padding:14px 18px 6px;background:#16161a}
+.dir-a .p{display:grid;grid-template-columns:78px 1fr auto;grid-template-areas:"h l g" "h v g2" "h liga est";column-gap:10px;padding:10px 18px;border-bottom:1px solid #1f1f23;align-items:center}
+.dir-a .p:nth-child(even){background:#111114}
+.dir-a .t{display:contents}
+.dir-a .hora{grid-area:h;align-self:start;display:flex;gap:2px}
+.dir-a .hora i{display:block;width:17px;text-align:center;background:linear-gradient(#232327 49%,#000 49% 52%,#1b1b1e 52%);color:#ffc72c;font-size:24px;font-weight:700;line-height:34px;border-radius:2px}
+.dir-a .hora i.sep{width:6px;background:none}
+.dir-a .eq{display:contents}
+.dir-a .eq .esc{display:none}
+.dir-a .eq.l .nom{grid-area:l}.dir-a .eq.v .nom{grid-area:v}
+.dir-a .nom{font-size:21px;font-weight:600;text-transform:uppercase;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dir-a .eq.l .gol{grid-area:g}.dir-a .eq.v .gol{grid-area:g2}
+.dir-a .gol{font-size:22px;font-weight:700;color:#ffc72c;text-align:right}
+.dir-a .liga{grid-area:liga;font-size:13px;color:#77756f;text-transform:uppercase;letter-spacing:.06em}
+.dir-a .est{grid-area:est;font-size:14px;font-weight:700;text-transform:uppercase;text-align:right;color:#bdb9ad}
+.dir-a .vivo .est{color:#3ddc84}
+.dir-a .vivo .hora i{color:#3ddc84}
+
+/* ---------- B · Cartel de partido ---------- */
+.dir-b{background:#efefea;color:#111;font-family:Archivo,sans-serif;font-stretch:75%}
+.dir-b .cab{padding:22px 16px 6px}
+.dir-b .marca{font-size:30px;font-weight:900;text-transform:uppercase;letter-spacing:-.01em;line-height:1}
+.dir-b .marca b{background:#111;color:#efefea;padding:0 6px;margin-left:4px}
+.dir-b .tabs{gap:6px;padding:12px 16px}
+.dir-b .tabs a{font-weight:800;text-transform:uppercase;font-size:16px;padding:6px 14px;background:#dcdcd5}
+.dir-b .tabs .on{background:#111;color:#efefea}
+.dir-b .apartado{font-size:34px;font-weight:900;text-transform:uppercase;line-height:1;padding:16px 16px 10px;letter-spacing:-.01em}
+.dir-b .p{display:grid;grid-template-columns:1fr 92px 1fr;grid-template-areas:"liga liga liga" "l t v";margin:0 16px 14px}
+.dir-b .liga{grid-area:liga;font-size:13px;font-weight:700;text-transform:uppercase;padding:0 0 4px}
+.dir-b .eq{display:flex;flex-direction:column;align-items:center;gap:8px;padding:14px 6px 12px;color:var(--tx)}
+.dir-b .eq.l{grid-area:l;background:var(--cl);--tx:var(--txl)}
+.dir-b .eq.v{grid-area:v;background:var(--cv);--tx:var(--txv)}
+.dir-b .esc{width:58px;height:58px;filter:drop-shadow(0 0 0 transparent)}
+.dir-b .nom{font-size:17px;font-weight:800;text-transform:uppercase;text-align:center;line-height:1.05}
+.dir-b .gol{display:none}
+.dir-b .t{grid-area:t;background:#111;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+.dir-b .marcador{font-size:36px;font-weight:900;line-height:1;font-variant-numeric:tabular-nums}
+.dir-b .hora{font-size:30px;font-weight:900;font-variant-numeric:tabular-nums;line-height:1}
+.dir-b .vivo .hora{display:none}
+.dir-b .est{font-size:13px;font-weight:700;text-transform:uppercase}
+.dir-b .vivo .est{background:#ff2d2d;padding:1px 6px}
+
+/* ---------- C · Programa impreso ---------- */
+.dir-c{background:#fbfaf7;color:#161616;font-family:Archivo,sans-serif}
+.dir-c .cab{padding:26px 20px 4px;text-align:center}
+.dir-c .marca{font-family:Fraunces,serif;font-size:34px;font-weight:700;font-style:italic;letter-spacing:-.02em}
+.dir-c .marca b{font-weight:700;color:#0a5c3b}
+.dir-c .fecha{font-size:13px;margin-top:2px}
+.dir-c .tabs{justify-content:center;gap:22px;padding:12px 20px 14px;font-family:Fraunces,serif;font-size:18px;border-bottom:2px solid #161616;margin:0 20px}
+.dir-c .tabs .on{font-weight:700;text-decoration:underline;text-underline-offset:6px;text-decoration-thickness:2px}
+.dir-c .apartado{font-family:Fraunces,serif;font-size:26px;font-weight:600;padding:22px 20px 6px}
+.dir-c .p{display:grid;grid-template-columns:64px 1fr auto;grid-template-areas:"h l g" "h v g2" "h liga liga";column-gap:12px;padding:12px 20px;border-bottom:1px dotted #9c9a92}
+.dir-c .t{display:contents}
+.dir-c .hora{grid-area:h;font-family:Fraunces,serif;font-size:26px;font-weight:600;font-variant-numeric:tabular-nums lining-nums;line-height:1.1}
+.dir-c .est{display:none}
+.dir-c .vivo .hora{display:none}
+.dir-c .vivo .est{display:block;grid-area:h;font-family:Fraunces,serif;font-style:italic;color:#0a5c3b;font-size:17px;line-height:1.2}
+.dir-c .eq{display:contents}
+.dir-c .eq.l .nom{grid-area:l}.dir-c .eq.v .nom{grid-area:v}
+.dir-c .nom{display:flex;align-items:center;gap:8px;font-size:17px;line-height:1.5}
+.dir-c .esc{width:20px;height:20px}
+.dir-c .eq.l .gol{grid-area:g}.dir-c .eq.v .gol{grid-area:g2}
+.dir-c .gol{font-family:Fraunces,serif;font-size:19px;font-weight:700;text-align:right;font-variant-numeric:tabular-nums}
+.dir-c .liga{grid-area:liga;font-size:13px;font-style:italic;color:#55534d}
+
+/* ---------- D · Suizo ---------- */
+.dir-d{background:#fff;color:#000;font-family:Geist,sans-serif;font-variant-numeric:tabular-nums}
+.dir-d .cab{padding:22px 18px 4px}
+.dir-d .marca{font-size:20px;font-weight:800;letter-spacing:-.03em}
+.dir-d .marca b{color:#e4002b}
+.dir-d .tabs{gap:14px;padding:10px 18px 4px;font-size:34px;font-weight:800;letter-spacing:-.04em;color:#c9c9c9}
+.dir-d .tabs .on{color:#000}
+.dir-d .apartado{font-size:15px;font-weight:700;padding:26px 18px 6px;color:#e4002b}
+.dir-d .p{display:grid;grid-template-columns:96px 1fr auto;grid-template-areas:"h l g" "h v g2" "h liga liga";column-gap:10px;padding:12px 18px;align-items:center}
+.dir-d .p + .p{border-top:1px solid #eee}
+.dir-d .t{display:contents}
+.dir-d .hora{grid-area:h;font-size:36px;font-weight:800;letter-spacing:-.05em;line-height:1;align-self:start}
+.dir-d .est{display:none}
+.dir-d .vivo .hora{display:none}
+.dir-d .vivo .est{display:block;grid-area:h;align-self:start;color:#e4002b;font-size:20px;font-weight:800;letter-spacing:-.03em;line-height:1.1}
+.dir-d .eq{display:contents}
+.dir-d .eq.l .nom{grid-area:l}.dir-d .eq.v .nom{grid-area:v}
+.dir-d .nom{display:flex;align-items:center;gap:8px;font-size:17px;font-weight:600;line-height:1.6}
+.dir-d .esc{width:22px;height:22px}
+.dir-d .eq.l .gol{grid-area:g}.dir-d .eq.v .gol{grid-area:g2}
+.dir-d .gol{font-size:18px;font-weight:800;text-align:right}
+.dir-d .liga{grid-area:liga;font-size:13px;color:#777}
+
+/* ---------- E · Transmisión de TV ---------- */
+.dir-e{background:#080d1c;color:#fff;font-family:'Saira Condensed',sans-serif;font-variant-numeric:tabular-nums}
+.dir-e .cab{padding:22px 16px 8px;display:flex;align-items:center}
+.dir-e .marca{font-size:24px;font-weight:800;text-transform:uppercase;font-style:italic;letter-spacing:.01em}
+.dir-e .marca b{background:#ff2d55;padding:0 8px 0 6px;margin-left:4px;font-style:italic}
+.dir-e .tabs{gap:0;margin:8px 16px 4px;background:#141b31;border-radius:4px;padding:3px}
+.dir-e .tabs a{flex:1;text-align:center;padding:6px;font-size:16px;font-weight:700;text-transform:uppercase;color:#8d96b4;border-radius:3px}
+.dir-e .tabs .on{background:#fff;color:#080d1c}
+.dir-e .apartado{font-size:20px;font-weight:800;text-transform:uppercase;font-style:italic;padding:18px 16px 8px}
+.dir-e .p{display:grid;grid-template-columns:6px 30px 1fr 74px 1fr 30px 6px;grid-template-areas:"liga liga liga liga liga liga liga" "bl el nl t nv ev bv";align-items:center;margin:0 16px 12px;background:#121a33}
+.dir-e .liga{grid-area:liga;font-size:13px;font-weight:600;text-transform:uppercase;color:#8d96b4;background:#080d1c;padding-bottom:3px}
+.dir-e .eq{display:contents}
+.dir-e .eq.l::before{content:"";grid-area:bl;align-self:stretch;background:var(--cl)}
+.dir-e .eq.v::after{content:"";grid-area:bv;align-self:stretch;background:var(--cv)}
+.dir-e .eq.l .esc{grid-area:el;margin-left:6px}.dir-e .eq.v .esc{grid-area:ev;margin-right:6px}
+.dir-e .esc{width:26px;height:26px}
+.dir-e .eq.l .nom{grid-area:nl;padding-left:8px}.dir-e .eq.v .nom{grid-area:nv;text-align:right;padding-right:8px}
+.dir-e .nom{font-size:22px;font-weight:700;text-transform:uppercase;padding:10px 0}
+.dir-e .nom .largo{display:none}.dir-e .nom .corto{display:inline}
+.dir-e .gol{display:none}
+.dir-e .t{grid-area:t;align-self:stretch;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#fff;color:#080d1c}
+.dir-e .marcador{font-size:24px;font-weight:800;line-height:1}
+.dir-e .hora{font-size:22px;font-weight:800;line-height:1}
+.dir-e .vivo .hora{display:none}
+.dir-e .est{font-size:12px;font-weight:700;text-transform:uppercase;line-height:1.3}
+.dir-e .vivo .t{background:#ff2d55;color:#fff}
+
+/* ---------- F · Cromos ---------- */
+.dir-f{background:#fff7d6;color:#141414;font-family:'Bricolage Grotesque',sans-serif;font-variant-numeric:tabular-nums}
+.dir-f .cab{padding:22px 18px 6px}
+.dir-f .marca{font-size:28px;font-weight:800;letter-spacing:-.03em}
+.dir-f .marca b{color:#fff;background:#141414;border-radius:999px;padding:0 10px;margin-left:4px}
+.dir-f .tabs{gap:8px;padding:10px 18px}
+.dir-f .tabs a{font-weight:700;padding:6px 16px;border-radius:999px;border:2px solid #141414;background:#fff}
+.dir-f .tabs .on{background:#141414;color:#fff}
+.dir-f .apartado{font-size:26px;font-weight:800;letter-spacing:-.02em;padding:16px 18px 8px}
+.dir-f .p{display:grid;grid-template-columns:1fr 84px 1fr;grid-template-areas:"l t v" "liga liga liga";margin:0 18px 16px;background:#fff;border:2.5px solid #141414;border-radius:20px;box-shadow:4px 4px 0 #141414;padding:14px 10px 10px}
+.dir-f .eq{display:flex;flex-direction:column;align-items:center;gap:6px}
+.dir-f .eq.l{grid-area:l}.dir-f .eq.v{grid-area:v}
+.dir-f .esc{width:62px;height:62px;padding:9px;border-radius:50%;background:var(--c);border:2.5px solid #141414}
+.dir-f .eq.l .esc{--c:var(--cl)}.dir-f .eq.v .esc{--c:var(--cv)}
+.dir-f .nom{font-size:16px;font-weight:700;text-align:center;line-height:1.1}
+.dir-f .gol{display:none}
+.dir-f .t{grid-area:t;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}
+.dir-f .marcador{font-size:32px;font-weight:800;line-height:1}
+.dir-f .hora{font-size:26px;font-weight:800}
+.dir-f .vivo .hora{display:none}
+.dir-f .est{white-space:nowrap;font-size:13px;font-weight:700;padding:2px 10px;border-radius:999px;background:#eee}
+.dir-f .vivo .est{background:#14c46b;color:#fff}
+.dir-f .liga{grid-area:liga;text-align:center;font-size:13px;margin-top:10px;color:#666}
+
+/* ---------- Duelos ---------- */
+.duelo{background:#fff;padding:22px 24px 26px;margin-bottom:24px;max-width:860px}
+.duelo h3{font-size:20px;margin-bottom:14px}
+.lados{display:grid;grid-template-columns:1fr 1fr;gap:24px}
+.lado b.letra{display:block;font-size:15px;margin-bottom:8px}
+.mini{background:#f4f4f2;padding:14px}
+.fila{display:flex;align-items:center;gap:10px;padding:6px 0;font-variant-numeric:tabular-nums}
+.fila .h{width:48px;font-weight:700}
+.fila .eqs{flex:1}
+.fila .g{font-weight:800;width:18px;text-align:right}
+</style>
+</head>
+<body>
+<section class="intro">
+<h1>Seis estéticas para Futbol-hoy</h1>
+<p>Los seis teléfonos muestran los mismos partidos reales de hoy (ESPN, hora de Lima, foto de las 12:27). No son diseños finales, sino formas de mirar: dime cuál te atrae, cuál no, y qué parte concreta te gusta de cada una. Debajo hay cinco duelos de un solo rasgo cada uno.</p>
+</section>
+
+<h2 class="parte">Parte 1 · Las direcciones</h2>
+<div class="rejilla" id="rejilla"></div>
+
+<h2 class="parte">Parte 2 · Duelos de un solo rasgo</h2>
+<div id="duelos"></div>
+
+<script>
+const AHORA = 12*60+27;
+const min = h => { const [a,b]=h.split(':').map(Number); return a*60+b; };
+const lum = hex => { const n=parseInt(hex.slice(1),16); const r=(n>>16)&255,g=(n>>8)&255,b=n&255; return (0.299*r+0.587*g+0.114*b)/255; };
+const P = Object.fromEntries(PARTIDOS.map(p=>[p.l.n,p]));
+const vivos = ['Arsenal','Genoa','Union Berlin'].map(n=>P[n]);
+const pronto = ['Alavés','Getafe','Schalke'].map(n=>P[n]);
+const tarde = ['Atalanta','Deportivo'].map(n=>P[n]);
+const fin = ['Celta Vigo','Brighton','Freiburg'].map(n=>P[n]);
+
+function estado(p){
+  if(p.estado==='in') return p.det==='HT' ? 'Descanso' : 'En vivo '+p.det;
+  if(p.estado==='post') return 'Final';
+  const f=min(p.hora)-AHORA;
+  return f<60 ? 'En '+f+' min' : 'En '+Math.floor(f/60)+' h '+(f%60? f%60+' min':'');
+}
+function color(t){ const c = lum(t.col)>0.85 ? t.alt : t.col; return c; }
+function tx(c){ return lum(c)>0.6 ? '#111' : '#fff'; }
+function partido(p){
+  const cl=color(p.l), cv=color(p.v);
+  const h=[...p.hora].map(ch=>ch===':'?'<i class="sep">:</i>':'<i>'+ch+'</i>').join('');
+  const marc = p.estado==='pre' ? '' : `<span class="marcador">${p.l.g}–${p.v.g}</span>`;
+  const eq=(t,lado)=>`<div class="eq ${lado}"><img class="esc" src="${t.logo}" alt=""><span class="nom"><img class="esc" src="${t.logo}" alt="" style="display:none"><span class="largo">${t.n}</span><span class="corto" style="display:none">${t.c}</span></span><span class="gol">${p.estado==='pre'?'':t.g}</span></div>`;
+  return `<article class="p ${p.estado==='in'?'vivo':''}" style="--cl:${cl};--cv:${cv};--txl:${tx(cl)};--txv:${tx(cv)}">
+    <div class="t">${marc}<span class="hora">${h}</span><span class="est">${estado(p)}</span></div>
+    ${eq(p.l,'l')}${eq(p.v,'v')}<span class="liga">${p.liga}</span></article>`;
+}
+function telefono(dir){
+  const s=(t,l)=>`<section><h3 class="apartado">${t}</h3>${l.map(partido).join('')}</section>`;
+  return `<div class="fono dir-${dir}">
+    <header class="cab"><div><span class="marca">Futbol<b>hoy</b></span>${dir==='c'?'<div class="fecha">Domingo 20 de diciembre</div>':''}</div></header>
+    <nav class="tabs"><a href="#">Ayer</a><a href="#" class="on">Hoy</a><a href="#">Mañana</a></nav>
+    ${s('Para ver ahora',[...vivos,...pronto])}${s('Más tarde',tarde)}${s('Finalizados',fin)}
+    <p class="mas">Ver 41 partidos más de otras ligas</p></div>`;
+}
+const DIRS=[
+ ['a','A · Tablero de salidas','La hora manda, como en un aeropuerto: cifras en paletas, verde para lo que ya juega, «en 3 min» para lo que embarca. Oscuro, sin escudos.'],
+ ['b','B · Cartel de partido','Cada partido es un cartel: los colores reales de los dos equipos, escudos grandes y letra condensada de estadio. Mucha presencia.'],
+ ['c','C · Programa impreso','La información útil de Google pero compuesta como un diario o un programa de mano: serif, cifras elegantes, escudos discretos.'],
+ ['d','D · Suizo','Tipografía y nada más: la hora gigante, negro sobre blanco, un rojo solo para lo que está en vivo. Rápida de leer.'],
+ ['e','E · Transmisión de TV','El marcador de la tele (scorebug): siglas, franjas con el color del club, etiqueta de en vivo. Oscuro, deportivo y en movimiento.'],
+ ['f','F · Cromos','Como un álbum de cromos: tarjetas con borde grueso, escudos grandes sobre el color del club, letra amable. Divertida y cercana.']];
+document.getElementById('rejilla').innerHTML = DIRS.map(([d,t,i])=>`<div class="opcion"><h3>${t}</h3><p class="idea">${i}</p>${telefono(d)}</div>`).join('');
+/* en E, siglas en vez de nombre; en C y D, escudo junto al nombre */
+document.querySelectorAll('.dir-e .corto').forEach(e=>e.style.display='inline');
+document.querySelectorAll('.dir-e .largo').forEach(e=>e.style.display='none');
+document.querySelectorAll('.dir-c .nom .esc, .dir-d .nom .esc').forEach(e=>e.style.display='block');
+document.querySelectorAll('.dir-c .eq > .esc, .dir-d .eq > .esc, .dir-a .esc').forEach(e=>e.style.display='none');
+
+/* duelos */
+const m=P['Arsenal'], m2=P['Genoa'], m3=P['Alavés'];
+const fila=(p,o={})=>{
+  const e=o.esc||20, f=o.font||'Geist', cs=o.color;
+  const eq=t=>`<div style="display:flex;align-items:center;gap:8px;${cs?`border-left:5px solid ${color(t)};padding-left:8px;`:''}"><img src="${t.logo}" style="width:${e}px;height:${e}px;object-fit:contain" alt=""><span style="font-size:${o.nom||16}px;font-weight:${o.w||600}">${t.n}</span></div>`;
+  return `<div class="fila" style="font-family:${f};${o.pad?'padding:'+o.pad:''}"><span class="h" style="font-size:${o.h||15}px;${o.hw?'width:'+o.hw+'px':''}">${p.estado==='in'?(p.det==='HT'?'Desc.':p.det):p.hora}</span><div class="eqs">${eq(p.l)}${eq(p.v)}</div><div><div class="g">${p.estado==='pre'?'':p.l.g}</div><div class="g">${p.estado==='pre'?'':p.v.g}</div></div></div>`;
+};
+const D=[
+ ['1 · El escudo','Escudo grande: reconoces el equipo antes de leer.',fila(m,{esc:40,nom:17,pad:'10px 0'}),'Escudo pequeño: acompaña al nombre.',fila(m,{esc:16})],
+ ['2 · El color','Con los colores de cada club.',fila(m,{color:1})+fila(m2,{color:1}),'Interfaz neutra: el color solo marca el estado.',fila(m)+fila(m2)],
+ ['3 · La densidad','Compacto: más partidos por pantalla.',fila(m,{esc:16,nom:14,pad:'2px 0'})+fila(m2,{esc:16,nom:14,pad:'2px 0'})+fila(m3,{esc:16,nom:14,pad:'2px 0'}),'Aireado: menos partidos, más grandes.',fila(m,{esc:28,nom:18,pad:'12px 0'})+fila(m3,{esc:28,nom:18,pad:'12px 0'})],
+ ['4 · El protagonista','La hora y el estado mandan.',fila(m3,{h:34,hw:110})+fila(m,{h:34,hw:110}),'Los equipos mandan.',fila(m3,{nom:22,w:800,esc:30})+fila(m,{nom:22,w:800,esc:30})],
+ ['5 · La letra','Condensada, de estadio.',fila(m,{font:"'Barlow Condensed'",nom:20,w:700,h:20})+fila(m3,{font:"'Barlow Condensed'",nom:20,w:700,h:20}),'Redonda y amable.',fila(m,{font:"'Bricolage Grotesque'",nom:17,w:700})+fila(m3,{font:"'Bricolage Grotesque'",nom:17,w:700})]];
+document.getElementById('duelos').innerHTML=D.map(([t,a,ha,b,hb])=>`<div class="duelo"><h3>${t}</h3><div class="lados"><div class="lado"><b class="letra">A. ${a}</b><div class="mini">${ha}</div></div><div class="lado"><b class="letra">B. ${b}</b><div class="mini">${hb}</div></div></div></div>`).join('');
+</script>
+</body>
+</html>

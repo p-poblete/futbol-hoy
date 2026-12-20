@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Futbol-hoy · Variantes del cartel</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&display=swap" rel="stylesheet">
+<script src="datos.js"></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font:16px/1.5 Archivo,system-ui,sans-serif;background:#d9d9d4;color:#111;padding:40px 32px 80px}
+img{display:block;object-fit:contain}
+.intro{max-width:780px;margin-bottom:36px}
+.intro h1{font-size:40px;line-height:1.05;letter-spacing:-.02em;margin-bottom:12px;font-stretch:80%;font-weight:900}
+.intro p{font-size:17px;margin-bottom:8px}
+.variante{margin-bottom:64px}
+.variante h2{font-size:28px;font-stretch:80%;font-weight:900;margin-bottom:4px}
+.variante > p{max-width:760px;margin-bottom:18px}
+.par{display:flex;flex-wrap:wrap;gap:32px}
+.fono{width:360px;height:760px;overflow:auto;border-radius:28px;outline:8px solid #111;outline-offset:-1px;scrollbar-width:none;
+  background:var(--suelo);color:var(--tinta);font-stretch:75%;font-variant-numeric:tabular-nums}
+.fono::-webkit-scrollbar{display:none}
+.claro{--suelo:#efefea;--tinta:#111;--placa:#111;--placa-tx:#efefea;--tab:#dcdcd5;--suave:#5d5d57;--fin:#e2e2dc}
+.oscuro{--suelo:#0f0f0e;--tinta:#efefea;--placa:#efefea;--placa-tx:#111;--tab:#262624;--suave:#a3a39b;--fin:#1d1d1b}
+.vivo-tag{background:#ff2d2d;color:#fff;padding:1px 7px;font-weight:800;text-transform:uppercase;font-size:13px;white-space:nowrap}
+.cab{padding:22px 16px 6px}
+.marca{font-size:30px;font-weight:900;text-transform:uppercase;letter-spacing:-.01em;line-height:1}
+.marca b{background:var(--placa);color:var(--placa-tx);padding:0 6px;margin-left:4px}
+.tabs{display:flex;gap:6px;padding:12px 16px 4px}
+.tabs a{flex:1;text-align:center;font-weight:800;text-transform:uppercase;font-size:16px;padding:7px 16px;background:var(--tab);color:inherit;text-decoration:none}
+.tabs a.on{background:var(--placa);color:var(--placa-tx)}
+.apartado{font-size:34px;font-weight:900;text-transform:uppercase;line-height:1;padding:24px 16px 12px;letter-spacing:-.01em}
+.liga{font-size:13px;font-weight:700;text-transform:uppercase;color:var(--suave)}
+.nom{min-width:0;overflow-wrap:anywhere;font-weight:800;text-transform:uppercase;line-height:1.05}
+.mas{font-size:14px;color:var(--suave);padding:18px 16px 28px;font-weight:600}
+
+/* B1 · cartel clásico */
+.b1 .p{margin:0 16px 16px}
+.b1 .liga{padding-bottom:5px;display:block}
+.b1 .caja{display:grid;grid-template-columns:minmax(0,1fr) 104px minmax(0,1fr)}
+.b1 .eq{display:flex;flex-direction:column;align-items:center;gap:10px;padding:18px 6px 16px;background:var(--c);color:var(--t)}
+.b1 .esc{width:72px;height:72px}
+.b1 .nom{font-size:17px;text-align:center}
+.b1 .centro{background:var(--placa);color:var(--placa-tx);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px}
+.b1 .hora{font-size:38px;font-weight:900;line-height:1}
+.b1 .marcador{font-size:40px;font-weight:900;line-height:1}
+.b1 .falta{font-size:13px;font-weight:700;text-transform:uppercase}
+.b1 .fin .eq{padding:10px 6px;gap:6px}
+.b1 .fin .esc{width:36px;height:36px}
+.b1 .fin .nom{font-size:14px}
+.b1 .fin .marcador{font-size:28px}
+
+/* B2 · cartel apaisado */
+.b2 .p{margin:0 16px 12px}
+.b2 .liga{padding-bottom:4px;display:block}
+.b2 .caja{display:grid;grid-template-columns:minmax(0,1fr) 72px minmax(0,1fr);min-height:92px}
+.b2 .eq{display:flex;align-items:center;gap:6px;padding:6px;min-width:0;background:var(--c);color:var(--t)}
+.b2 .eq.l{justify-content:flex-end;text-align:right}
+.b2 .eq.l .esc{order:2}
+.b2 .esc{width:44px;height:44px;flex:none}
+.b2 .nom{font-size:14px;font-stretch:62%;overflow-wrap:normal}
+.b2 .centro{background:var(--placa);color:var(--placa-tx);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}
+.b2 .hora{font-size:30px;font-weight:900;line-height:1}
+.b2 .marcador{font-size:32px;font-weight:900;line-height:1}
+.b2 .falta{font-size:12px;font-weight:700;text-transform:uppercase}
+.b2 .fin .caja{min-height:60px}
+.b2 .fin .esc{width:30px;height:30px}
+.b2 .fin .nom{font-size:14px}
+.b2 .fin .marcador{font-size:24px}
+
+/* B3 · la hora como titular */
+.b3 .franja{display:flex;align-items:baseline;gap:12px;padding:22px 16px 10px}
+.b3 .franja .hh{font-size:64px;font-weight:900;line-height:.9;letter-spacing:-.03em}
+.b3 .franja .falta{font-size:15px;font-weight:800;text-transform:uppercase;color:var(--suave)}
+.b3 .franja .vivo-tag{font-size:16px;padding:3px 9px;align-self:center}
+.b3 .p{margin:0 16px 12px}
+.b3 .liga{padding-bottom:4px;display:block}
+.b3 .caja{display:grid;grid-template-columns:minmax(0,1fr) 64px minmax(0,1fr);min-height:96px}
+.b3 .eq{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:12px 6px;background:var(--c);color:var(--t)}
+.b3 .esc{width:56px;height:56px}
+.b3 .nom{font-size:15px;text-align:center}
+.b3 .centro{background:var(--placa);color:var(--placa-tx);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}
+.b3 .marcador{font-size:30px;font-weight:900;line-height:1}
+.b3 .vs{font-size:18px;font-weight:900;opacity:.6}
+.b3 .minuto{font-size:13px;font-weight:800}
+.b3 .fin .caja{min-height:60px}
+.b3 .fin .esc{width:30px;height:30px}
+.b3 .fin .nom{font-size:13px}
+.b3 .fin .marcador{font-size:22px}
+</style>
+</head>
+<body>
+<section class="intro">
+<h1>Tres variantes del cartel</h1>
+<p>Lo que elegiste: el cartel (B), escudo grande, colores del club, aireado, la hora manda y letra condensada. Cada variante se ve en claro y en oscuro; la app seguirá el modo de tu teléfono.</p>
+<p>Si dos clubes visten casi igual (Arsenal y Man Utd son rojos los dos), el visitante pasa a su color alternativo (Man Utd en celeste); solo si también choca, a negro o blanco. Si el escudo se confunde con el color de su club (el escudo rojo de Union Berlin sobre su rojo), el fondo se oscurece o aclara dentro de su mismo tono, lo justo para que se lea.</p>
+</section>
+<div id="variantes"></div>
+<script>
+const AHORA=12*60+27;
+const aMin=h=>{const[a,b]=h.split(':').map(Number);return a*60+b};
+const rgb=h=>{const n=parseInt(h.slice(1),16);return[(n>>16)&255,(n>>8)&255,n&255]};
+const lum=h=>{const[r,g,b]=rgb(h);return(0.299*r+0.587*g+0.114*b)/255};
+const dist=(a,b)=>{const x=rgb(a),y=rgb(b);return Math.hypot(x[0]-y[0],x[1]-y[1],x[2]-y[2])};
+const mezcla=(h,o,f)=>{const a=rgb(h),b=rgb(o);return '#'+a.map((v,i)=>Math.round(v+(b[i]-v)*f).toString(16).padStart(2,'0')).join('')};
+const P=Object.fromEntries(PARTIDOS.map(p=>[p.l.n,p]));
+const L=n=>n.map(x=>P[x]);
+const vivos=L(['Arsenal','Genoa','Union Berlin']), pronto=L(['Alavés','Getafe','Schalke']), tarde=L(['Atalanta','Deportivo']), fin=L(['Celta Vigo','Brighton','Freiburg']);
+function colores(p){
+  const blanco=c=>lum(c)>0.85?'#f2f2f2':c; let cl=blanco(p.l.col), cv=blanco(p.v.col);
+  if(dist(cl,cv)<110){const alt=blanco(p.v.alt); cv=dist(cl,alt)>=110?alt:(lum(cl)<0.15?'#f2f2f2':'#141414');}
+  const t=c=>lum(c)>0.6?'#111':'#fff';
+  return `--cl:${cl};--cv:${cv};--tl:${t(cl)};--tv:${t(cv)}`;
+}
+const falta=p=>{const f=aMin(p.hora)-AHORA;return f<60?`En ${f} min`:`En ${Math.floor(f/60)} h${f%60?' '+f%60+' min':''}`};
+const vivoTxt=p=>p.det==='HT'?'Descanso':'En vivo '+p.det;
+const eq=(t,lado)=>`<div class="eq ${lado}" data-alt="${t.alt}" style="--c:var(--c${lado});--t:var(--t${lado})"><img class="esc" crossorigin="anonymous" src="${t.logo}" alt=""><span class="nom">${t.n}</span></div>`;
+function centro(p,v){
+  if(v==='b3'){
+    if(p.estado==='pre') return '<span class="vs">VS</span>';
+    return `<span class="marcador">${p.l.g}–${p.v.g}</span>${p.estado==='in'?`<span class="minuto">${p.det==='HT'?'DESC.':p.det}</span>`:''}`;
+  }
+  if(p.estado==='pre') return `<span class="hora">${p.hora}</span><span class="falta">${falta(p)}</span>`;
+  if(p.estado==='in') return `<span class="marcador">${p.l.g}–${p.v.g}</span><span class="vivo-tag">${vivoTxt(p)}</span>`;
+  return `<span class="marcador">${p.l.g}–${p.v.g}</span><span class="falta">Final</span>`;
+}
+const cartel=(p,v)=>`<article class="p ${p.estado==='post'?'fin':''}" style="${colores(p)}"><span class="liga">${p.liga}</span><div class="caja">${eq(p.l,'l')}<div class="centro">${centro(p,v)}</div>${eq(p.v,'v')}</div></article>`;
+const ap=(t,l,v)=>`<h3 class="apartado">${t}</h3>${l.map(p=>cartel(p,v)).join('')}`;
+function cuerpo(v){
+  if(v!=='b3') return ap('Para ver ahora',[...vivos,...pronto],v)+ap('Más tarde',tarde,v)+ap('Finalizados',fin,v);
+  const grupos={};[...pronto,...tarde].forEach(p=>(grupos[p.hora]??=[]).push(p));
+  let h=`<h3 class="apartado">Para ver ahora</h3><div class="franja"><span class="hh">Ahora</span><span class="vivo-tag">En vivo</span></div>${vivos.map(p=>cartel(p,v)).join('')}`;
+  for(const [hora,ps] of Object.entries(grupos)) h+=`<div class="franja"><span class="hh">${hora}</span><span class="falta">${falta(ps[0])}</span></div>${ps.map(p=>cartel(p,v)).join('')}`;
+  return h+ap('Finalizados',fin,v);
+}
+const fono=(v,modo)=>`<div class="fono ${v} ${modo}"><header class="cab"><span class="marca">Futbol<b>hoy</b></span></header><nav class="tabs"><a href="#">Ayer</a><a href="#" class="on">Hoy</a><a href="#">Mañana</a></nav>${cuerpo(v)}<p class="mas">Ver 41 partidos más de otras ligas</p></div>`;
+const V=[
+ ['b1','B1 · Cartel clásico','El cartel de la primera ronda, afinado: escudos de 68 px, la hora o el marcador en la placa central. Los finalizados se encogen para que lo vivo y lo próximo pesen más.'],
+ ['b2','B2 · Cartel apaisado','Más bajo y ancho: los escudos se miran de frente en el centro y caben unos 5 partidos por pantalla en lugar de 3. Sigue aireado, pero rinde más.'],
+ ['b3','B3 · La hora como titular','La hora deja la tarjeta y se convierte en el titular de cada franja de 15 minutos («12:30 · en 3 min»), como pide la especificación. Dentro del cartel solo quedan los equipos y el marcador.']];
+const lienzo=document.createElement('canvas');lienzo.width=lienzo.height=48;const cx=lienzo.getContext('2d',{willReadFrequently:true});
+const cache=new Map();
+function pixeles(img){
+  if(cache.has(img.src)) return cache.get(img.src);
+  cx.clearRect(0,0,48,48);cx.drawImage(img,0,0,48,48);
+  const d=cx.getImageData(0,0,48,48).data,px=[];
+  for(let i=0;i<d.length;i+=4) if(d[i+3]>200) px.push([d[i],d[i+1],d[i+2]]);
+  cache.set(img.src,px);return px;
+}
+function choque(px,hex){const c=rgb(hex);let n=0;for(const p of px) if(Math.hypot(p[0]-c[0],p[1]-c[1],p[2]-c[2])<90) n++;return px.length?n/px.length:0}
+function ajustar(eq){
+  const img=eq.querySelector('.esc');const base=getComputedStyle(eq).backgroundColor.match(/\d+/g).slice(0,3).map(Number);
+  const hex='#'+base.map(v=>v.toString(16).padStart(2,'0')).join('');
+  let px;try{px=pixeles(img)}catch(e){return}
+  const k0=choque(px,hex); eq.dataset.choque=k0.toFixed(2);
+  if(k0<0.2) return;
+  const alt=eq.dataset.alt;
+  const cands=lum(hex)>0.85?['#dcdcd6','#c4c4bc','#141414']:[mezcla(hex,'#000000',.2),mezcla(hex,'#000000',.32),mezcla(hex,'#000000',.45),mezcla(hex,'#ffffff',.25),mezcla(hex,'#ffffff',.4)];
+  let mejor=cands[0],min=1;
+  for(const c of cands){const k=choque(px,c);if(k<0.2){mejor=c;min=k;break}if(k<min){min=k;mejor=c}}
+  eq.style.background=mejor;eq.style.color=lum(mejor)>0.6?'#111':'#fff';eq.dataset.ajuste=hex+'>'+mejor+' '+min.toFixed(2);
+}
+const fondo=e=>'#'+getComputedStyle(e).backgroundColor.match(/\d+/g).slice(0,3).map(v=>(+v).toString(16).padStart(2,'0')).join('');
+const listo=img=>img.complete&&img.naturalWidth?Promise.resolve():new Promise(r=>{img.addEventListener('load',r,{once:true});img.addEventListener('error',r,{once:true})});
+function revisar(){document.querySelectorAll('.caja').forEach(async caja=>{
+  const [l,v]=caja.querySelectorAll('.eq');
+  await Promise.all([l,v].map(e=>listo(e.querySelector('.esc'))));
+  ajustar(l);ajustar(v);
+  const fl=fondo(l),fv=fondo(v);
+  if(dist(fl,fv)<90){const c=lum(fl)<0.15?'#f2f2f2':'#141414';v.style.background=c;v.style.color=lum(c)>0.6?'#111':'#fff';v.dataset.ajuste=(v.dataset.ajuste||'')+' choque>'+c}
+})}
+document.getElementById('variantes').innerHTML=V.map(([v,t,d])=>`<section class="variante"><h2>${t}</h2><p>${d}</p><div class="par">${fono(v,'claro')}${fono(v,'oscuro')}</div></section>`).join('');
+revisar();
+</script>
+</body>
+</html>

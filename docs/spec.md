@@ -98,6 +98,7 @@ Al buscar en Google «partidos de hoy», aparecen los partidos finalizados de ay
 ## 6. Decisiones técnicas
 
 - **Stack:** Astro + TypeScript, CSS propio; API en Cloudflare Pages Functions / Workers.
+- **Diseño:** la interfaz sigue `docs/diseno.md` (dirección «Cartel» B1, aprobada el 2026-12-20): tokens, reglas de color de los clubes y componentes. Referencia visual en `docs/diseno/cartel.html`.
 - **Objetivo Baseline:** Widely available.
 - **Modelo:** Claude Haiku 5.5 con tool use (barato y rápido); Sonnet 5.5 solo si la evaluación lo exige.
 - **Datos y dónde viven:** sin base de datos. Caché con la Cache API de Workers (`caches.default`): 30 s si el día tiene partidos en vivo y 10 min si no. No se usa KV, porque su TTL mínimo es de 60 s; verificarlo en el corte 1. Las preferencias se guardan solo en el `localStorage` del navegador.
