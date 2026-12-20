@@ -184,7 +184,7 @@ function mitad(e: Partido["local"], lado: "l" | "v", base: string, favorito: boo
   return `<div class="eq ${lado}"${pend}>${escudo(e)}<span class="nom">${esc(e.nombre)}${favorito ? " ★" : ""}</span></div>`;
 }
 
-function cartel(i: Item, ahora: number): string {
+export function cartel(i: Item, ahora: number): string {
   const p = i.partido;
   porId.set(p.id, p);
   const base = fondosBase(p.local, p.visitante);
@@ -277,20 +277,20 @@ function cambiarASiglas(img: HTMLImageElement): void {
   img.replaceWith(s);
 }
 
-function revisarEscudos(): void {
-  for (const img of panel.querySelectorAll<HTMLImageElement>("img.esc")) {
+export function revisarEscudos(raiz: ParentNode = panel): void {
+  for (const img of raiz.querySelectorAll<HTMLImageElement>("img.esc")) {
     if (img.complete && !img.naturalWidth) cambiarASiglas(img);
     else img.addEventListener("error", () => cambiarASiglas(img), { once: true });
   }
-  for (const eq of panel.querySelectorAll<HTMLElement>(".eq[data-eq]")) {
+  for (const eq of raiz.querySelectorAll<HTMLElement>(".eq[data-eq]")) {
     const img = eq.querySelector<HTMLImageElement>("img.esc");
     const id = eq.dataset.eq!;
     const base = eq.dataset.base!;
-    const art = eq.closest<HTMLElement>(".p")!.dataset.id!;
+    const el = eq.closest<HTMLElement>(".p")!;
+    const art = el.dataset.id!;
     if (!img) continue;
     void analizarEscudo(img, id, base).then((nuevo) => {
       const p = porId.get(art);
-      const el = panel.querySelector<HTMLElement>(`.p[data-id="${CSS.escape(art)}"]`);
       if (nuevo && p && el) el.setAttribute("style", estilo(p));
     });
   }

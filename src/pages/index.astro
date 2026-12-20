@@ -14,18 +14,28 @@ export const prerender = true;
   </head>
   <body>
     <div class="app">
-      <header class="cab"><span class="marca">Futbol<b>hoy</b></span><button type="button" id="abrir-ajustes" class="aj" aria-expanded="false" aria-controls="ajustes">Ajustes</button></header>
+      <header class="cab"><span class="marca">Futbol<b>hoy</b></span><span class="acciones"><button type="button" id="abrir-chat" class="aj" aria-expanded="false" aria-controls="chat">Chat</button><button type="button" id="abrir-ajustes" class="aj" aria-expanded="false" aria-controls="ajustes">Ajustes</button></span></header>
       <div class="tabs" role="tablist" aria-label="Día">
         <button type="button" role="tab" id="tab-ayer" data-tab="ayer" aria-controls="panel" aria-selected="false" tabindex="-1">Ayer</button>
         <button type="button" role="tab" id="tab-hoy" data-tab="hoy" aria-controls="panel" aria-selected="true">Hoy</button>
         <button type="button" role="tab" id="tab-manana" data-tab="manana" aria-controls="panel" aria-selected="false" tabindex="-1">Mañana</button>
       </div>
       <section id="ajustes" class="ajustes" aria-labelledby="t-ajustes" hidden></section>
+      <section id="chat" class="chat" aria-labelledby="t-chat" hidden>
+        <h2 class="sub" id="t-chat">Pregunta sobre partidos</h2>
+        <form id="chat-form" class="chat-form">
+          <label class="sr" for="chat-pregunta">Tu pregunta</label>
+          <input id="chat-pregunta" type="text" maxlength="300" autocomplete="off" placeholder="¿Qué partidos hay hoy?" />
+          <button type="submit" class="enviar">Enviar</button>
+        </form>
+        <div id="chat-salida" class="chat-salida" aria-live="polite" aria-busy="false"></div>
+      </section>
       <main id="panel" role="tabpanel" aria-labelledby="tab-hoy" aria-busy="true" tabindex="-1"></main>
       <footer id="pie" class="pie"></footer>
     </div>
     <script>
       import "../cliente/app";
+      import "../cliente/chat";
     </script>
   </body>
 </html>
@@ -45,7 +55,16 @@ export const prerender = true;
 
   .cab{padding:22px 16px 6px;display:flex;align-items:center;justify-content:space-between;gap:12px}
   .aj,.sec{font-weight:800;text-transform:uppercase;font-size:14px;padding:8px 12px;background:var(--tab);min-height:44px}
-  .ajustes[hidden]{display:none}
+  .acciones{display:flex;gap:8px}
+  .ajustes[hidden],.chat[hidden]{display:none}
+  .chat-form{display:flex;gap:8px;padding:0 16px 8px}
+  .chat-form input{flex:1;min-width:0;min-height:44px;font:inherit;font-size:16px;padding:8px 12px;border:2px solid var(--tinta);background:var(--suelo);color:var(--tinta);border-radius:0}
+  .enviar{background:var(--placa);color:var(--placa-tx);font-weight:800;text-transform:uppercase;font-size:14px;padding:8px 14px;min-height:44px}
+  .enviar:disabled{opacity:.5;cursor:default}
+  .chat-salida .sub{padding:8px 16px 4px}
+  .resp{padding:0 16px 14px;font-size:17px;font-weight:600;overflow-wrap:anywhere}
+  .ver-todos{display:inline-block;margin:0 16px 8px;padding:10px 0;min-height:44px;font-weight:800;text-transform:uppercase;font-size:14px;color:var(--tinta)}
+  .pie-chat{padding:0 16px 8px;font-size:13px;font-weight:700;color:var(--suave)}
   .ligas{list-style:none;padding:0 16px}
   .ligas li{display:flex;align-items:center;gap:6px;border-bottom:1px solid var(--tab);padding:4px 0}
   .ligas .ln{flex:1;min-width:0;overflow-wrap:anywhere;font-weight:800;text-transform:uppercase;font-size:16px}
@@ -99,6 +118,7 @@ export const prerender = true;
   .esq.titulo{height:34px;width:60%;margin-top:24px}
   .error{margin:24px 16px;font-size:18px;font-weight:700}
   .error p{margin-bottom:14px}
+  #chat .error{margin:12px 0 0;padding-left:12px;border-left:4px solid var(--vivo)}
   .error button{background:var(--placa);color:var(--placa-tx);font-weight:800;text-transform:uppercase;padding:9px 20px}
   .pie{display:flex;flex-direction:column;gap:2px;padding:8px 16px;font-size:13px;font-weight:700;color:var(--suave)}
 
