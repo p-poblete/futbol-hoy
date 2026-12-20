@@ -6,8 +6,9 @@ export default defineConfig({
     compatibilityDate: "2026-12-01",
     env: {
       // Workers AI no tiene simulación local: va en remoto (sesión de Cloudflare y cuota diaria).
-      // Solo con CF_AI_REMOTO=1; sin ella, la portada funciona en local y el chat no está disponible.
-      ...(process.env.CF_AI_REMOTO === "1" ? { AI: bindings.ai({ dev: { remote: true } }) } : {}),
+      // En `astro dev` solo con CF_AI_REMOTO=1; sin ella, la portada funciona y el chat no está disponible.
+      // En build y despliegue siempre está.
+      ...(process.argv.includes("dev") && process.env.CF_AI_REMOTO !== "1" ? {} : { AI: bindings.ai({ dev: { remote: true } }) }),
       // 10 preguntas por minuto y por IP; la clave es CF-Connecting-IP.
       LIMITADOR: bindings.rateLimit({ namespace: "1001", simple: { limit: 10, period: 60 } }),
     },

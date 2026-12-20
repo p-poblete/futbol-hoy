@@ -15,7 +15,11 @@
   - `src/lib/peticion.ts`: valida Content-Type y origen (415/403/429).
   - `src/lib/servicio.ts`: RangeError en UTC+14 arreglado.
   - Quitado `@anthropic-ai/sdk`; `cf` como devDependency.
-- Acceso desde el móvil (pendiente, aplazado por Piero): el servidor de desarrollo escucha solo en localhost. Opción probada: `socat` hacia el puerto 4322 y regla de ufw con `pkexec`.
+- Publicado (2026-12-20) en https://futbol-hoy.ppobletea.workers.dev con `npx cf deploy` (versión d7a6629b). Vuelta atrás: desde el panel de Workers (Deployments) o volviendo a desplegar un commit anterior.
+- Chat mejorado tras simular ~45 preguntas de usuario: resúmenes redactados en código, equipo (o apodo) detectado en la pregunta y consultado antes del modelo, último resultado del equipo, `proximos_de_liga`, «todas» solo si se pide, tarjetas de la última fecha, texto sin markdown/CJK, respaldo si el modelo responde vacío. censor aprobó.
+- Desarrollo: `npm run dev` arranca sin sesión (chat 503); `CF_AI_REMOTO=1 npm run dev` conecta Workers AI. Build y deploy necesitan sesión de Cloudflare.
+- Login de Cloudflare con scopes mínimos: `npx cf auth login --scopes account:read user:read ai:write workers_scripts:write` (el login por defecto pide 477 permisos, incluidos los de crear tokens).
+- Acceso desde el móvil por la red local: descartado por Piero (ya hay versión publicada).
 
 ## Verificación
 
@@ -48,5 +52,7 @@
 
 ## Siguiente paso
 
-1. Piero inicia sesión en Cloudflare, prueba el build y el chat real.
-2. Corte 4 (`partido_en_vivo` y `tabla_posiciones`) con `/minerva`.
+1. Caché en workers.dev: las peticiones repetidas no se aceleran (la Cache API probablemente no actúa en workers.dev, riesgo de §8). Medir y, si se confirma, usar el respaldo en memoria o un dominio propio. Cada pregunta con equipo hace ~46 subpeticiones (límite Free: 50).
+2. Calidad del modelo: «¿qué partidos hay hoy?» llegó a decir «4 pendientes» con todos finalizados; los modelos mejores (gpt-oss-120b, deepseek) no están en el plan Free. Medirlo en el corte 5.
+3. Pendiente menor: tarjetas de equipo y de fecha mezcladas si el modelo consulta ambas; error de cuota 3036 sin confirmar en real.
+4. Corte 4 (`partido_en_vivo` y `tabla_posiciones`) con `/minerva`.
