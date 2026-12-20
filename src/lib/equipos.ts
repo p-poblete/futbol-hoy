@@ -55,16 +55,21 @@ export async function obtenerEquipos(fetchFn: typeof fetch, cache: CacheTexto): 
       /* entrada corrupta: se recarga */
     }
   }
+  const pedir = async (slug: string) => {
+    try {
+      const res = await fetchFn(`${BASE}/${slug}/teams?limit=500`, { signal: AbortSignal.timeout(8000) });
+      if (!res.ok) throw new ErrorProveedor(`ESPN respondió ${res.status}`);
+      return parsearEquipos(await res.json(), "");
+    } catch {
+      return null;
+    }
+  };
+  // Todos los slugs de cada competición; solo falla si fallan todos («Selecciones» agrupa varios torneos).
   const resultados = await Promise.all(
     CATALOGO.map(async (c) => {
-      const slug = c.slugs[0]!;
-      try {
-        const res = await fetchFn(`${BASE}/${slug}/teams?limit=500`, { signal: AbortSignal.timeout(8000) });
-        if (!res.ok) throw new ErrorProveedor(`ESPN respondió ${res.status}`);
-        return { c, slug, equipos: parsearEquipos(await res.json(), c.nombre) };
-      } catch {
-        return { c, slug, equipos: null };
-      }
+      const listas = (await Promise.all(c.slugs.map(pedir))).filter((l) => l !== null);
+      const equipos = listas.length ? listas.flat().map((e) => ({ ...e, liga: c.nombre })) : null;
+      return { c, slug: c.slugs[0]!, equipos };
     }),
   );
   const mapa = new Map<string, { e: EquipoLista; continental: boolean }>();
@@ -84,8 +89,8 @@ export async function obtenerEquipos(fetchFn: typeof fetch, cache: CacheTexto): 
   const equipos = [...mapa.values()].map((v) => v.e);
   if (equipos.length === 0) throw new ErrorProveedor("No se pudo obtener la lista de equipos");
   const respuesta: RespuestaEquipos = { equipos, ligasFallidas };
-  // Con fallos, caché corta para reintentar pronto sin saturar a ESPN.
-  await cache.put(clave, JSON.stringify(respuesta), ligasFallidas.length ? 300 : TTL_EQUIPOS);
+  // Con fallos, caché de 1 h: reintenta sin recargar el catálogo entero cada pocos minutos.
+  await cache.put(clave, JSON.stringify(respuesta), ligasFallidas.length ? 3_600 : TTL_EQUIPOS);
   return respuesta;
 }
 

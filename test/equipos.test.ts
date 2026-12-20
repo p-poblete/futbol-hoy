@@ -41,6 +41,21 @@ describe("obtenerEquipos", () => {
     expect(r.equipos.length).toBe(3);
     expect(llamadas).toBeGreaterThan(10);
   });
+  it("pide todos los slugs de una competición; solo falla si fallan todos", async () => {
+    const pedidas: string[] = [];
+    const ok = (async (url: string) => {
+      pedidas.push(url);
+      return url.includes("/fifa.world/") ? new Response("", { status: 404 }) : new Response(JSON.stringify(fixture));
+    }) as unknown as typeof fetch;
+    const r = await obtenerEquipos(ok, crearCacheMemoria());
+    expect(pedidas.some((u) => u.includes("/fifa.friendly/"))).toBe(true);
+    expect(r.ligasFallidas).not.toContain("Selecciones");
+    const ko = (async (url: string) =>
+      url.includes("/fifa.") || url.includes(".america/") || url.includes(".euro/") || url.includes(".nations/")
+        ? new Response("", { status: 500 })
+        : new Response(JSON.stringify(fixture))) as unknown as typeof fetch;
+    expect((await obtenerEquipos(ko, crearCacheMemoria())).ligasFallidas).toEqual(["Selecciones"]);
+  });
   it("sirve de la caché sin volver a pedir", async () => {
     let llamadas = 0;
     const f = (async () => {

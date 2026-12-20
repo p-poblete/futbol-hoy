@@ -12,7 +12,7 @@
 
 ## Verificación
 
-- 85 tests, typecheck y build pasan.
+- 87 tests, typecheck y build pasan.
 - censor: 2a, 2b y 2c aprobados en 1 iteración cada uno.
 - linceo: criterios 6 y 16 probados en navegador a 360 y 1280 px.
 - minos: sin bloqueantes.
@@ -20,12 +20,11 @@
 
 ## Pendientes (de minos)
 
-1. `src/lib/portada.ts:157`: el nivel 4 nuevo «Estado sin confirmar: mira «Más tarde»» no está en la spec. Un partido desconocido ya pasado bloquea el respaldo 3 todo el día. Decidir y anotar en la spec.
-2. `src/lib/equipos.ts:61`: solo pide el primer slug de cada competición («Selecciones» solo trae fifa.world). Con fallos persistentes recarga cada 5 min.
+1. Resuelto: el desconocido solo bloquea el salto a mañana si empezó hace menos de 3 h o aún no empieza (anotado en la spec).
+2. Resuelto: `/api/equipos` pide todos los slugs de cada competición (falla solo si fallan todos); con fallos, caché de 1 h.
 3. Menores: fetch de `/api/equipos` sin timeout; `renderAjustes` duplicado; «Sin actualizar desde» usa `actualizado` del servidor.
 - Siguen pendientes: favicon e identidad propia.
 
 ## Siguiente paso
 
-1. Resolver pendientes (1) y (2).
-2. Corte 3 (chat con agente) con `/minerva`.
+1. Corte 3 (chat con agente) con `/minerva`.

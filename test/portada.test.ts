@@ -110,6 +110,14 @@ describe("respaldo escalonado", () => {
     expect(ids(r.masTarde.grupos.flatMap((g) => g.items))).toContain(desc.id);
   });
 
+  it("un desconocido que empezó hace más de 3 h ya no impide el nivel 3", () => {
+    const viejo = p("premier", T("14:59"), "STATUS_RARO");
+    const limite = p("premier", T("15:01"), "STATUS_RARO");
+    const man = p("laliga", T("10:00", "2026-12-21"));
+    expect(calc([viejo, man]).paraVerAhora).toMatchObject({ nivel: 3, etiqueta: "Mañana a las 10:00" });
+    expect(calc([limite, man]).paraVerAhora).toMatchObject({ nivel: 4 });
+  });
+
   it("nivel 3 sin Mis ligas mañana → cualquier liga", () => {
     const otra = p("otra", T("09:00", "2026-12-21"));
     const r = calc([otra]);

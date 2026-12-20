@@ -154,8 +154,8 @@ export function calcularPortada(
       items: primeraFranja(otrosPendientes, cmpOtras),
       verMas: [],
     };
-  } else if (hoyItems.some((i) => i.partido.estado.apartado === "desconocido")) {
-    // Hoy aún queda algo con estado sin confirmar: no se salta a mañana.
+  } else if (hoyItems.some((i) => i.partido.estado.apartado === "desconocido" && t(i) > ahora - VENTANA_MS)) {
+    // Un estado sin confirmar que empezó hace menos de 3 h (o aún no empieza) podría estar en juego: no se salta a mañana.
     bloque = { nivel: 4, etiqueta: null, mensaje: "Estado sin confirmar: mira «Más tarde»", items: [], verMas: [] };
   } else if (mananaItems.length > 0) {
     const propiosManana = mananaItems.filter((i) => i.propio);
