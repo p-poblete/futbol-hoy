@@ -3,29 +3,29 @@
 ## Estado actual (2026-12-20)
 
 - Dirección visual «Cartel» B1 aprobada (`docs/diseno.md`, `docs/diseno/`).
-- Corte 1 (portada sin IA) terminado en la rama `corte-1-portada`, en dos subcortes:
-  - 1a: lógica pura, proveedor ESPN, `/api/partidos` con caché en memoria o `caches.default`.
-  - 1b: portada de cliente: pestañas Ayer/Hoy/Mañana, cartel B1, colores de club con contraste de escudo, actualización automática, errores visibles.
-- Spec en v0.7: días ESPN en hora de Nueva York, `limit=1000`, TTL de 30 s también con partidos en la próxima hora, despliegue en Workers (`@astrojs/cloudflare` 15, sin Pages).
+- Corte 1 (portada sin IA) terminado; azules saturados de ESPN suavizados.
+- Corte 2 terminado (2a, 2b, 2c). El botón de cabecera ahora se llama «Ajustes».
+  - 2a: aviso «Sin actualizar» por día, zona del servidor, zona normalizada en la caché, estado desconocido impide el respaldo 3, escudos corruptos descartados.
+  - 2b: panel «Mis ligas» (añadir, quitar, subir/bajar, restablecer) en localStorage.
+  - 2c: `/api/equipos` (ESPN teams, caché 24 h) y buscador de favoritos con ★.
+- Acceso desde el móvil: el servidor de desarrollo escucha solo en localhost. Se usó un reenvío socat del puerto 4322 al 4321 y una regla ufw para la LAN.
 
 ## Verificación
 
-- 64 tests, typecheck (`tsc`) y build pasan.
-- censor: 1a aprobado (1 iteración); 1b aprobado (2 iteraciones).
+- 85 tests, typecheck y build pasan.
+- censor: 2a, 2b y 2c aprobados en 1 iteración cada uno.
+- linceo: criterios 6 y 16 probados en navegador a 360 y 1280 px.
 - minos: sin bloqueantes.
-- `tsc` no revisa `.astro` (`astro check` no admite TS 7).
+- `astro check` no admite TS 7; `.astro` no está cubierto por `tsc`.
 
-## Pendientes de la revisión final (inicio del corte 2)
+## Pendientes (de minos)
 
-- (a) `src/cliente/app.ts:112-113`: una petición parcial correcta pone `fallo=false`/`ultimoOk` aunque Hoy siga sin actualizar (criterio 9).
-- (b) `src/cliente/app.ts:78`: el cliente ignora `zona`/`zonaCorregida` de la respuesta.
-- (c) `src/lib/servicio.ts:37`: la clave de caché no normaliza la zona.
-- (d) `src/lib/portada.ts:157`: un partido de hoy con estado desconocido no impide el respaldo 3.
-- (e) `fallo` no se reinicia al cambiar de pestaña; `analizarEscudo` acepta un valor guardado corrupto.
-- Azules saturados de ESPN suavizados (diseno.md §3, regla 1b), aprobado por Piero; rama `corte-1-portada` fusionada en master.
-- Falta favicon e identidad propia.
+1. `src/lib/portada.ts:157`: el nivel 4 nuevo «Estado sin confirmar: mira «Más tarde»» no está en la spec. Un partido desconocido ya pasado bloquea el respaldo 3 todo el día. Decidir y anotar en la spec.
+2. `src/lib/equipos.ts:61`: solo pide el primer slug de cada competición («Selecciones» solo trae fifa.world). Con fallos persistentes recarga cada 5 min.
+3. Menores: fetch de `/api/equipos` sin timeout; `renderAjustes` duplicado; «Sin actualizar desde» usa `actualizado` del servidor.
+- Siguen pendientes: favicon e identidad propia.
 
 ## Siguiente paso
 
-1. Decidir si se fusiona `corte-1-portada` en `main`.
-2. Corte 2 («Mis ligas» y «Mis equipos») con `/minerva`, empezando por los pendientes (a) y (b).
+1. Resolver pendientes (1) y (2).
+2. Corte 3 (chat con agente) con `/minerva`.

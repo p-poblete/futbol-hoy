@@ -1,0 +1,47 @@
+import { CATALOGO, LISTA_INICIAL } from "./catalogo";
+
+export const CLAVE_LIGAS = "futbolhoy:mis-ligas";
+
+const ids = new Set(CATALOGO.map((c) => c.id));
+
+/** Deja solo ids del catálogo, sin duplicados, conservando el orden. */
+export function limpiarLigas(v: unknown): string[] {
+  if (!Array.isArray(v)) return [...LISTA_INICIAL];
+  return [...new Set(v.filter((x): x is string => typeof x === "string" && ids.has(x)))];
+}
+
+/** Sin clave, JSON inválido o no-array → lista inicial; `[]` es válido y se conserva. */
+export function leerLigas(texto: string | null): string[] {
+  if (texto === null) return [...LISTA_INICIAL];
+  try {
+    return limpiarLigas(JSON.parse(texto));
+  } catch {
+    return [...LISTA_INICIAL];
+  }
+}
+
+export const escribirLigas = (ligas: string[]): string => JSON.stringify(limpiarLigas(ligas));
+
+export const CLAVE_EQUIPOS = "futbolhoy:mis-equipos";
+
+/** Ids de ESPN: cadenas no vacías, sin duplicados, en orden. */
+export function limpiarEquipos(v: unknown): string[] {
+  if (!Array.isArray(v)) return [];
+  return [...new Set(v.filter((x): x is string => typeof x === "string" && x !== "" && x.length <= 40))];
+}
+
+/** Sin clave o JSON inválido → lista vacía. */
+export function leerEquipos(texto: string | null): string[] {
+  if (texto === null) return [];
+  try {
+    return limpiarEquipos(JSON.parse(texto));
+  } catch {
+    return [];
+  }
+}
+
+export const escribirEquipos = (ids: string[]): string => JSON.stringify(limpiarEquipos(ids));
+
+/** Para mostrar: solo los ids presentes en la lista de equipos cargada. */
+export const equiposConocidos = <T extends { id: string }>(ids: string[], lista: T[]): T[] =>
+  ids.flatMap((id) => lista.find((e) => e.id === id) ?? []);

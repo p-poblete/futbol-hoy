@@ -27,6 +27,16 @@ describe("obtenerDia", () => {
     expect(r).toMatchObject({ zona: "Europe/Madrid", zonaCorregida: false, fuente: "ESPN", actualizado: "2026-12-20T12:00:00.000Z" });
   });
 
+  it("la zona se normaliza a su forma canónica y comparte caché", async () => {
+    const proveedor: Proveedor = { partidosDelDia: vi.fn(async () => []) };
+    const cache = crearCacheMemoria();
+    const canon = new Intl.DateTimeFormat("en", { timeZone: "europe/madrid" }).resolvedOptions().timeZone;
+    const a = await obtenerDia("2026-12-20", "europe/madrid", proveedor, cache, AHORA);
+    expect(a.zona).toBe(canon);
+    await obtenerDia("2026-12-20", canon, proveedor, cache, AHORA);
+    expect(proveedor.partidosDelDia).toHaveBeenCalledTimes(2); // solo la primera carga
+  });
+
   it("zona inválida → America/Lima con indicación", async () => {
     const proveedor: Proveedor = { partidosDelDia: async () => [] };
     const r = await obtenerDia("2026-12-20", "Mala/Zona", proveedor, crearCacheMemoria(), AHORA);

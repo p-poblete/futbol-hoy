@@ -1,9 +1,11 @@
 import { cambioDeDia, fechasAPedir, proximaPeticion } from "../lib/actualizar";
-import { LISTA_INICIAL } from "../lib/catalogo";
+import { CATALOGO, LISTA_INICIAL } from "../lib/catalogo";
 import { colorearCartel, fondosBase } from "../lib/colores";
 import { fechaLocal, horaLocal, resolverZona, sumarDias } from "../lib/dia";
 import { placa } from "../lib/formato";
 import { agruparDia, calcularPortada, type Grupo, type Item, type Seccion } from "../lib/portada";
+import { buscarEquipos, type EquipoLista } from "../lib/equipos";
+import { CLAVE_EQUIPOS, CLAVE_LIGAS, equiposConocidos, escribirEquipos, escribirLigas, leerEquipos, leerLigas } from "../lib/preferencias";
 import type { Partido } from "../lib/tipos";
 import { ajusteGuardado, analizarEscudo } from "./escudos";
 
@@ -13,19 +15,32 @@ interface Dia {
   actualizado: number;
 }
 
-// «Mis ligas» y «Mis equipos» editables llegan en el corte 2.
-const MIS_LIGAS = LISTA_INICIAL;
-const MIS_EQUIPOS: string[] = [];
+function cargarLigas(): string[] {
+  try {
+    return leerLigas(localStorage.getItem(CLAVE_LIGAS));
+  } catch {
+    return [...LISTA_INICIAL];
+  }
+}
+let MIS_LIGAS = cargarLigas();
+function cargarEquipos(): string[] {
+  try {
+    return leerEquipos(localStorage.getItem(CLAVE_EQUIPOS));
+  } catch {
+    return [];
+  }
+}
+let MIS_EQUIPOS = cargarEquipos();
 
-const zona = resolverZona(Intl.DateTimeFormat().resolvedOptions().timeZone).zona;
+let zona = resolverZona(Intl.DateTimeFormat().resolvedOptions().timeZone).zona;
 const dias = new Map<string, Dia>();
 const abiertos = new Set<string>();
 const porId = new Map<string, Partido>();
 let pestana: Pestana = "hoy";
 let hoy = fechaLocal(Date.now(), zona);
 let ultimaPeticion = 0;
-let ultimoOk: number | null = null;
-let fallo = false;
+/** Fechas con datos previos cuya última recarga falló (el aviso depende del día visible). */
+const fallidas = new Set<string>();
 /** Fechas (clave de `necesarias()`) cuya última carga falló sin datos previos. */
 let errorClave: string | null = null;
 let enCurso = false;
@@ -70,16 +85,16 @@ function partidoValido(p: any): boolean {
   );
 }
 
-async function pedirDia(fecha: string): Promise<Dia> {
+async function pedirDia(fecha: string): Promise<Dia & { zona?: string }> {
   const r = await fetch(`/api/partidos?fecha=${fecha}&zona=${encodeURIComponent(zona)}`, {
     signal: AbortSignal.timeout(15_000),
   });
   if (!r.ok) throw new Error(`HTTP ${r.status}`);
-  const j = (await r.json()) as { partidos?: unknown; actualizado?: unknown };
+  const j = (await r.json()) as { partidos?: unknown; actualizado?: unknown; zona?: unknown };
   const actualizado = Date.parse(String(j.actualizado));
   if (!Array.isArray(j.partidos) || Number.isNaN(actualizado) || !j.partidos.every(partidoValido))
     throw new Error("respuesta inesperada");
-  return { partidos: j.partidos as Partido[], actualizado };
+  return { partidos: j.partidos as Partido[], actualizado, zona: textoNoVacio(j.zona) ? (j.zona as string) : undefined };
 }
 
 /** Si cambió el día local, actualiza `hoy` y descarta días viejos. */
@@ -106,18 +121,28 @@ async function pedir(forzar = false): Promise<void> {
   // Solo una petición completa reinicia el reloj del sondeo; una parcial (p. ej. al cambiar
   // de pestaña) no debe retrasar el refresco de los días en vivo.
   if (fechas.length === necesitadas.length) ultimaPeticion = Date.now();
-  try {
-    const res = await Promise.all(fechas.map(pedirDia));
-    fechas.forEach((f, i) => dias.set(f, res[i]!));
-    ultimoOk = Date.now();
-    fallo = false;
-    if (errorClave === clave) errorClave = null;
-  } catch {
-    if (necesitadas.every((f) => dias.has(f))) fallo = true;
-    else errorClave = clave;
-  } finally {
-    enCurso = false;
+  const res = await Promise.allSettled(fechas.map(pedirDia));
+  const zonaServidor = res.flatMap((r) => (r.status === "fulfilled" && r.value.zona ? [r.value.zona] : []))[0];
+  if (zonaServidor && zonaServidor !== zona) {
+    // El servidor corrigió/normalizó la zona: se usa para días y horas y se recarga todo.
+    zona = zonaServidor;
+    hoy = fechaLocal(Date.now(), zona);
+    dias.clear();
+    fallidas.clear();
+    pendiente = true;
+  } else {
+    fechas.forEach((f, i) => {
+      const r = res[i]!;
+      if (r.status === "fulfilled") {
+        dias.set(f, { partidos: r.value.partidos, actualizado: r.value.actualizado });
+        fallidas.delete(f);
+      } else if (dias.has(f)) fallidas.add(f);
+    });
+    if (necesitadas.every((f) => dias.has(f))) {
+      if (errorClave === clave) errorClave = null;
+    } else if (res.some((r) => r.status === "rejected")) errorClave = clave;
   }
+  enCurso = false;
   programar();
   try {
     render();
@@ -228,7 +253,9 @@ function render(): void {
   const minimo = datos.every((d) => d !== undefined) ? Math.min(...(datos as number[])) : null;
   pie.innerHTML =
     `<span>Fuente: ESPN${minimo !== null ? ` · actualizado ${hora(minimo)}` : ""}</span>` +
-    (fallo && ultimoOk !== null ? `<span class="sinact" role="status">Sin actualizar desde ${hora(ultimoOk)}</span>` : "");
+    (minimo !== null && necesarias().some((f) => fallidas.has(f))
+      ? `<span class="sinact" role="status">Sin actualizar desde ${hora(minimo)}</span>`
+      : "");
   if (html !== htmlPrevio) {
     htmlPrevio = html;
     panel.innerHTML = html;
@@ -268,6 +295,203 @@ function revisarEscudos(): void {
     });
   }
 }
+
+// ---------- Mis ligas ----------
+
+const ajustes = document.getElementById("ajustes")!;
+const abrirAjustes = document.getElementById("abrir-ajustes") as HTMLButtonElement;
+const nombreLiga = (id: string) => CATALOGO.find((c) => c.id === id)?.nombre ?? id;
+
+function guardarLigas(nuevas: string[]): void {
+  MIS_LIGAS = nuevas;
+  try {
+    localStorage.setItem(CLAVE_LIGAS, escribirLigas(nuevas));
+  } catch {
+    /* sin almacenamiento: el cambio vale solo en esta sesión */
+  }
+  htmlPrevio = "";
+  renderAjustes();
+  render();
+}
+
+// ---------- Mis equipos ----------
+
+let listaEquipos: EquipoLista[] | null = null;
+let ligasFallidas: string[] = [];
+let estadoEquipos: "cerrado" | "cargando" | "listo" | "error" = "cerrado";
+let consulta = "";
+
+function guardarEquipos(nuevos: string[]): void {
+  MIS_EQUIPOS = nuevos;
+  try {
+    localStorage.setItem(CLAVE_EQUIPOS, escribirEquipos(nuevos));
+  } catch {
+    /* sin almacenamiento: el cambio vale solo en esta sesión */
+  }
+  htmlPrevio = "";
+  render();
+}
+
+async function abrirBuscador(): Promise<void> {
+  if (estadoEquipos === "cargando") return;
+  if (listaEquipos) {
+    estadoEquipos = "listo";
+    renderEquipos();
+    return;
+  }
+  estadoEquipos = "cargando";
+  renderEquipos();
+  try {
+    const r = await fetch("/api/equipos");
+    const j = await r.json();
+    if (!r.ok || !Array.isArray(j?.equipos)) throw new Error();
+    listaEquipos = (j.equipos as EquipoLista[]).filter((e) => typeof e?.id === "string" && typeof e?.nombre === "string");
+    ligasFallidas = Array.isArray(j.ligasFallidas) ? j.ligasFallidas.filter((x: unknown): x is string => typeof x === "string") : [];
+    estadoEquipos = "listo";
+  } catch {
+    estadoEquipos = "error";
+  }
+  renderEquipos();
+  ajustes.querySelector<HTMLElement>(estadoEquipos === "listo" ? "#q-equipo" : "button[data-a='eq-abre']")?.focus();
+}
+
+const MAX_RESULTADOS = 30;
+
+function htmlResultados(): string {
+  if (!listaEquipos) return "";
+  const q = consulta.trim();
+  if (!q) return "";
+  const r = buscarEquipos(listaEquipos, q).filter((e) => !MIS_EQUIPOS.includes(e.id));
+  if (!r.length) return `<p class="aviso">Sin resultados.</p>`;
+  const items = r
+    .slice(0, MAX_RESULTADOS)
+    .map((e) => `<li><span class="ln">${esc(e.nombre)}<small>${esc(e.liga)}</small></span><button type="button" data-a="eq-anade" data-id="${esc(e.id)}" aria-label="Añadir ${esc(e.nombre)}">+</button></li>`)
+    .join("");
+  return `<ul class="ligas" aria-label="Resultados">${items}</ul>` + (r.length > MAX_RESULTADOS ? `<p class="aviso">Hay más: escribe más letras.</p>` : "");
+}
+
+function renderEquipos(): void {
+  const cont = ajustes.querySelector("#mis-equipos");
+  if (!cont) return;
+  const favs = listaEquipos ? equiposConocidos(MIS_EQUIPOS, listaEquipos) : [];
+  let html = `<h2 class="apartado" id="t-equipos">Mis equipos</h2>`;
+  if (listaEquipos) {
+    html += favs.length
+      ? `<ul class="ligas" aria-label="Mis equipos">${favs.map((e) => `<li><span class="ln">${esc(e.nombre)}<small>${esc(e.liga)}</small></span><button type="button" data-a="eq-quita" data-id="${esc(e.id)}" aria-label="Quitar ${esc(e.nombre)}">✕</button></li>`).join("")}</ul>`
+      : `<p class="aviso">Aún no tienes equipos favoritos.</p>`;
+  } else {
+    html += `<p class="aviso">${MIS_EQUIPOS.length ? `Tienes ${MIS_EQUIPOS.length} equipo(s) guardado(s). Abre el buscador para verlos y editarlos.` : "Aún no tienes equipos favoritos."}</p>`;
+  }
+  if (estadoEquipos === "cerrado" || estadoEquipos === "error") {
+    html += `<div class="acc"><button type="button" data-a="eq-abre" class="sec">Buscar equipos</button></div>`;
+    if (estadoEquipos === "error") html += `<p class="aviso" role="alert">No se pudo cargar la lista de equipos. Inténtalo de nuevo.</p>`;
+  } else if (estadoEquipos === "cargando") {
+    html += `<p class="aviso" role="status">Cargando equipos…</p>`;
+  } else {
+    html +=
+      `<div class="busca"><label for="q-equipo" class="sub">Buscar equipo</label><input id="q-equipo" type="search" autocomplete="off" value="${esc(consulta)}" aria-controls="res-equipos" placeholder="Nombre del equipo"></div>` +
+      `<div id="res-equipos" aria-live="polite">${htmlResultados()}</div>` +
+      (ligasFallidas.length ? `<p class="aviso">Faltan equipos de: ${esc(ligasFallidas.join(", "))}.</p>` : "");
+  }
+  cont.innerHTML = html;
+}
+
+function renderAjustes(foco?: string): void {
+  const n = MIS_LIGAS.length;
+  const lista = MIS_LIGAS.map((id, i) => {
+    const nom = esc(nombreLiga(id));
+    return `<li><span class="ln">${nom}</span><button type="button" data-a="sube" data-id="${id}" aria-label="Subir ${nom}"${i === 0 ? " disabled" : ""}>↑</button><button type="button" data-a="baja" data-id="${id}" aria-label="Bajar ${nom}"${i === n - 1 ? " disabled" : ""}>↓</button><button type="button" data-a="quita" data-id="${id}" aria-label="Quitar ${nom}">✕</button></li>`;
+  }).join("");
+  const faltan = CATALOGO.filter((c) => !MIS_LIGAS.includes(c.id));
+  const resto = faltan
+    .map((c) => `<li><span class="ln">${esc(c.nombre)}</span><button type="button" data-a="anade" data-id="${c.id}" aria-label="Añadir ${esc(c.nombre)}">+</button></li>`)
+    .join("");
+  ajustes.innerHTML =
+    `<h2 class="apartado" id="t-ajustes">Mis ligas</h2>` +
+    (n ? `<ol class="ligas" aria-label="Mis ligas, en orden">${lista}</ol>` : `<p class="aviso">No tienes ligas: todo aparece en «Ver más».</p>`) +
+    (faltan.length ? `<h3 class="sub">Añadir</h3><ul class="ligas" aria-label="Ligas disponibles">${resto}</ul>` : "") +
+    `<div class="acc"><button type="button" data-a="reset" class="sec">Restablecer lista inicial</button><button type="button" data-a="cerrar" class="sec">Cerrar</button></div>` +
+    `<section id="mis-equipos" aria-labelledby="t-equipos"></section>`;
+  renderEquipos();
+  if (foco) {
+    const el = ajustes.querySelector<HTMLElement>(foco);
+    (el && !(el as HTMLButtonElement).disabled ? el : ajustes.querySelector<HTMLElement>("button:not(:disabled)"))?.focus();
+  }
+}
+
+function cambiarAjustes(abierto: boolean): void {
+  ajustes.hidden = !abierto;
+  abrirAjustes.setAttribute("aria-expanded", String(abierto));
+  if (abierto) renderAjustes();
+}
+
+abrirAjustes.addEventListener("click", () => {
+  cambiarAjustes(!!ajustes.hidden);
+  if (!ajustes.hidden) ajustes.querySelector<HTMLElement>("button")?.focus();
+});
+
+ajustes.addEventListener("input", (e) => {
+  const t = e.target as HTMLInputElement;
+  if (t.id !== "q-equipo") return;
+  consulta = t.value;
+  const res = ajustes.querySelector("#res-equipos");
+  if (res) res.innerHTML = htmlResultados();
+});
+
+ajustes.addEventListener("click", (e) => {
+  const b = (e.target as HTMLElement).closest<HTMLButtonElement>("button[data-a]");
+  if (!b) return;
+  const id = b.dataset.id ?? "";
+  const i = MIS_LIGAS.indexOf(id);
+  const l = [...MIS_LIGAS];
+  const sel = (a: string, x: string) => `button[data-a="${a}"][data-id="${x}"]`;
+  switch (b.dataset.a) {
+    case "eq-abre":
+      void abrirBuscador();
+      return;
+    case "eq-anade":
+      if (!MIS_EQUIPOS.includes(id)) guardarEquipos([...MIS_EQUIPOS, id]);
+      renderEquipos();
+      ajustes.querySelector<HTMLElement>("#q-equipo")?.focus();
+      return;
+    case "eq-quita": {
+      const k = MIS_EQUIPOS.indexOf(id);
+      if (k < 0) return;
+      guardarEquipos(MIS_EQUIPOS.filter((x) => x !== id));
+      renderEquipos();
+      ajustes.querySelector<HTMLElement>("#mis-equipos ul button, #q-equipo, #mis-equipos button")?.focus();
+      return;
+    }
+    case "sube":
+    case "baja": {
+      const j = b.dataset.a === "sube" ? i - 1 : i + 1;
+      if (i < 0 || j < 0 || j >= l.length) return;
+      [l[i], l[j]] = [l[j]!, l[i]!];
+      guardarLigas(l);
+      renderAjustes(sel(b.dataset.a, id));
+      return;
+    }
+    case "quita":
+      if (i < 0) return;
+      l.splice(i, 1);
+      guardarLigas(l);
+      renderAjustes(`li:nth-child(${Math.min(i + 1, l.length)}) button`);
+      return;
+    case "anade":
+      if (i >= 0) return;
+      l.push(id);
+      guardarLigas(l);
+      renderAjustes(sel("sube", id));
+      return;
+    case "reset":
+      guardarLigas([...LISTA_INICIAL]);
+      renderAjustes('button[data-a="reset"]');
+      return;
+    case "cerrar":
+      cambiarAjustes(false);
+      abrirAjustes.focus();
+  }
+});
 
 // ---------- Pestañas y eventos ----------
 

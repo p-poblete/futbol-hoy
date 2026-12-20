@@ -101,6 +101,15 @@ describe("respaldo escalonado", () => {
     expect(ids(r.paraVerAhora.items)).toEqual([mi2.id, mi1.id]);
   });
 
+  it("un partido de hoy con estado desconocido impide el nivel 3 y va a «Más tarde»", () => {
+    const desc = p("premier", T("20:00"), "STATUS_RARO");
+    const man = p("laliga", T("10:00", "2026-12-21"));
+    const r = calc([desc, man]);
+    expect(desc.estado.apartado).toBe("desconocido");
+    expect(r.paraVerAhora).toMatchObject({ nivel: 4, mensaje: "Estado sin confirmar: mira «Más tarde»" });
+    expect(ids(r.masTarde.grupos.flatMap((g) => g.items))).toContain(desc.id);
+  });
+
   it("nivel 3 sin Mis ligas mañana → cualquier liga", () => {
     const otra = p("otra", T("09:00", "2026-12-21"));
     const r = calc([otra]);
@@ -165,6 +174,23 @@ describe("favoritos (criterio 16)", () => {
     expect(ids(r.paraVerAhora.items)).toEqual([fav.id, cha.id]);
     expect(r.paraVerAhora.items[0]).toMatchObject({ favorito: true, propio: true });
     expect(r.paraVerAhora.verMas).toEqual([]);
+  });
+  it("criterio 16: favorito de Liga 1 Perú sin Liga 1 en Mis ligas → ★, fuera de «Ver más», antes que Champions de la misma franja", () => {
+    const cha = p("champions", T("18:40"));
+    const fav = p("peru", T("18:35"), "STATUS_SCHEDULED", "alianza");
+    const r = calc([cha, fav], ["champions", "premier"], ["alianza"]);
+    expect(ids(r.paraVerAhora.items)).toEqual([fav.id, cha.id]);
+    expect(r.paraVerAhora.items[0]).toMatchObject({ favorito: true });
+    expect(ids(r.paraVerAhora.verMas)).toEqual([]);
+  });
+  it("Mis ligas vacía: nada es propio y el bloque pasa al respaldo 2", () => {
+    const a = p("champions", T("18:40"));
+    const b = p("premier", T("19:00"));
+    const r = calc([a, b], []);
+    expect(r.paraVerAhora.nivel).toBe(2);
+    expect(r.paraVerAhora.etiqueta).toBe("En otras ligas");
+    expect(r.paraVerAhora.items.some((i) => i.propio)).toBe(false);
+    expect(ids(r.paraVerAhora.items)).toEqual([a.id, b.id]);
   });
   it("la hora sigue mandando: un favorito a las 21:00 no adelanta a las 18:30", () => {
     const cha = p("champions", T("18:30"));

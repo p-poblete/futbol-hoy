@@ -4,11 +4,21 @@ import { ajustarPorEscudo, type Pixeles } from "../lib/colores";
 const CLAVE = "fh:escudos:v1";
 let memoria: Record<string, string> | null = null;
 
+const HEX = /^#[0-9a-f]{6}$/i;
+
+/** Conserva solo las entradas con forma válida (clave «equipo|#base» y valor «#rrggbb»). */
+export function depurar(crudo: unknown): Record<string, string> {
+  const sano: Record<string, string> = {};
+  if (typeof crudo !== "object" || crudo === null || Array.isArray(crudo)) return sano;
+  for (const [k, v] of Object.entries(crudo)) if (/^.+\|#[0-9a-f]{6}$/i.test(k) && typeof v === "string" && HEX.test(v)) sano[k] = v;
+  return sano;
+}
+
 function cargar(): Record<string, string> {
   if (memoria) return memoria;
   try {
     const crudo = JSON.parse(localStorage.getItem(CLAVE) ?? "{}") as unknown;
-    memoria = typeof crudo === "object" && crudo !== null && !Array.isArray(crudo) ? (crudo as Record<string, string>) : {};
+    memoria = depurar(crudo);
   } catch {
     memoria = {};
   }
@@ -19,7 +29,7 @@ const clave = (equipoId: string, base: string) => `${equipoId}|${base}`;
 
 export function ajusteGuardado(equipoId: string, base: string): string | null {
   const v = cargar()[clave(equipoId, base)];
-  return typeof v === "string" && /^#[0-9a-f]{6}$/i.test(v) ? v : null;
+  return typeof v === "string" && HEX.test(v) ? v : null;
 }
 
 function guardar(equipoId: string, base: string, ajustado: string): void {
@@ -50,7 +60,7 @@ const enCurso = new Set<string>();
 /** Calcula (una vez por equipo y fondo) el fondo ajustado al escudo. Devuelve true si hay un valor nuevo. */
 export async function analizarEscudo(img: HTMLImageElement, equipoId: string, base: string): Promise<boolean> {
   const k = clave(equipoId, base);
-  if (enCurso.has(k) || cargar()[k]) return false;
+  if (enCurso.has(k) || ajusteGuardado(equipoId, base)) return false;
   enCurso.add(k);
   try {
     if (!img.complete || !img.naturalWidth) {

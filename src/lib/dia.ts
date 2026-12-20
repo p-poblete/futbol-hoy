@@ -25,8 +25,7 @@ function formateador(zona: string): Intl.DateTimeFormat {
 export function resolverZona(zona: string | null | undefined): { zona: string; corregida: boolean } {
   if (zona) {
     try {
-      formateador(zona);
-      return { zona, corregida: false };
+      return { zona: formateador(zona).resolvedOptions().timeZone, corregida: false };
     } catch {
       /* zona inválida */
     }

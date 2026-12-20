@@ -1,0 +1,7 @@
+{"sports":[{"id":"600","leagues":[{"slug":"per.1","teams":[
+{"team":{"id":"5267","displayName":"Alianza Atlético","logos":[{"href":"https://a.espncdn.com/i/teamlogos/soccer/500-dark/5267.png","rel":["full","dark"]},{"href":"https://a.espncdn.com/i/teamlogos/soccer/500/5267.png","rel":["full","default"]}]}},
+{"team":{"id":"21314","displayName":"ADT"}},
+{"team":{"id":"9","displayName":"Peligro <b>x</b>","logos":[{"href":"http://inseguro/x.png","rel":["default"]}]}},
+{"team":{"displayName":"Sin id"}},
+{"nada":1}
+]}]}]}

@@ -14,12 +14,13 @@ export const prerender = true;
   </head>
   <body>
     <div class="app">
-      <header class="cab"><span class="marca">Futbol<b>hoy</b></span></header>
+      <header class="cab"><span class="marca">Futbol<b>hoy</b></span><button type="button" id="abrir-ajustes" class="aj" aria-expanded="false" aria-controls="ajustes">Ajustes</button></header>
       <div class="tabs" role="tablist" aria-label="Día">
         <button type="button" role="tab" id="tab-ayer" data-tab="ayer" aria-controls="panel" aria-selected="false" tabindex="-1">Ayer</button>
         <button type="button" role="tab" id="tab-hoy" data-tab="hoy" aria-controls="panel" aria-selected="true">Hoy</button>
         <button type="button" role="tab" id="tab-manana" data-tab="manana" aria-controls="panel" aria-selected="false" tabindex="-1">Mañana</button>
       </div>
+      <section id="ajustes" class="ajustes" aria-labelledby="t-ajustes" hidden></section>
       <main id="panel" role="tabpanel" aria-labelledby="tab-hoy" aria-busy="true" tabindex="-1"></main>
       <footer id="pie" class="pie"></footer>
     </div>
@@ -42,11 +43,26 @@ export const prerender = true;
   :focus-visible{outline:3px solid var(--tinta);outline-offset:2px}
   .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 
-  .cab{padding:22px 16px 6px}
+  .cab{padding:22px 16px 6px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+  .aj,.sec{font-weight:800;text-transform:uppercase;font-size:14px;padding:8px 12px;background:var(--tab);min-height:44px}
+  .ajustes[hidden]{display:none}
+  .ligas{list-style:none;padding:0 16px}
+  .ligas li{display:flex;align-items:center;gap:6px;border-bottom:1px solid var(--tab);padding:4px 0}
+  .ligas .ln{flex:1;min-width:0;overflow-wrap:anywhere;font-weight:800;text-transform:uppercase;font-size:16px}
+  .ligas button{min-width:44px;min-height:44px;background:var(--tab);font-weight:900;font-size:18px}
+  .ligas button:disabled{opacity:.35;cursor:default}
+  .ligas small{display:block;font-size:12px;font-weight:600;color:var(--suave);text-transform:none}
+  .busca{padding:0 16px}
+  .busca input{width:100%;min-height:44px;font:inherit;font-size:16px;padding:8px 12px;border:2px solid var(--tinta);background:var(--suelo);color:var(--tinta);border-radius:0;margin-bottom:8px;accent-color:var(--tinta)}
+  .busca input::-webkit-search-cancel-button{filter:grayscale(1) brightness(.2)}
+  .busca .sub{display:block;padding:12px 0 6px}
+  .sub{padding:18px 16px 6px;font-size:14px;font-weight:800;text-transform:uppercase;color:var(--suave)}
+  .acc{display:flex;flex-wrap:wrap;gap:8px;padding:18px 16px 8px}
+  .acc .sec{min-height:44px}
   .marca{font-size:30px;font-weight:900;text-transform:uppercase;letter-spacing:-.01em;line-height:1}
   .marca b{background:var(--placa);color:var(--placa-tx);padding:0 6px;margin-left:4px}
   .tabs{display:flex;gap:6px;padding:12px 16px 4px}
-  .tabs button{flex:1;text-align:center;font-weight:800;text-transform:uppercase;font-size:16px;padding:7px 16px;background:var(--tab)}
+  .tabs button{flex:1;text-align:center;font-weight:800;text-transform:uppercase;font-size:16px;padding:7px 16px;background:var(--tab);min-height:44px}
   .tabs button[aria-selected="true"]{background:var(--placa);color:var(--placa-tx)}
   #panel:focus{outline:none}
   .apartado{font-size:34px;font-weight:900;text-transform:uppercase;line-height:1;padding:24px 16px 12px;letter-spacing:-.01em}
