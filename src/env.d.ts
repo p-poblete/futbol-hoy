@@ -1,6 +1,9 @@
 /// <reference types="astro/client" />
 
-/** Secretos del Worker (en local, `.dev.vars`). Solo se leen en el servidor. */
+/** Bindings del Worker (ver `cloudflare.config.ts`). Solo existen en el servidor. */
 declare module "cloudflare:workers" {
-  export const env: { ANTHROPIC_API_KEY?: string };
+  export const env: {
+    AI: import("./lib/agente").ClienteIA;
+    LIMITADOR: import("./lib/peticion").Limitador;
+  };
 }

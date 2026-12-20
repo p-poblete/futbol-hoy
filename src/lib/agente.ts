@@ -1,4 +1,3 @@
-import type Anthropic from "@anthropic-ai/sdk";
 import { CATALOGO, competicionDeSlug } from "./catalogo";
 import type { CacheTexto } from "./cache";
 import { fechaLocal, horaLocal, sumarDias } from "./dia";
@@ -6,15 +5,42 @@ import { buscarEquipos, normalizarBusqueda, obtenerEquipos } from "./equipos";
 import { obtenerDia } from "./servicio";
 import { ErrorProveedor, type Partido, type Proveedor } from "./tipos";
 
-export const MODELO = "claude-haiku-5-5";
+export const MODELO = "@cf/zai-org/glm-4.7-flash";
 export const MAX_VUELTAS = 5;
+/** Llamadas a herramientas que se ejecutan por vuelta; el resto se ignora. */
+export const MAX_LLAMADAS_VUELTA = 3;
 export const MAX_TARJETAS = 10;
 /** Días futuros que recorre `proximos_de_equipo` (obtenerDia admite ±7 días). */
 const DIAS_PROXIMOS = 7;
 
-/** Lo único que el agente necesita del SDK: así se inyecta un cliente falso en los tests. */
+interface LlamadaIA {
+  id?: string;
+  function: { name: string; arguments: string | Record<string, unknown> };
+}
+
+type MensajeIA =
+  | { role: "system" | "user"; content: string }
+  | { role: "assistant"; content: string | null; tool_calls?: (LlamadaIA & { type: "function" })[] }
+  | { role: "tool"; tool_call_id: string; content: string };
+
+interface HerramientaIA {
+  type: "function";
+  function: { name: string; description: string; parameters: Record<string, unknown> };
+}
+
+export interface EntradaIA {
+  messages: MensajeIA[];
+  tools: HerramientaIA[];
+  max_tokens: number;
+}
+
+export interface SalidaIA {
+  choices?: { message?: { content?: string | null; tool_calls?: LlamadaIA[] }; finish_reason?: string }[];
+}
+
+/** Lo único que el agente necesita de `env.AI`: así se inyecta un cliente falso en los tests. */
 export interface ClienteIA {
-  messages: { create(p: Anthropic.MessageCreateParamsNonStreaming): Promise<Anthropic.Message> };
+  run(modelo: string, entrada: EntradaIA): Promise<SalidaIA>;
 }
 
 export interface Contexto {
@@ -28,8 +54,9 @@ export interface Contexto {
   misLigas: string[];
 }
 
+/** El historial solo lleva turnos del usuario: lo que dijo el asistente no se acepta del cliente. */
 export interface MensajeHistorial {
-  rol: "user" | "assistant";
+  rol: "user";
   texto: string;
 }
 
@@ -46,6 +73,16 @@ export interface RespuestaChat {
 /** Fallo del agente con mensaje apto para el usuario (negativa, tope de tokens o de vueltas). */
 export class ErrorAgente extends Error {
   override name = "ErrorAgente";
+}
+
+/** Cuota diaria de Workers AI agotada (código 3036 de Workers AI). */
+export class ErrorCuota extends Error {
+  override name = "ErrorCuota";
+}
+
+/** `env.AI.run` agotado el día: error 3036 «You have used up your daily free allocation…». */
+export function esErrorCuota(e: unknown): boolean {
+  return e instanceof Error && /\b3036\b|daily free allocation/i.test(e.message);
 }
 
 interface Resultado {
@@ -86,34 +123,38 @@ export function construirSystem(ahora: number, zona: string): string {
 
 // ---------- Herramientas ----------
 
-export function definirHerramientas(ahora: number, zona: string): Anthropic.Tool[] {
+export function definirHerramientas(ahora: number, zona: string): HerramientaIA[] {
   const ligas = CATALOGO.map((c) => `${c.id} = ${c.nombre}`).join("; ");
   return [
     {
-      name: "partidos_por_fecha",
-      description:
-        "Partidos de fútbol de un día (en la zona del usuario), ordenados por hora, con estado y marcador. Si no indicas `liga`, usa las ligas de «Mis ligas» del usuario. " +
-        `Ligas: ${ligas}; «todas» = sin filtrar.`,
-      strict: true,
-      input_schema: {
-        type: "object",
-        properties: {
-          fecha: { type: "string", enum: fechasDisponibles(ahora, zona).map((f) => f.fecha), description: "Día local AAAA-MM-DD" },
-          liga: { type: "string", enum: [...CATALOGO.map((c) => c.id), "todas"], description: "Solo si la pregunta nombra una liga o pide todas" },
+      type: "function",
+      function: {
+        name: "partidos_por_fecha",
+        description:
+          "Partidos de fútbol de un día (en la zona del usuario), ordenados por hora, con estado y marcador. Si no indicas `liga`, usa las ligas de «Mis ligas» del usuario. " +
+          `Ligas: ${ligas}; «todas» = sin filtrar.`,
+        parameters: {
+          type: "object",
+          properties: {
+            fecha: { type: "string", enum: fechasDisponibles(ahora, zona).map((f) => f.fecha), description: "Día local AAAA-MM-DD" },
+            liga: { type: "string", enum: [...CATALOGO.map((c) => c.id), "todas"], description: "Solo si la pregunta nombra una liga o pide todas" },
+          },
+          required: ["fecha"],
+          additionalProperties: false,
         },
-        required: ["fecha"],
-        additionalProperties: false,
       },
     },
     {
-      name: "proximos_de_equipo",
-      description: "Indica si un equipo juega hoy y cuáles son sus próximos partidos (hasta 7 días adelante).",
-      strict: true,
-      input_schema: {
-        type: "object",
-        properties: { equipo: { type: "string", description: "Nombre del equipo, p. ej. «Real Madrid»" } },
-        required: ["equipo"],
-        additionalProperties: false,
+      type: "function",
+      function: {
+        name: "proximos_de_equipo",
+        description: "Indica si un equipo juega hoy y cuáles son sus próximos partidos (hasta 7 días adelante).",
+        parameters: {
+          type: "object",
+          properties: { equipo: { type: "string", description: "Nombre del equipo, p. ej. «Real Madrid»" } },
+          required: ["equipo"],
+          additionalProperties: false,
+        },
       },
     },
   ];
@@ -205,18 +246,14 @@ export async function ejecutarHerramienta(nombre: string, input: unknown, ctx: C
 
 // ---------- Bucle del agente ----------
 
-/** Historial breve válido: roles alternos, empieza por el usuario y termina en el asistente. */
+/** Historial breve: solo turnos del usuario (los del asistente no se aceptan del cliente). */
 export function limpiarHistorial(v: unknown): MensajeHistorial[] {
   if (!Array.isArray(v)) return [];
   const salida: MensajeHistorial[] = [];
   for (const m of v.slice(-6)) {
-    const rol = m?.rol;
     const texto = typeof m?.texto === "string" ? m.texto.trim().slice(0, 1000) : "";
-    if ((rol !== "user" && rol !== "assistant") || !texto) continue;
-    if (rol === (salida.at(-1)?.rol ?? "assistant")) continue;
-    salida.push({ rol, texto });
+    if (m?.rol === "user" && texto) salida.push({ rol: "user", texto });
   }
-  if (salida.at(-1)?.rol === "user") salida.pop();
   return salida;
 }
 
@@ -226,10 +263,10 @@ export async function responder(
   ctx: Contexto,
   cliente: ClienteIA,
 ): Promise<RespuestaChat> {
-  const system = construirSystem(ctx.ahora, ctx.zona);
   const tools = definirHerramientas(ctx.ahora, ctx.zona);
-  const mensajes: Anthropic.MessageParam[] = [
-    ...historial.map((m) => ({ role: m.rol, content: m.texto })),
+  const mensajes: MensajeIA[] = [
+    { role: "system", content: construirSystem(ctx.ahora, ctx.zona) },
+    ...historial.map((m): MensajeIA => ({ role: "user", content: m.texto })),
     { role: "user", content: pregunta },
   ];
   const tarjetas = new Map<string, Partido>();
@@ -237,34 +274,39 @@ export async function responder(
   let actualizado: number | null = null;
 
   for (let vuelta = 0; vuelta < MAX_VUELTAS; vuelta++) {
-    const r = await cliente.messages.create({
-      model: MODELO,
-      max_tokens: 2000,
-      system,
-      tools,
-      tool_choice: { type: "auto" },
-      output_config: { effort: "low" },
-      messages: mensajes,
-    });
-    if (r.stop_reason === "refusal") throw new ErrorAgente("El asistente no puede responder a esta pregunta.");
-    if (r.stop_reason === "max_tokens") throw new ErrorAgente("La respuesta salió demasiado larga. Prueba con una pregunta más concreta.");
+    let r: SalidaIA;
+    try {
+      r = await cliente.run(MODELO, { messages: mensajes, tools, max_tokens: 2000 });
+    } catch (e) {
+      if (esErrorCuota(e)) throw new ErrorCuota("El chat ha llegado a su límite de hoy");
+      throw e;
+    }
+    const eleccion = r.choices?.[0];
+    if (eleccion?.finish_reason === "length") throw new ErrorAgente("La respuesta salió demasiado larga. Prueba con una pregunta más concreta.");
 
-    const llamadas = r.content.filter((b): b is Anthropic.ToolUseBlock => b.type === "tool_use");
-    if (r.stop_reason === "tool_use" && llamadas.length > 0) {
-      mensajes.push({ role: "assistant", content: r.content });
-      const resultados: Anthropic.ToolResultBlockParam[] = [];
-      for (const l of llamadas) {
-        const h = await ejecutarHerramienta(l.name, l.input, ctx);
+    const llamadas = (eleccion?.message?.tool_calls ?? []).slice(0, MAX_LLAMADAS_VUELTA);
+    if (llamadas.length > 0) {
+      const conId = llamadas.map((l, i) => ({ ...l, id: l.id ?? `llamada-${vuelta}-${i}`, type: "function" as const }));
+      mensajes.push({ role: "assistant", content: eleccion?.message?.content ?? null, tool_calls: conId });
+      for (const l of conId) {
+        let entrada: unknown = l.function.arguments;
+        if (typeof entrada === "string") {
+          try {
+            entrada = JSON.parse(entrada);
+          } catch {
+            entrada = null;
+          }
+        }
+        const h = await ejecutarHerramienta(l.function.name, entrada, ctx);
         for (const p of h.partidos) tarjetas.set(p.id, p);
         total = Math.max(total, h.total);
         if (h.actualizado !== null) actualizado = Math.min(actualizado ?? Infinity, h.actualizado);
-        resultados.push({ type: "tool_result", tool_use_id: l.id, content: h.texto, ...(h.esError ? { is_error: true } : {}) });
+        mensajes.push({ role: "tool", tool_call_id: l.id, content: h.esError ? `Error: ${h.texto}` : h.texto });
       }
-      mensajes.push({ role: "user", content: resultados });
       continue;
     }
 
-    const texto = r.content.flatMap((b) => (b.type === "text" ? [b.text] : [])).join("\n").trim();
+    const texto = (eleccion?.message?.content ?? "").trim();
     if (!texto) throw new ErrorAgente("El asistente no devolvió ninguna respuesta.");
     const partidos = [...tarjetas.values()].sort((a, b) => Date.parse(a.inicio) - Date.parse(b.inicio)).slice(0, MAX_TARJETAS);
     return { texto, partidos, total: Math.max(total, partidos.length), actualizado };

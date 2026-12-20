@@ -66,7 +66,7 @@ form.addEventListener("submit", async (e) => {
     if (!res.ok || typeof datos.texto !== "string" || !Array.isArray(datos.partidos)) {
       throw new Error(typeof datos.error === "string" ? datos.error : "No se pudo obtener la respuesta.");
     }
-    historial = [...historial, { rol: "user" as const, texto: pregunta }, { rol: "assistant" as const, texto: datos.texto }].slice(-6);
+    historial = [...historial, { rol: "user" as const, texto: pregunta }].slice(-6);
     mostrar(pregunta, datos);
     entrada.value = "";
   } catch (err) {

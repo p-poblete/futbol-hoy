@@ -1,5 +1,5 @@
 import type { CacheTexto } from "./cache";
-import { diasEspn, fechaValida, filtrarPorIntervalo, intervaloDia, resolverZona } from "./dia";
+import { diasEspn, fechaLocal, fechaValida, filtrarPorIntervalo, intervaloDia, resolverZona } from "./dia";
 import type { Partido, Proveedor } from "./tipos";
 
 export const TTL_EN_VIVO = 30;
@@ -36,9 +36,10 @@ export async function obtenerDia(
   ahora: number = Date.now(),
 ): Promise<RespuestaDia> {
   if (!fechaValida(fecha)) throw new RangeError("fecha inválida (AAAA-MM-DD)");
-  if (Math.abs(Date.parse(`${fecha}T12:00:00Z`) - ahora) > MAX_DIAS * 86_400_000)
-    throw new RangeError(`fecha fuera de rango (±${MAX_DIAS} días)`);
   const { zona, corregida } = resolverZona(zonaPedida);
+  // El margen se mide en días locales: en zonas UTC+12 o más, «hoy+6» no supera los 7 días.
+  if (Math.abs(Date.parse(`${fecha}T00:00:00Z`) - Date.parse(`${fechaLocal(ahora, zona)}T00:00:00Z`)) > MAX_DIAS * 86_400_000)
+    throw new RangeError(`fecha fuera de rango (±${MAX_DIAS} días)`);
   const clave = `partidos/${fecha}/${zona}`;
   const guardado = await cache.get(clave);
   if (guardado) {
