@@ -1,0 +1,95 @@
+---
+export const prerender = true;
+---
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <title>Futbol-hoy · Partidos de hoy</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&display=swap" rel="stylesheet" />
+  </head>
+  <body>
+    <div class="app">
+      <header class="cab"><span class="marca">Futbol<b>hoy</b></span></header>
+      <div class="tabs" role="tablist" aria-label="Día">
+        <button type="button" role="tab" id="tab-ayer" data-tab="ayer" aria-controls="panel" aria-selected="false" tabindex="-1">Ayer</button>
+        <button type="button" role="tab" id="tab-hoy" data-tab="hoy" aria-controls="panel" aria-selected="true">Hoy</button>
+        <button type="button" role="tab" id="tab-manana" data-tab="manana" aria-controls="panel" aria-selected="false" tabindex="-1">Mañana</button>
+      </div>
+      <main id="panel" role="tabpanel" aria-labelledby="tab-hoy" aria-busy="true" tabindex="-1"></main>
+      <footer id="pie" class="pie"></footer>
+    </div>
+    <script>
+      import "../cliente/app";
+    </script>
+  </body>
+</html>
+
+<style is:global>
+  *{box-sizing:border-box;margin:0;padding:0}
+  :root{color-scheme:light dark;--suelo:#efefea;--tinta:#111111;--suave:#5d5d57;--placa:#111111;--placa-tx:#efefea;--tab:#dcdcd5;--vivo:#ff2d2d}
+  @media (prefers-color-scheme:dark){
+    :root{--suelo:#0f0f0e;--tinta:#efefea;--suave:#a3a39b;--placa:#efefea;--placa-tx:#111111;--tab:#262624}
+  }
+  body{font:16px/1.5 Archivo,system-ui,sans-serif;font-stretch:75%;font-variant-numeric:tabular-nums;background:var(--suelo);color:var(--tinta);min-height:100vh}
+  .app{max-width:480px;margin:0 auto;padding-bottom:40px}
+  img{display:block;object-fit:contain}
+  button{font:inherit;font-stretch:inherit;color:inherit;border:0;background:none;cursor:pointer}
+  :focus-visible{outline:3px solid var(--tinta);outline-offset:2px}
+  .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+
+  .cab{padding:22px 16px 6px}
+  .marca{font-size:30px;font-weight:900;text-transform:uppercase;letter-spacing:-.01em;line-height:1}
+  .marca b{background:var(--placa);color:var(--placa-tx);padding:0 6px;margin-left:4px}
+  .tabs{display:flex;gap:6px;padding:12px 16px 4px}
+  .tabs button{flex:1;text-align:center;font-weight:800;text-transform:uppercase;font-size:16px;padding:7px 16px;background:var(--tab)}
+  .tabs button[aria-selected="true"]{background:var(--placa);color:var(--placa-tx)}
+  #panel:focus{outline:none}
+  .apartado{font-size:34px;font-weight:900;text-transform:uppercase;line-height:1;padding:24px 16px 12px;letter-spacing:-.01em}
+  .aviso{padding:0 16px 16px;font-size:14px;font-weight:600;color:var(--suave)}
+  .liga{display:block;padding-bottom:5px;font-size:13px;font-weight:700;text-transform:uppercase;color:var(--suave)}
+  .nom{min-width:0;overflow-wrap:anywhere;font-weight:800;text-transform:uppercase;line-height:1.05}
+
+  .p{margin:0 16px 16px}
+  .caja{display:grid;grid-template-columns:minmax(0,1fr) 104px minmax(0,1fr)}
+  .eq{display:flex;flex-direction:column;align-items:center;gap:10px;padding:18px 6px 16px}
+  .eq.l{background:var(--cl);color:var(--tl)}
+  .eq.v{background:var(--cv);color:var(--tv)}
+  .esc{width:72px;height:72px;flex:none}
+  .siglas{display:flex;align-items:center;justify-content:center;font-size:30px;font-weight:900;text-transform:uppercase}
+  .nom{font-size:17px;text-align:center}
+  .centro{background:var(--placa);color:var(--placa-tx);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:0 4px;text-align:center}
+  .hora{font-size:38px;font-weight:900;line-height:1}
+  .marcador{font-size:40px;font-weight:900;line-height:1}
+  .falta{font-size:13px;font-weight:700;text-transform:uppercase}
+  .vivo-tag{background:var(--vivo);color:#fff;padding:1px 7px;font-weight:800;text-transform:uppercase;font-size:13px;white-space:nowrap}
+  .vivo-tag::before{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:#fff;margin-right:5px;vertical-align:1px}
+  .fin .eq{padding:10px 6px;gap:6px}
+  .fin .esc{width:36px;height:36px}
+  .fin .siglas{font-size:16px}
+  .fin .nom{font-size:14px}
+  .fin .marcador,.fin .hora{font-size:28px}
+
+  .mas summary{font-size:14px;color:var(--suave);padding:6px 16px 22px;font-weight:600;cursor:pointer;list-style:none}
+  .mas summary::-webkit-details-marker{display:none}
+  .mas summary::after{content:" +"}
+  .mas[open] summary::after{content:" −"}
+
+  .esq{height:150px;background:var(--tab);margin:0 16px 16px}
+  .esq.titulo{height:34px;width:60%;margin-top:24px}
+  .error{margin:24px 16px;font-size:18px;font-weight:700}
+  .error p{margin-bottom:14px}
+  .error button{background:var(--placa);color:var(--placa-tx);font-weight:800;text-transform:uppercase;padding:9px 20px}
+  .pie{display:flex;flex-direction:column;gap:2px;padding:8px 16px;font-size:13px;font-weight:700;color:var(--suave)}
+
+  @media (prefers-reduced-motion:no-preference){
+    #panel.fade{animation:fundido 150ms ease-out}
+    .vivo-tag::before{animation:late 2s ease-in-out infinite}
+  }
+  @keyframes fundido{from{opacity:0}to{opacity:1}}
+  @keyframes late{50%{opacity:.25}}
+</style>

@@ -2,7 +2,7 @@
 
 > Fase 1 (Elefante) del Método de trabajo con IA. Lo que no esté aquí no existe para el pez dorado.
 
-Versión: 0.6 · Fecha: 2026-12-20 · Estado: revisada (pez dorado 1), lista para el corte 1
+Versión: 0.7 · Fecha: 2026-12-20 · Estado: revisada (pez dorado 1), lista para el corte 1
 
 ## 1. Encuadre
 
@@ -101,13 +101,13 @@ Al buscar en Google «partidos de hoy», aparecen los partidos finalizados de ay
 - **Diseño:** la interfaz sigue `docs/diseno.md` (dirección «Cartel» B1, aprobada el 2026-12-20): tokens, reglas de color de los clubes y componentes. Referencia visual en `docs/diseno/cartel.html`.
 - **Objetivo Baseline:** Widely available.
 - **Modelo:** Claude Haiku 5.5 con tool use (barato y rápido); Sonnet 5.5 solo si la evaluación lo exige.
-- **Datos y dónde viven:** sin base de datos. Caché con la Cache API de Workers (`caches.default`): 30 s si el día tiene partidos en vivo y 10 min si no. No se usa KV, porque su TTL mínimo es de 60 s; verificarlo en el corte 1. Las preferencias se guardan solo en el `localStorage` del navegador.
-- **Resolución del día:** el servidor recibe la fecha local y la zona IANA, valida la zona (si no es válida, usa `America/Lima` y lo indica en la respuesta), calcula el intervalo UTC de ese día local y pide a ESPN los días UTC que lo cubren (uno o dos), con `soccer/all/scoreboard` o por liga. Después filtra por la hora de inicio convertida a la zona local. Esta lógica es una función pura con tests propios. La selección y el orden de «Para ver ahora» (con su respaldo) son otra función pura, con tests de datos fijos.
+- **Datos y dónde viven:** sin base de datos. Caché con la Cache API de Workers (`caches.default`): 30 s si el día tiene partidos en vivo o que empiezan en la próxima hora, y 10 min si no; detrás de una interfaz con respaldo en memoria (en local `caches.default` no está garantizado). No se usa KV: su TTL mínimo es de 60 s (verificado el 2026-12-20). Despliegue en Workers (`@astrojs/cloudflare` ya no admite Pages). Las preferencias se guardan solo en el `localStorage` del navegador.
+- **Resolución del día:** el servidor recibe la fecha local y la zona IANA, valida la zona (si no es válida, usa `America/Lima` y lo indica en la respuesta), calcula el intervalo UTC de ese día local y pide a ESPN los días que lo cubren (uno o dos). Los «días» de ESPN siguen la hora de Nueva York (`America/New_York`), no UTC (verificado en el corte 1), con `soccer/all/scoreboard` o por liga. Después filtra por la hora de inicio convertida a la zona local. Esta lógica es una función pura con tests propios. La selección y el orden de «Para ver ahora» (con su respaldo) son otra función pura, con tests de datos fijos.
 - **Favoritos en la ordenación:** la función pura del bloque recibe también los favoritos: `(partidos, misLigas, misEquipos, ahora, zona) → bloque`.
 - **Catálogo y lista inicial:** una tabla en código que asocia cada competición con su slug de ESPN, y la lista inicial como orden por defecto. El orden del usuario guarda solo slugs. Los slugs verificados son `uefa.champions`, `eng.1`, `per.1`, `conmebol.libertadores` y `fifa.worldq.conmebol`; el resto se verifica en el corte 1.
 - **Fuente de datos deportivos:** API JSON pública de ESPN (`site.api.espn.com`), sin clave. Se usa detrás de una interfaz `Proveedor` para poder cambiarla sin tocar el agente.
   - Verificado el 2026-12-20: `per.1` (Liga 1 2026, con tabla del Clausura y 18 equipos), `conmebol.libertadores`, `fifa.worldq.conmebol`, `uefa.champions` y `eng.1`. También funciona `soccer/all/scoreboard?dates=AAAAMMDD`, que devolvió 97 partidos de muchas ligas en una sola llamada. Los partidos en juego traen el estado y el minuto (`displayClock`).
-  - Endpoints: `site/v2/sports/soccer/{liga}/scoreboard?dates=AAAAMMDD` (un día por llamada; los rangos devolvieron 0 eventos), `v2/sports/soccer/{liga}/standings` y `site/v2/sports/soccer/{liga}/teams`. Las horas vienen en UTC. Si falla cualquier llamada de un día (por ejemplo, el segundo día UTC), falla el día completo.
+  - Endpoints: `site/v2/sports/soccer/{liga}/scoreboard?dates=AAAAMMDD` (un día por llamada; los rangos devolvieron 0 eventos; sin `limit` corta a 100 eventos, así que se pide `limit=1000` y el día falla si llegan 1000), `v2/sports/soccer/{liga}/standings` y `site/v2/sports/soccer/{liga}/teams`. Las horas vienen en UTC. Si falla cualquier llamada de un día (por ejemplo, el segundo día UTC), falla el día completo.
   - Alternativa oficial: Highlightly. El plan gratis da 100 peticiones/día, temporada actual y unas 950 ligas, pero falta confirmar que incluye Liga 1. El plan Pro cuesta 9,49 $/mes por 7.500 peticiones/día.
   - Descartadas: API-Football gratis (solo da las temporadas 2022–2024; el plan Pro cuesta 19 $/mes), football-data.org (su plan gratis no tiene Liga 1 ni Libertadores y da marcadores con retraso), TheSportsDB (el «en vivo» solo está en el plan de pago de 9 $/mes) y Sportmonks (el plan gratis tiene 2 ligas; los de pago cuestan desde 29 €/mes).
 - **Otras dependencias:** API de Claude (pago por uso).
