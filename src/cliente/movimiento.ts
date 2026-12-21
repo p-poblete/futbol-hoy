@@ -142,9 +142,13 @@ export function capturar(panel: HTMLElement): Instantanea {
   return { cuentas, relojes, marcadores, rects };
 }
 
-/** Anima lo que cambió respecto a la instantánea previa: FLIP, marcador, cifra de la cuenta atrás (o giro de la placa) y reloj. `celebrado`: el gol que acaba de celebrarse. */
-export function aplicarCambios(panel: HTMLElement, antes: Instantanea, celebrado?: { id: string; lado: Lado }): void {
+/** Anima lo que cambió respecto a la instantánea previa: FLIP, marcador, cifra de la cuenta atrás (o giro de la placa) y reloj. `celebrado`: el evento que acaba de celebrarse (gol o inicio/final). */
+export function aplicarCambios(panel: HTMLElement, antes: Instantanea, celebrado?: { id: string; lado?: Lado; fin?: "empieza" | "termina" }): void {
   flip(panel, antes.rects, celebrado?.id);
+  if (celebrado?.fin) {
+    const c = [...panel.querySelectorAll<HTMLElement>("[data-id]")].find((x) => x.dataset.id === celebrado.id);
+    if (c) empiezaOFinal(c, celebrado.fin);
+  }
   for (const e of panel.querySelectorAll<HTMLElement>("[data-cuenta]")) {
     const viejo = antes.cuentas.get(idDe(e));
     if (viejo !== undefined && viejo !== e.dataset.cuenta) void cambiarCuenta(e, viejo, e.dataset.cuenta!);
@@ -235,6 +239,15 @@ function destello(eq: Element | null | undefined, op: number, ms: number): void 
   const d = Object.assign(document.createElement("span"), { className: "destello" });
   eq.append(d);
   void fin(an(d, [{ opacity: 0 }, { opacity: op, offset: 0.25 }, { opacity: 0 }], ms, "ease-out")).then(() => d.remove());
+}
+
+/** §3.4.5/6: tras la banda, la placa nueva gira para mostrar «En vivo»; en el mini cartel, la franja del ganador crece. Reducido: fundido. */
+function empiezaOFinal(c: HTMLElement, fin: "empieza" | "termina"): void {
+  const objetivo = fin === "empieza" ? c.querySelector<HTMLElement>(".centro") : c.classList.contains("mini") ? c : null;
+  if (!objetivo) return;
+  if (reducido()) return fundido(objetivo);
+  if (fin === "empieza") an(objetivo, [{ transform: "perspective(320px) rotateX(-90deg)" }, { transform: "perspective(320px) rotateX(0)" }], REBOTE.ms, REBOTE.easing);
+  else if (c.matches(".gana-l,.gana-v")) an(c, [{ transform: "scaleY(0)" }, { transform: "scaleY(1)" }], REBOTE.ms, REBOTE.easing, { pseudoElement: "::before" });
 }
 
 async function cambiarCuenta(el: HTMLElement, viejo: string, nuevo: string): Promise<void> {

@@ -383,7 +383,7 @@ function celebrar(card: HTMLElement, id: string, lado: "l" | "v", tuyo: boolean)
   return fiesta(bandaGol(card, lado, tuyo), { id, lado });
 }
 
-async function fiesta(b: { fin: Promise<boolean>; cancelar: () => void }, celebrado?: { id: string; lado: "l" | "v" }): Promise<void> {
+async function fiesta(b: { fin: Promise<boolean>; cancelar: () => void }, celebrado?: { id: string; lado?: "l" | "v"; fin?: "empieza" | "termina" }): Promise<void> {
   celebrando = true;
   cancelarFiesta = b.cancelar;
   botaPunto("salta");
@@ -425,9 +425,9 @@ function avisarGol(e: Extract<Evento, { tipo: "gol" }>, card: HTMLElement, viejo
 
 /**
  * `sinAnimar`: el contenido es de otro día; no se comparan cifras, relojes ni eventos con el render anterior.
- * `celebrado`: el gol cuya banda acaba de terminar.
+ * `celebrado`: el evento cuya banda acaba de terminar (gol con `lado`, o `fin` para «Empieza»/«Final»).
  */
-function render(sinAnimar = false, celebrado?: { id: string; lado: "l" | "v" }): void {
+function render(sinAnimar = false, celebrado?: { id: string; lado?: "l" | "v"; fin?: "empieza" | "termina" }): void {
   if (celebrando) {
     renderPendiente = true;
     return;
@@ -482,9 +482,10 @@ function render(sinAnimar = false, celebrado?: { id: string; lado: "l" | "v" }):
     else if (elegido && (elegido.tipo === "empieza" || elegido.tipo === "termina") && visible(cartelDe(elegido.id)!)) {
       const [texto, pitos] = elegido.tipo === "empieza" ? (["Empieza", PITO_EMPIEZA] as const) : (["Final", PITO_FINAL] as const);
       if (!movimientoReducido()) {
-        void fiesta(bandaSilbato(cartelDe(elegido.id)!, texto, pitos));
+        void fiesta(bandaSilbato(cartelDe(elegido.id)!, texto, pitos), { id: elegido.id, fin: elegido.tipo });
         return;
       }
+      celebrado = { id: elegido.id, fin: elegido.tipo }; // fundido en lugar de giro/crecimiento
       pitar(pitos); // §3.2: con movimiento reducido no hay banda, pero el silbato suena si el ajuste está activo.
     }
     htmlPrevio = html;
