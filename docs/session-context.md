@@ -2,7 +2,11 @@
 
 ## Estado actual (2026-12-20)
 
-- Rediseño v2 terminado con `/minerva` (spec `docs/spec-rediseno.md`, 6 cortes), commit pendiente de la sesión: identidad Barlow/Schibsted y césped; placa fija con `mitadContraPlaca` y cuenta atrás; capas En vivo/Próximos/Resultados/Otras ligas con mini cartel; Tu equipo protagonista; Ajustes en `<dialog>` con pestañas y regiones; esqueletos (CLS 0,83→0,018).
+- Commit `0aac77c` (colores v2): colores de club según `docs/spec-rediseno.md` §3.8 (blanco/negro por croma, alterno antes que neutro, ΔE OKLab, aclarado conservando tono, color dominante del escudo si ESPN da negro/negro o blanco/gris, contorno del escudo); resultados sin atenuado con franja verde separada del ganador; tema claro blanco neutro (#fff, líneas #e6e6e6, filo 1 px). 180 tests; censor APROBADO; linceo OK.
+- Repo en GitHub privado `p-poblete/futbol-hoy` (rama `main`; `master` renombrada). Rama local `corte-1-portada` sin subir.
+- Pendiente: conectar Workers Builds desde el panel (Workers & Pages → futbol-hoy → Settings → Builds → Connect; build `npm test && npm run build`, deploy `npx cf deploy`, raíz `/`). Riesgos: nombre del Worker (config en `cloudflare.config.ts`, no wrangler) y permiso `ai:write` del token de build (si falla, variable `CLOUDFLARE_API_TOKEN`).
+- Menores de colores v2: caché de escudos sin límite; sin reintento si falla el análisis; escudos lazy fuera de pantalla salen gris hasta cargar; Zamalek, Vissel Kobe y Tokyo Verdy quedan grises (escudo sin color dominante); en oscuro los colores claros se apagan (decisión de Piero); plan aparte para escritorio; ★ en mini cartel; escudo de «Tu equipo» a 56 px.
+- Rediseño v2 terminado con `/minerva` (spec `docs/spec-rediseno.md`, 6 cortes): identidad Barlow/Schibsted y césped; placa fija con `mitadContraPlaca` y cuenta atrás; capas En vivo/Próximos/Resultados/Otras ligas con mini cartel; Tu equipo protagonista; Ajustes en `<dialog>` con pestañas y regiones; esqueletos (CLS 0,83→0,018).
 - Crítica Nielsen final 2,9 y 2,8 (C20 pide ≥3,3). Causa principal: «En otras ligas» antes de Resultados en el nivel 2; Piero decidió mantenerlo. Sin P0.
 - Chat fuera de la vista (sin botón ni sección; el backend sigue).
 
@@ -27,6 +31,7 @@
 
 ## Verificación
 
+- Colores v2 (`0aac77c`): 180 tests; censor APROBADO; linceo OK.
 - Rediseño v2: typecheck, 169 tests y build pasan. Corte 3 a la 2.ª iteración (bloqueante de `minos`: el nivel 4 ocultaba partidos sin confirmar). CLS 0,018.
 - Corte 3b: typecheck y 112 tests pasan.
 - Build y dev requieren sesión de Cloudflare (`cf login` o `CLOUDFLARE_API_TOKEN`), porque el binding AI es remoto incluso en prerender. Sin ella, el build falla solo por credenciales.
@@ -57,6 +62,7 @@
 
 ## Siguiente paso
 
+00. Conectar Workers Builds desde el panel (ver Estado actual) y comprobar un despliegue desde `main`.
 0. Spec del escritorio (1280 px, columna estrecha) con su propio plan, como pidió Piero. Pendientes del rediseño: escudo de «Tu equipo» pedido a 56 px y mostrado a 80 (borroso en alta densidad); el mini cartel no lleva ★ (spec §3.5); foco de «Actualizar» sin probar en navegador; `docs/diseno.md` desfasado frente a v2; copia Impeccable 4.8.0 de Codex.
 1. Caché en workers.dev: las peticiones repetidas no se aceleran (la Cache API probablemente no actúa en workers.dev, riesgo de §8). Medir y, si se confirma, usar el respaldo en memoria o un dominio propio. Cada pregunta con equipo hace ~46 subpeticiones (límite Free: 50).
 2. Calidad del modelo: «¿qué partidos hay hoy?» llegó a decir «4 pendientes» con todos finalizados; los modelos mejores (gpt-oss-120b, deepseek) no están en el plan Free. Medirlo en el corte 5.
