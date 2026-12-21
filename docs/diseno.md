@@ -28,6 +28,8 @@ El único acento de la interfaz es `--vivo`. Los demás colores vienen de los cl
 
 ## 3. Colores de los clubes
 
+> Las reglas 1–4 de esta sección quedaron sustituidas el 2026-12-20: ver `docs/spec-rediseno.md` §3.8 (ΔE OKLab, blanco por croma, escudo con contorno).
+
 Fuente: `team.color` y `team.alternateColor` de ESPN (hex sin `#`). Reglas, en este orden:
 
 1. **Blanco:** si la luminancia del color es > 0,85, el fondo es `#f2f2f2`.

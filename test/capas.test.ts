@@ -1,6 +1,5 @@
 import { describe, expect, it } from "vitest";
 import { elegirTuEquipo, repartirDia, repartirPortada } from "../src/lib/capas";
-import { atenuado, contraste, desaturar, luminancia } from "../src/lib/colores";
 import { CATALOGO, LISTA_INICIAL, REGIONES } from "../src/lib/catalogo";
 import { clasificarEstado } from "../src/lib/estados";
 import { agruparDia, calcularPortada, type Item } from "../src/lib/portada";
@@ -162,21 +161,6 @@ describe("repartirDia", () => {
     expect(c.vacio).toBe(true);
     expect(c.otras?.resultados).toHaveLength(1);
     expect(repartirDia(agruparDia([], d, LISTA_INICIAL, [], ZONA)).otras).toBeNull();
-  });
-});
-
-describe("atenuado (perdedor, spec §3.6)", () => {
-  it("desaturar ×0,12 deja un gris casi neutro y conserva la luminosidad", () => {
-    const g = desaturar("#c8102e", 0.12);
-    const [r, gg, b] = [1, 3, 5].map((i) => parseInt(g.slice(i, i + 2), 16));
-    expect(Math.max(r!, gg!, b!) - Math.min(r!, gg!, b!)).toBeLessThan(40);
-    expect(desaturar("#808080", 0.12)).toBe("#808080");
-    expect(desaturar("#c8102e", 1)).toBe("#c8102e");
-  });
-  it("se acerca al suelo", () => {
-    const a = atenuado("#c8102e", "#efefea");
-    expect(luminancia(a)).toBeGreaterThan(luminancia("#c8102e"));
-    expect(contraste(a, "#efefea")).toBeLessThan(contraste("#c8102e", "#efefea"));
   });
 });
 

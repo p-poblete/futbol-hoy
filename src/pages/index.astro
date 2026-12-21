@@ -36,9 +36,9 @@ export const prerender = true;
 
 <style is:global>
   *{box-sizing:border-box;margin:0;padding:0}
-  :root{color-scheme:light dark;--suelo:#efefea;--tinta:#111111;--suave:#5d5d57;--linea:#dcdcd5;--tab:#dcdcd5;--placa:#111111;--placa-tx:#efefea;--acento:#d41d18;--r:10px;--titulares:"Barlow Condensed",system-ui,sans-serif}
+  :root{color-scheme:light dark;--suelo:#ffffff;--tinta:#111111;--suave:#5e5e5e;--linea:#e6e6e6;--tab:#f3f3f3;--filo:rgb(0 0 0 / .08);--placa:#111111;--placa-tx:#efefea;--acento:#d41d18;--r:10px;--titulares:"Barlow Condensed",system-ui,sans-serif}
   @media (prefers-color-scheme:dark){
-    :root{--suelo:#0f0f0e;--tinta:#efefea;--suave:#a3a39b;--linea:#262624;--tab:#262624;--placa:#efefea;--placa-tx:#111111}
+    :root{--suelo:#0f0f0e;--tinta:#efefea;--suave:#a3a39b;--linea:#262624;--tab:#262624;--filo:transparent;--placa:#efefea;--placa-tx:#111111}
   }
   body{font:16px/1.5 "Schibsted Grotesk",system-ui,sans-serif;font-variant-numeric:tabular-nums;background:var(--suelo);color:var(--tinta);min-height:100vh;-webkit-tap-highlight-color:transparent;overflow-x:clip}
   ::selection{background:var(--placa);color:var(--placa-tx)}
@@ -83,12 +83,14 @@ export const prerender = true;
   .liga .lg.roto{display:none}
 
   /* Cartel */
-  .p{margin:0 16px 8px;border-radius:var(--r);overflow:hidden}
+  .p{margin:0 16px 8px;border-radius:var(--r);overflow:hidden;outline:1px solid var(--filo);outline-offset:-1px}
   .caja{display:grid;grid-template-columns:minmax(0,1fr) 104px minmax(0,1fr);gap:3px}
   .eq{display:flex;flex-direction:column;align-items:center;gap:8px;padding:14px 6px 12px}
   .eq.l{background:var(--cl);color:var(--tl)}
   .eq.v{background:var(--cv);color:var(--tv)}
   .esc{width:56px;height:56px;flex:none}
+  .ctn-b{filter:drop-shadow(1px 0 0 #fff) drop-shadow(-1px 0 0 #fff) drop-shadow(0 1px 0 #fff) drop-shadow(0 -1px 0 #fff)}
+  .ctn-n{filter:drop-shadow(1px 0 0 #111) drop-shadow(-1px 0 0 #111) drop-shadow(0 1px 0 #111) drop-shadow(0 -1px 0 #111)}
   .siglas{display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:700;text-transform:uppercase}
   .nom{min-width:0;overflow-wrap:anywhere;font-size:15.5px;font-weight:700;line-height:1.1;text-align:center;text-wrap:balance}
   .nom .fav{color:currentColor;display:inline-block;width:.85em;height:.85em;margin-left:4px;vertical-align:-.05em}
@@ -117,7 +119,11 @@ export const prerender = true;
   .mini .nom{flex:1;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;overflow-wrap:normal;font-size:14px;font-weight:600;line-height:1.2;text-align:start;text-wrap:nowrap}
   .mini .eq.v .nom{text-align:end}
   .mini .gan .nom{font-weight:700}
-  .mini .perd .esc{opacity:.6}
+  .mini.gana-l,.mini.gana-v{position:relative;overflow:visible}
+  .mini.gana-l .caja,.mini.gana-v .caja{border-radius:10px;overflow:hidden}
+  .mini.gana-l::before,.mini.gana-v::before{content:"";position:absolute;top:6px;bottom:6px;width:4px;border-radius:2px;background:#1f9d55}
+  .mini.gana-l::before{left:-8px}
+  .mini.gana-v::before{right:-8px}
   .mini .marcador{font-size:20px}
   .mini .falta{font-size:11px;line-height:1.1}
   .mini .nom .fav,.mini .nom svg{display:none}
@@ -160,7 +166,7 @@ export const prerender = true;
   .sub{padding:16px 16px 4px;font-size:13px;font-weight:700;color:var(--suave)}
   .filas{list-style:none;padding:0 16px}
   .filas li{display:flex;align-items:center;gap:10px;min-height:52px;border-bottom:1px solid var(--linea);background:var(--suelo)}
-  .filas .lg{width:28px;height:28px;padding:3px;background:#f4f4ef;border-radius:4px;box-shadow:0 0 0 1px var(--linea)}
+  .filas .lg{width:28px;height:28px;padding:3px;background:#f6f6f6;border-radius:4px;box-shadow:0 0 0 1px var(--linea)}
   .filas .lg.roto{visibility:visible}
   .filas .lg.roto img{visibility:hidden}
   .filas .ln{flex:1;min-width:0;overflow-wrap:anywhere;font-weight:600;font-size:14px;line-height:1.15}

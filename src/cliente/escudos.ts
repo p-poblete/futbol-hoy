@@ -1,20 +1,22 @@
-import { ajustarPorEscudo, type Pixeles } from "../lib/colores";
+import { colorDominante, necesitaContorno, type Pixeles } from "../lib/colores";
 
-/** Caché en localStorage del resultado de la regla 3 (diseno.md §3): equipo + fondo base → fondo ajustado. */
-const CLAVE = "fh:escudos:v1";
-let memoria: Record<string, string> | null = null;
+/** Caché en localStorage de la regla 3 (spec-rediseno §3.8): equipo + fondo → ¿lleva contorno? La clave v1 se ignora. */
+const CLAVE = "fh:escudos:v2";
+type Cache = Record<string, boolean | string | null>;
+let memoria: Cache | null = null;
 
-const HEX = /^#[0-9a-f]{6}$/i;
-
-/** Conserva solo las entradas con forma válida (clave «equipo|#base» y valor «#rrggbb»). */
-export function depurar(crudo: unknown): Record<string, string> {
-  const sano: Record<string, string> = {};
+/** Conserva solo las entradas con forma válida: «equipo|#fondo» → booleano (contorno) y «equipo|dom» → «#rrggbb» o null (color derivado del escudo). */
+export function depurar(crudo: unknown): Cache {
+  const sano: Cache = {};
   if (typeof crudo !== "object" || crudo === null || Array.isArray(crudo)) return sano;
-  for (const [k, v] of Object.entries(crudo)) if (/^.+\|#[0-9a-f]{6}$/i.test(k) && typeof v === "string" && HEX.test(v)) sano[k] = v;
+  for (const [k, v] of Object.entries(crudo)) {
+    if (/^.+\|#[0-9a-f]{6}$/i.test(k) && typeof v === "boolean") sano[k] = v;
+    else if (/^.+\|dom$/.test(k) && (v === null || (typeof v === "string" && /^#[0-9a-f]{6}$/i.test(v)))) sano[k] = v;
+  }
   return sano;
 }
 
-function cargar(): Record<string, string> {
+function cargar(): Cache {
   if (memoria) return memoria;
   try {
     const crudo = JSON.parse(localStorage.getItem(CLAVE) ?? "{}") as unknown;
@@ -25,16 +27,23 @@ function cargar(): Record<string, string> {
   return memoria;
 }
 
-const clave = (equipoId: string, base: string) => `${equipoId}|${base}`;
+const clave = (equipoId: string, fondo: string) => `${equipoId}|${fondo}`;
 
-export function ajusteGuardado(equipoId: string, base: string): string | null {
-  const v = cargar()[clave(equipoId, base)];
-  return typeof v === "string" && HEX.test(v) ? v : null;
+/** true/false si ya se analizó este escudo sobre este fondo; null si falta. */
+export function contornoGuardado(equipoId: string, fondo: string): boolean | null {
+  const v = cargar()[clave(equipoId, fondo)];
+  return typeof v === "boolean" ? v : null;
 }
 
-function guardar(equipoId: string, base: string, ajustado: string): void {
+/** Color derivado del escudo: «#rrggbb», null si el escudo no tiene color dominante, undefined si aún no se analizó. */
+export function colorGuardado(equipoId: string): string | null | undefined {
+  const v = cargar()[`${equipoId}|dom`];
+  return typeof v === "string" || v === null ? v : undefined;
+}
+
+function guardar(clave: string, valor: boolean | string | null): void {
   const c = cargar();
-  c[clave(equipoId, base)] = ajustado;
+  c[clave] = valor;
   try {
     localStorage.setItem(CLAVE, JSON.stringify(c));
   } catch {
@@ -57,10 +66,9 @@ function pixeles(img: HTMLImageElement): Pixeles {
 
 const enCurso = new Set<string>();
 
-/** Calcula (una vez por equipo y fondo) el fondo ajustado al escudo. Devuelve true si hay un valor nuevo. */
-export async function analizarEscudo(img: HTMLImageElement, equipoId: string, base: string): Promise<boolean> {
-  const k = clave(equipoId, base);
-  if (enCurso.has(k) || ajusteGuardado(equipoId, base)) return false;
+/** Ejecuta `calcular` sobre los píxeles del escudo, una vez por clave; guarda el resultado. undefined si no se pudo analizar. */
+async function analizar<T extends boolean | string | null>(img: HTMLImageElement, k: string, calcular: (px: Pixeles) => T): Promise<T | undefined> {
+  if (enCurso.has(k)) return undefined;
   enCurso.add(k);
   try {
     if (!img.complete || !img.naturalWidth) {
@@ -68,13 +76,28 @@ export async function analizarEscudo(img: HTMLImageElement, equipoId: string, ba
         img.addEventListener("load", () => res(true), { once: true });
         img.addEventListener("error", () => res(false), { once: true });
       });
-      if (!ok) return false;
+      if (!ok) return undefined;
     }
-    guardar(equipoId, base, ajustarPorEscudo(pixeles(img), base));
-    return true;
+    const r = calcular(pixeles(img));
+    guardar(k, r);
+    return r;
   } catch {
-    return false; // canvas contaminado u otro fallo: se queda el fondo base
+    return undefined; // canvas contaminado u otro fallo: se queda como estaba
   } finally {
     enCurso.delete(k);
   }
+}
+
+/** Decide (una vez por equipo y fondo) si el escudo necesita contorno. Devuelve null si no se pudo analizar. */
+export async function analizarEscudo(img: HTMLImageElement, equipoId: string, fondo: string): Promise<boolean | null> {
+  const previo = contornoGuardado(equipoId, fondo);
+  if (previo !== null) return previo;
+  return (await analizar(img, clave(equipoId, fondo), (px) => necesitaContorno(px, fondo))) ?? null;
+}
+
+/** Color dominante del escudo (una vez por equipo). undefined si no se pudo analizar; null si no tiene color dominante. */
+export async function analizarColor(img: HTMLImageElement, equipoId: string): Promise<string | null | undefined> {
+  const previo = colorGuardado(equipoId);
+  if (previo !== undefined) return previo;
+  return analizar(img, `${equipoId}|dom`, colorDominante);
 }

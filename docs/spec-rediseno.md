@@ -55,7 +55,7 @@ Decisiones de Piero (maquetas `docs/diseno/opciones-v2.html` y configurador `doc
 | Apoyo (contadores, pie, ayudas) | Schibsted Grotesk | 13 px / 500, `--suave` |
 
 - **Color** (tema claro y oscuro con `prefers-color-scheme`, como ahora):
-  - Claro: `--suelo #efefea`, `--tinta #111`, `--suave #5d5d57`, `--linea #dcdcd5`, `--placa #111`, `--placa-tx #efefea`.
+  - Claro (2026-12-20, blanco neutro como Sofascore y OneFootball): `--suelo #ffffff`, `--tinta #111`, `--suave #5e5e5e`, `--linea #e6e6e6`, `--tab #f3f3f3` (valores de las apps de referencia de `design-taste-frontend`), `--placa #111`, `--placa-tx #efefea`. Los carteles llevan un filo `rgb(0 0 0 / .08)` de 1 px por dentro para que los clubes blancos no se pierdan en el fondo; en oscuro, sin filo.
   - Oscuro: `--suelo #0f0f0e`, `--tinta #efefea`, `--suave #a3a39b`, `--linea #262624`, `--placa #efefea`, `--placa-tx #111111`.
   - `--acento #d41d18` con texto `#fff` (5,27:1), en los dos temas. Sustituye a `#e8231e`, que solo daba 4,48:1. Es el único color de interfaz: marca, «en vivo» y el acento de «Tu equipo».
 - **Cabecera «césped»:**
@@ -191,14 +191,11 @@ Se construye sobre la salida actual de `calcularPortada` (`src/lib/portada.ts`).
   - Rejilla `minmax(0,1fr) 56px minmax(0,1fr)` con un filete de 2 px.
   - Escudo de 24 px y nombre con elipsis.
 - **Placa:** con el marcador, en `--placa`.
-- **Ganador y perdedor:**
-  - La mitad del perdedor se atenúa como indica «Contraste».
-  - El nombre del ganador va en 700.
-  - En empate, las dos mitades quedan normales.
-  - Aplazado, suspendido y cancelado: las dos mitades atenuadas y la etiqueta en lugar del marcador.
-- **Contraste:** el atenuado se aplica al fondo y al escudo, no al texto.
-  - En el perdedor, el fondo pasa a una mezcla al 70 % del color del club con `--suelo` y desaturada (saturación × 0,12), y el escudo a `opacity: .6`.
-  - El nombre se recalcula con `textoSobre` sobre ese fondo ya atenuado, para que cumpla 4,5:1.
+- **Ganador y perdedor** (cambio de Piero, 2026-12-20: sin atenuado):
+  - Las dos mitades conservan el color del club; el perdedor no se atenúa.
+  - El ganador lleva una franja verde (`#1f9d55`, 4 px) fuera de la tarjeta, separada 4 px, en su lado exterior (izquierdo el local, derecho el visitante) y su nombre va en 700.
+  - En empate, ninguna franja.
+  - Aplazado, suspendido y cancelado: sin franja y la etiqueta en lugar del marcador.
 - **Accesibilidad:** el mini cartel se anuncia como «Brentford 1, Wolves 2, final». Aplazado, suspendido o cancelado: «Brentford contra Wolves, aplazado».
 
 ### 3.7 Estados
@@ -212,6 +209,20 @@ Se construye sobre la salida actual de `calcularPortada` (`src/lib/portada.ts`).
   - Texto único: «No hay partidos de tus ligas este día».
   - Si hay Otras ligas, debajo y abiertas la primera vez (3.3).
   - En «Hoy» con el nivel 4 manda el mensaje del nivel 4, no este.
+
+### 3.8 Colores de los clubes v2 (2026-12-20, sustituye las reglas 1–4 de `docs/diseno.md` §3)
+
+Motivo: con las reglas RGB, Rayo e Ipswich acababan en gris `#434343` y Málaga en rosa apagado (Rayo–Málaga, Brighton–Ipswich). Reglas tomadas de marcadores profesionales (Apple Sports y proyectos abiertos sobre datos de ESPN): el local no cede, el visitante sí; distancia perceptiva; antes que un neutro, el alterno y el mismo tono; el escudo se resuelve con contorno, no cambiando el color del club.
+
+1. **Blanco:** un color es «blanco» solo si su luminancia es > 0,85 **y** su croma RGB (máx − mín) es ≤ 20. La crema (`#F5F2DC`) y el celeste (`#b9e8f0`) no son blancos y se conservan. Si el principal es blanco y el alterno existe y no es blanco, se usa el alterno (local o visitante); si no, `#f2f2f2`. Los azules saturados se suavizan como hasta ahora.
+2. **Choque entre clubes:** se mide con ΔE en OKLab (× 100). Si es < 20, el visitante prueba, en orden: su alterno (con la regla 1), su color con la luminosidad OKLab ±0,15 y ±0,28 (el que se aleje más del local primero), y por último `#141414` o `#f2f2f2`. Se elige el primero con ΔE ≥ 20. El local nunca cambia por choque.
+3. **Escudo:** ya no se cambia el fondo. Si más del 20 % de los píxeles opacos del escudo están a ΔE < 12 del fondo, el escudo lleva un contorno fino (`filter: drop-shadow` de 1 px a los cuatro lados) en blanco o en `#111`, el que más contraste tenga con el fondo. El resultado (sí/no) se guarda por equipo y fondo en `localStorage` con clave nueva (`fh:escudos:v2`); la clave `v1` se ignora.
+4. **Repaso:** después de `mitadContraPlaca` (§3.2), si las dos mitades quedan a ΔE < 20, se repite la regla 2 sobre el visitante. El texto sigue con `textoSobre` (≥ 4,5:1).
+5. **Ambos temas:** las reglas se evalúan con la placa del tema (claro y oscuro).
+6. **Negro (iteración 2, tras linceo):** un color es «negro» si su luminancia es < 0,08 y su croma ≤ 20. Si el principal es negro y el alterno es «de color» (ni blanco ni negro), se usa el alterno (Charlton, Municipal, Anápolis y Aris pasan al rojo). Un alterno blanco o negro nunca sustituye a un principal blanco o negro: Lyon (`ffffff`/`1a1a1a`) se queda blanco. En la regla 2, un alterno negro o blanco se salta y se pasa al cambio de luminosidad del mismo tono (Feyenoord sigue rojo).
+7. **Aclarar sin perder el tono:** `mitadContraPlaca` sube o baja la luminosidad L de OKLab conservando tono y croma (recortando a la gama sRGB), en lugar de mezclar con blanco o negro. Spurs (`052a87`) y Cagliari (`282846`) siguen azules. Solo los negros sin alterno de color (Venezia, Wealdstone) quedan en gris oscuro.
+8. **Color del escudo cuando ESPN no lo da (decisión de Piero, 2026-12-20):** si el principal y el alterno son los dos negros, los dos blancos, o blanco y gris (p. ej. `000000/000000`, `1a1a1a/1a1a1a`, `FFFFFF/666666`), el color del club se toma del escudo: el color dominante entre los píxeles opacos con croma ≥ 40 (agrupados en cubos de 32 por canal), si esos píxeles son ≥ 15 % del escudo. Se calcula una vez por equipo en el cliente, junto al análisis del contorno, se guarda en la caché `fh:escudos:v2` y el cartel se repinta al tenerlo. Si el escudo no tiene color dominante, se queda el neutro. Después se aplican las reglas 1–7 como si ese fuera el color de ESPN.
+9. **En modo oscuro** se mantiene el oscurecido de los colores claros frente a la placa (decisión de Piero).
 
 ### Fuera de alcance
 
@@ -234,7 +245,7 @@ Se construye sobre la salida actual de `calcularPortada` (`src/lib/portada.ts`).
 - [ ] **C9** · Dado `paraVerAhora.nivel` 1, 2 o 3, la capa Próximos lleva la etiqueta del respaldo como título; en el nivel 3, el contador dice «mañana». Dado el nivel 4, se muestra su mensaje, y Resultados y Otras ligas siguen visibles. Con un favorito jugando, «Tu equipo» conserva su título. Dado un día sin nada propio (y fuera del nivel 4), aparece «No hay partidos de tus ligas este día» con Otras ligas abiertas.
 - [ ] **C10** · El resumen de Otras ligas cuenta bien los en vivo, próximos y resultados, y omite los ceros.
 - [ ] **C11** · El encabezado de liga queda fijo arriba mientras se desplazan sus partidos y no tapa el primer cartel.
-- [ ] **C12** · En un resultado, la mitad perdedora está atenuada y el ganador va en 700. En empate, las dos mitades quedan iguales. El lector de pantalla anuncia «Equipo A N, Equipo B M, final».
+- [ ] **C12** · En un resultado, el ganador lleva la franja verde en su borde exterior y va en 700; ninguna mitad se atenúa. En empate, sin franja. El lector de pantalla anuncia «Equipo A N, Equipo B M, final».
 - [ ] **C13** · Dado un favorito con un partido en vivo hoy, aparece arriba «Tu equipo» con el cartel grande y la línea de apoyo, y ese partido no se repite más abajo. Sin favoritos, la capa no existe. Con 3 favoritos que juegan hoy en partidos distintos, se muestran 2. Con dos favoritos en el mismo partido, se muestra 1 cartel con el título «Tu equipo».
 - [ ] **C14** · «Ajustes» abre una hoja modal (`<dialog>`) sobre la portada. Se cierra con Listo, con Escape y con un toque en el fondo, y el foco vuelve al botón. Mientras está abierta, el foco no sale de ella.
 - [ ] **C15** · En la hoja, la pestaña Ligas permite ordenar arrastrando y con el teclado (como ahora), quitar, y añadir desde los grupos Europa / Sudamérica / Norteamérica / Selecciones. Cada entrada del catálogo tiene `region` y hay un test de que todas la tienen.
@@ -243,6 +254,12 @@ Se construye sobre la salida actual de `calcularPortada` (`src/lib/portada.ts`).
 - [ ] **C18** · Los botones secundarios son de texto subrayado y los primarios son bloques. Toda diana mide ≥ 44 × 44 px.
 - [ ] **C19** · Con `prefers-reduced-motion: reduce` no hay animaciones (ni el latido, ni la hoja, ni el fundido).
 - [ ] **C20** · Typecheck y toda la suite de tests pasan. El detector `impeccable detect` sobre la URL a 390 × 844 no da hallazgos `low-contrast` atribuibles a la app. Una crítica Impeccable final (dos revisores aislados) da una media de Nielsen ≥ 3,3 y ningún hallazgo P0.
+
+- [ ] **C21** · `fondosBase`/`colorearCartel`: Rayo (`ffffff`/`cd0000`) sale rojo; Málaga (`b9e8f0`) celeste frente a Rayo; Ipswich (`0000fa`/`F5F2DC`) crema frente a Brighton (`0606fa`). Ninguno de los tres en gris. Charlton (`000000`/`C60000`) sale rojo, Lyon blanco y Spurs (`ffffff`/`052a87`) azul en ambos temas (tono OKLab a ±15° del original).
+- [ ] **C22** · Un test recorre todos los pares (local, visitante) de un conjunto de ≥ 40 colores reales de ESPN (incluye blancos, cremas, celestes, negros y azules parecidos) en los dos temas: las mitades finales quedan a ΔE ≥ 20, el local conserva su color (salvo blanco con alterno) y el texto cumple 4,5:1.
+- [ ] **C25** · Un club con `000000/000000` y escudo de color dominante (test con píxeles simulados) toma ese color; con escudo sin color, queda el neutro. Dunfermline (`1a1a1a/ffff00`) sale amarillo.
+- [ ] **C23** · Un escudo que se funde con su fondo lleva contorno y el fondo del club no cambia; un escudo que no choca no lleva contorno.
+- [ ] **C24** · Typecheck y toda la suite pasan; linceo confirma en «Hoy» y «Ayer», claro y oscuro, que no quedan mitades grises en clubes con color propio.
 
 ## 5. Cortes verticales
 

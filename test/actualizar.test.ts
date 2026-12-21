@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { cambioDeDia, fechasAPedir, proximaPeticion } from "../src/lib/actualizar";
 import { placa } from "../src/lib/formato";
-import { colorearCartel, fondosBase } from "../src/lib/colores";
+import { colorearCartel, deltaE, fondosBase } from "../src/lib/colores";
 import type { Partido } from "../src/lib/tipos";
 
 const ZONA = "America/Lima"; // UTC-5, sin DST
@@ -81,12 +81,14 @@ describe("colores de club", () => {
     expect(l).toBe("#cc0000");
     expect(v).toBe("#66ccff");
   });
-  it("si el alterno también choca, el visitante pasa a negro; un blanco pasa a #f2f2f2", () => {
-    expect(fondosBase({ color: "cc0000", colorAlterno: null }, { color: "dd0000", colorAlterno: "cc1111" }).v).toBe("#141414");
+  it("si el alterno también choca, el visitante cambia de luminosidad (mismo tono); un blanco sin alterno pasa a #f2f2f2", () => {
+    const { v } = fondosBase({ color: "cc0000", colorAlterno: null }, { color: "dd0000", colorAlterno: "cc1111" });
+    expect(v).not.toBe("#dd0000");
+    expect(deltaE("#cc0000", v)).toBeGreaterThanOrEqual(20);
     expect(fondosBase({ color: "ffffff", colorAlterno: null }, { color: "0000ff", colorAlterno: null }).l).toBe("#f2f2f2");
   });
   it("texto: oscuro sobre fondo claro, blanco sobre oscuro", () => {
-    const c = colorearCartel({ color: "ffff00", colorAlterno: null }, { color: "000033", colorAlterno: null }, null, null);
+    const c = colorearCartel({ color: "ffff00", colorAlterno: null }, { color: "000033", colorAlterno: null }, "#111111");
     expect([c.tl, c.tv]).toEqual(["#111", "#fff"]);
   });
 });

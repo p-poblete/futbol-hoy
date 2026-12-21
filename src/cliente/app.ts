@@ -1,14 +1,14 @@
 import { cambioDeDia, fechasAPedir, proximaPeticion } from "../lib/actualizar";
 import { CATALOGO, LISTA_INICIAL, REGIONES, logoLiga } from "../lib/catalogo";
 import { elegirTuEquipo, repartirDia, repartirPortada, type TuEquipo, type Capa, type Capas, type Otras } from "../lib/capas";
-import { atenuado, colorearCartel, fondosBase, mitadContraPlaca, textoSobre } from "../lib/colores";
+import { colorContorno, colorearCartel, sinColorEspn } from "../lib/colores";
 import { fechaLocal, horaLocal, resolverZona, sumarDias } from "../lib/dia";
 import { placa } from "../lib/formato";
 import { agruparDia, calcularPortada, type Item } from "../lib/portada";
 import { buscarEquipos, type EquipoLista } from "../lib/equipos";
 import { CLAVE_EQUIPOS, CLAVE_LIGAS, equiposConocidos, escribirEquipos, escribirLigas, leerEquipos, leerLigas, moverA } from "../lib/preferencias";
 import type { Partido } from "../lib/tipos";
-import { ajusteGuardado, analizarEscudo } from "./escudos";
+import { analizarColor, analizarEscudo, colorGuardado, contornoGuardado } from "./escudos";
 
 type Pestana = "ayer" | "hoy" | "manana";
 interface Dia {
@@ -38,7 +38,6 @@ const dias = new Map<string, Dia>();
 const abiertos = new Set<string>();
 /** Días cuyo «Otras ligas» ya se abrió solo por estar vacío (spec §3.7): después manda el usuario. */
 const vacioAbierto = new Set<string>();
-const porId = new Map<string, Partido>();
 let pestana: Pestana = "hoy";
 let hoy = fechaLocal(Date.now(), zona);
 let ultimaPeticion = 0;
@@ -204,30 +203,26 @@ function programar(): void {
 
 // ---------- Vista ----------
 
-function escudo(e: Partido["local"]): string {
+/** `fondo`: color de la mitad; con contorno guardado, el escudo lleva la clase del contorno (blanco o #111). */
+function escudo(e: Partido["local"], fondo: string): string {
   const siglas = `<span class="esc siglas">${esc(e.abreviatura)}</span>`;
   if (!e.logo) return siglas;
-  return `<img class="esc" crossorigin="anonymous" width="56" height="56" loading="lazy" src="${esc(reducido(e.logo, 56))}" alt="" data-siglas="${esc(e.abreviatura)}">`;
+  const borde = contornoGuardado(e.id, fondo) ? ` ${claseContorno(fondo)}` : "";
+  return `<img class="esc${borde}" crossorigin="anonymous" width="56" height="56" loading="lazy" src="${esc(reducido(e.logo, 56))}" alt="" data-siglas="${esc(e.abreviatura)}">`;
 }
+
+const claseContorno = (fondo: string) => (colorContorno(fondo) === "blanco" ? "ctn-b" : "ctn-n");
 
 const oscuro = matchMedia("(prefers-color-scheme: dark)");
 
-function colores(p: Partido, base = fondosBase(p.local, p.visitante)) {
-  const c = colorearCartel(
-    p.local,
-    p.visitante,
-    ajusteGuardado(p.local.id, base.l),
-    ajusteGuardado(p.visitante.id, base.v),
-  );
-  // La placa es fija; si una mitad se le parece, se cambia la mitad (spec §3.2).
-  const pl = oscuro.matches ? "#efefea" : "#111111";
-  const l = mitadContraPlaca(c.l, pl);
-  const v = mitadContraPlaca(c.v, pl);
-  return { l, v, tl: l === c.l ? c.tl : textoSobre(l), tv: v === c.v ? c.tv : textoSobre(v) };
+function colores(p: Partido) {
+  // La placa es fija; si una mitad se le parece, se cambia la mitad (spec §3.2 y §3.8).
+  // Si ESPN no da color al club, se usa el sacado de su escudo (§3.8 punto 8) cuando ya está en la caché.
+  const club = (e: Partido["local"]) => ({ ...e, derivado: colorGuardado(e.id) ?? null });
+  return colorearCartel(club(p.local), club(p.visitante), oscuro.matches ? "#efefea" : "#111111");
 }
 
-function estilo(p: Partido, base = fondosBase(p.local, p.visitante)): string {
-  const c = colores(p, base);
+function estilo(c: ReturnType<typeof colores>): string {
   return `--cl:${c.l};--cv:${c.v};--tl:${c.tl};--tv:${c.tv}`;
 }
 
@@ -237,28 +232,15 @@ function ganadorDe(p: Partido): "l" | "v" | "e" | null {
   return p.local.goles === p.visitante.goles ? "e" : p.local.goles > p.visitante.goles ? "l" : "v";
 }
 
-/** Mini cartel: la mitad perdedora se atenúa solo en el fondo (spec §3.6); el texto se recalcula. */
-function estiloMini(p: Partido, base = fondosBase(p.local, p.visitante)): string {
-  const c = colores(p, base);
-  const g = ganadorDe(p);
-  const suelo = oscuro.matches ? "#0f0f0e" : "#efefea";
-  const mitad = (lado: "l" | "v") => {
-    if (g === "e" || g === lado) return `--c${lado}:${c[lado]};--t${lado}:${c[lado === "l" ? "tl" : "tv"]}`;
-    const a = atenuado(c[lado], suelo);
-    return `--c${lado}:${a};--t${lado}:${textoSobre(a)}`;
-  };
-  return `${mitad("l")};${mitad("v")}`;
-}
-
-function mitad(e: Partido["local"], lado: "l" | "v", base: string, favorito: boolean, clase = ""): string {
-  const pend = e.logo && !ajusteGuardado(e.id, base) ? ` data-base="${base}" data-eq="${esc(e.id)}"` : "";
-  return `<div class="eq ${lado}${clase}"${pend}>${escudo(e)}<span class="nom">${esc(e.nombre)}${favorito ? `${ICONO.estrella}<span class="sr">(favorito)</span>` : ""}</span></div>`;
+function mitad(e: Partido["local"], lado: "l" | "v", fondo: string, favorito: boolean, clase = ""): string {
+  const pend = e.logo && contornoGuardado(e.id, fondo) === null ? ` data-fondo="${fondo}" data-eq="${esc(e.id)}"` : "";
+  const col = e.logo && sinColorEspn(e.color, e.colorAlterno) && colorGuardado(e.id) === undefined ? ` data-col="${esc(e.id)}"` : "";
+  return `<div class="eq ${lado}${clase}"${pend}${col}>${escudo(e, fondo)}<span class="nom">${esc(e.nombre)}${favorito ? `${ICONO.estrella}<span class="sr">(favorito)</span>` : ""}</span></div>`;
 }
 
 export function cartel(i: Item, ahora: number, grande?: { apoyo: string }): string {
   const p = i.partido;
-  porId.set(p.id, p);
-  const base = fondosBase(p.local, p.visitante);
+  const c = colores(p);
   const pl = placa(p, ahora, zona);
   const fin = p.estado.apartado === "finalizado" ? " fin" : "";
   const nota = i.empezoAyer ? `<span class="nota">Empezó ayer</span>` : "";
@@ -268,7 +250,7 @@ export function cartel(i: Item, ahora: number, grande?: { apoyo: string }): stri
   const favL = MIS_EQUIPOS.includes(p.local.id);
   const favV = MIS_EQUIPOS.includes(p.visitante.id);
   const apoyo = grande ? `<p class="apoyo">${esc(grande.apoyo)}</p>` : "";
-  return `<article class="p${fin}${grande ? " grande" : ""}" data-id="${esc(p.id)}" style="${estilo(p, base)}">${nota}<div class="caja">${mitad(p.local, "l", base.l, favL)}<div class="centro"><span class="${pl.marcador ? "marcador" : "hora"}${/^\d/.test(pl.principal) ? "" : " texto-placa"}">${esc(pl.principal)}</span>${etiqueta}</div>${mitad(p.visitante, "v", base.v, favV)}</div>${apoyo}</article>`;
+  return `<article class="p${fin}${grande ? " grande" : ""}" data-id="${esc(p.id)}" style="${estilo(c)}">${nota}<div class="caja">${mitad(p.local, "l", c.l, favL)}<div class="centro"><span class="${pl.marcador ? "marcador" : "hora"}${/^\d/.test(pl.principal) ? "" : " texto-placa"}">${esc(pl.principal)}</span>${etiqueta}</div>${mitad(p.visitante, "v", c.v, favV)}</div>${apoyo}</article>`;
 }
 
 /** «Tu equipo» (spec §3.5): carteles grandes con «Liga · estado» y, si hay, «Después: HH:MM». */
@@ -285,19 +267,18 @@ function tuEquipo(t: TuEquipo | null, ahora: number): string {
   return `<section aria-labelledby="t-tu"><div class="capa-t"><h2 class="apartado" id="t-tu">${esc(t.titulo)}</h2></div>${carteles}</section>`;
 }
 
-/** Resultado en 44 px (spec §3.6): ganador a 700, perdedor atenuado; anunciado como una sola frase. */
+/** Resultado en 44 px (spec §3.6): ganador a 700 con franja verde exterior; anunciado como una sola frase. */
 function miniCartel(i: Item): string {
   const p = i.partido;
-  porId.set(p.id, p);
-  const base = fondosBase(p.local, p.visitante);
+  const c = colores(p);
   const g = ganadorDe(p);
-  const cl = (lado: "l" | "v") => (g === lado ? " gan" : g === "e" ? "" : " perd");
+  const cl = (lado: "l" | "v") => (g === lado ? " gan" : "");
   const centro = g === null ? `<span class="falta">${esc(p.estado.etiqueta ?? "")}</span>` : `<span class="marcador">${p.local.goles}–${p.visitante.goles}</span>`;
   const aria =
     g === null
       ? `${p.local.nombre} contra ${p.visitante.nombre}, ${(p.estado.etiqueta ?? "sin resultado").toLowerCase()}`
       : `${p.local.nombre} ${p.local.goles}, ${p.visitante.nombre} ${p.visitante.goles}, final`;
-  return `<article class="p mini" role="img" aria-label="${esc(aria)}" data-id="${esc(p.id)}" style="${estiloMini(p, base)}"><div class="caja">${mitad(p.local, "l", base.l, false, cl("l"))}<div class="centro">${centro}</div>${mitad(p.visitante, "v", base.v, false, cl("v"))}</div></article>`;
+  return `<article class="p mini${g === "l" || g === "v" ? ` gana-${g}` : ""}" role="img" aria-label="${esc(aria)}" data-id="${esc(p.id)}" style="${estilo(c)}"><div class="caja">${mitad(p.local, "l", c.l, false, cl("l"))}<div class="centro">${centro}</div>${mitad(p.visitante, "v", c.v, false, cl("v"))}</div></article>`;
 }
 
 /** Carteles con un solo encabezado por liga: agrupa los partidos seguidos de la misma liga, sin cambiar el orden. */
@@ -357,7 +338,6 @@ const esqueleto = `<div class="esq titulo"></div>${'<div class="esq"></div>'.rep
 
 function render(): void {
   const ahora = Date.now();
-  porId.clear();
   const listo = necesarias().every((f) => dias.has(f));
   const error = !listo && hayError();
   let html: string;
@@ -418,16 +398,30 @@ export function revisarEscudos(raiz: ParentNode = panel): void {
   for (const eq of raiz.querySelectorAll<HTMLElement>(".eq[data-eq]")) {
     const img = eq.querySelector<HTMLImageElement>("img.esc");
     const id = eq.dataset.eq!;
-    const base = eq.dataset.base!;
-    const el = eq.closest<HTMLElement>(".p")!;
-    const art = el.dataset.id!;
+    const fondo = eq.dataset.fondo!;
     if (!img) continue;
-    void analizarEscudo(img, id, base).then((nuevo) => {
-      const p = porId.get(art);
-      if (nuevo && p && el) el.setAttribute("style", el.classList.contains("mini") ? estiloMini(p) : estilo(p));
+    void analizarEscudo(img, id, fondo).then((borde) => {
+      if (borde) img.classList.add(claseContorno(fondo));
+    });
+  }
+  for (const eq of raiz.querySelectorAll<HTMLElement>(".eq[data-col]")) {
+    const img = eq.querySelector<HTMLImageElement>("img.esc");
+    if (!img) continue;
+    // Con el color nuevo cambia el fondo del cartel: se repinta (una vez por tanda).
+    void analizarColor(img, eq.dataset.col!).then((c) => {
+      if (c && !repintando) {
+        repintando = true;
+        queueMicrotask(() => {
+          repintando = false;
+          htmlPrevio = "";
+          render();
+        });
+      }
     });
   }
 }
+
+let repintando = false;
 
 // ---------- Mis ligas ----------
 
