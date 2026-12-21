@@ -10,7 +10,7 @@
   - M3/M7 (cuenta atrás que rueda, reloj del partido) sin probar con partidos reales.
 - Commit `0aac77c` (colores v2): colores de club según `docs/spec-rediseno.md` §3.8 (blanco/negro por croma, alterno antes que neutro, ΔE OKLab, aclarado conservando tono, color dominante del escudo si ESPN da negro/negro o blanco/gris, contorno del escudo); resultados sin atenuado con franja verde separada del ganador; tema claro blanco neutro (#fff, líneas #e6e6e6, filo 1 px). 180 tests; censor APROBADO; linceo OK.
 - Repo en GitHub privado `p-poblete/futbol-hoy` (rama `main`; `master` renombrada). Rama local `corte-1-portada` sin subir.
-- Pendiente: conectar Workers Builds desde el panel (Workers & Pages → futbol-hoy → Settings → Builds → Connect; build `npm test && npm run build`, deploy `npx cf deploy`, raíz `/`). Riesgos: nombre del Worker (config en `cloudflare.config.ts`, no wrangler) y permiso `ai:write` del token de build (si falla, variable `CLOUDFLARE_API_TOKEN`).
+- Workers Builds conectado: cada push a `main` despliega. Comprobado el 2026-12-20 con `cc06a86` (el JS publicado incluye «Sonido y vibración»).
 - Menores de colores v2: caché de escudos sin límite; sin reintento si falla el análisis; escudos lazy fuera de pantalla salen gris hasta cargar; Zamalek, Vissel Kobe y Tokyo Verdy quedan grises (escudo sin color dominante); en oscuro los colores claros se apagan (decisión de Piero); plan aparte para escritorio; ★ en mini cartel; escudo de «Tu equipo» a 56 px.
 - Rediseño v2 terminado con `/minerva` (spec `docs/spec-rediseno.md`, 6 cortes): identidad Barlow/Schibsted y césped; placa fija con `mitadContraPlaca` y cuenta atrás; capas En vivo/Próximos/Resultados/Otras ligas con mini cartel; Tu equipo protagonista; Ajustes en `<dialog>` con pestañas y regiones; esqueletos (CLS 0,83→0,018).
 - Crítica Nielsen final 2,9 y 2,8 (C20 pide ≥3,3). Causa principal: «En otras ligas» antes de Resultados en el nivel 2; Piero decidió mantenerlo. Sin P0.
@@ -49,7 +49,6 @@
 - Movimiento (pendientes menores de minos y de prueba real, ver Estado actual): con movimiento reducido, el mini cartel recibe dos fundidos superpuestos; el giro de la placa solo hace la entrada (−90°→0); desmarcar favorito sin rebote; píldora ausente hasta cargar el JS; AudioContext con el ajuste apagado; pérdida de celebración si `pedir` falla al volver de segundo plano; aviso de gol que solapa logo y «Ajustes»; vivo→finalizado con etiqueta y marcador cambiado cuenta como gol; primer pitido tras el primer gesto; CLS 0,071 del pie al crecer «Resultados» (ya existía); M3/M7 sin probar con partidos reales.
 - Pasada de Unslop (antislop) sobre la interfaz.
 - Logo de la app con la skill `logo-design`.
-- Commit `0b13737` («Sin confirmar» en partidos por jugar con la hora pasada) sin subir; subirlo despliega por Workers Builds.
 
 - Confirmar con una llamada real el error de cuota (3036 / «daily free allocation», criterio 17) y medir Neurons.
 - cerbero (medio):
@@ -73,7 +72,7 @@
 
 ## Siguiente paso
 
-1. Conectar Workers Builds desde el panel (ver Estado actual) y comprobar un despliegue desde `main`.
+1. (Hecho) Workers Builds desplegando desde `main`.
 2. Spec del escritorio (1280 px, columna estrecha) con su propio plan, como pidió Piero. Pendientes del rediseño: escudo de «Tu equipo» pedido a 56 px y mostrado a 80 (borroso en alta densidad); el mini cartel no lleva ★ (spec §3.5); foco de «Actualizar» sin probar en navegador; `docs/diseno.md` desfasado frente a v2; copia Impeccable 4.8.0 de Codex.
 3. Caché en workers.dev: las peticiones repetidas no se aceleran (la Cache API probablemente no actúa en workers.dev, riesgo de §8). Medir y, si se confirma, usar el respaldo en memoria o un dominio propio. Cada pregunta con equipo hace ~46 subpeticiones (límite Free: 50).
 4. Calidad del modelo: «¿qué partidos hay hoy?» llegó a decir «4 pendientes» con todos finalizados; los modelos mejores (gpt-oss-120b, deepseek) no están en el plan Free. Medirlo en el corte 5.
