@@ -5,8 +5,8 @@
 - Commit `206aae7` movimiento según `docs/spec-movimiento.md` con `/minerva`, 4 cortes en 1 iteración cada uno; 206 tests; typecheck y build pasan; minos SIN BLOQUEANTES; linceo: CLS 0,017, INP ~64 ms, consola limpia.
   - Módulos nuevos: `src/lib/muelle.ts`, `eventos.ts`, `sonido.ts`, `tiron.ts`; `src/cliente/movimiento.ts`, `silbato.ts`.
   - Ajuste «Sonido y vibración» bajo «General» en Ajustes > Ligas (clave `futbolhoy:sonido`).
-  - Importantes pendientes (minos, corte 3): en «Final» falta la franja verde del ganador que crece con REBOTE (§3.4.6); en «Empieza» la placa no gira hacia «En vivo» (§3.4.5).
-  - Menores: desmarcar favorito sin rebote (la fila desaparece); píldora ausente hasta cargar el JS; AudioContext creado con el ajuste apagado; si `pedir` falla al volver de segundo plano se pierde una celebración; aviso de gol solapa logo y «Ajustes»; vivo→finalizado con etiqueta y marcador cambiado cuenta como gol; primer pitido tras el primer gesto puede perderse; CLS 0,071 del pie al crecer «Resultados» tras un final por temporizador (ya existía).
+  - Commit `580decb`: placa que gira y franja del ganador, §3.4.5/6; censor APROBADO, minos sin bloqueantes; 206 tests.
+  - Menores: con movimiento reducido el mini cartel recibe dos fundidos superpuestos; el giro de la placa solo hace la entrada (−90°→0); desmarcar favorito sin rebote (la fila desaparece); píldora ausente hasta cargar el JS; AudioContext creado con el ajuste apagado; si `pedir` falla al volver de segundo plano se pierde una celebración; aviso de gol solapa logo y «Ajustes»; vivo→finalizado con etiqueta y marcador cambiado cuenta como gol; primer pitido tras el primer gesto puede perderse; CLS 0,071 del pie al crecer «Resultados» tras un final por temporizador (ya existía).
   - M3/M7 (cuenta atrás que rueda, reloj del partido) sin probar con partidos reales.
 - Commit `0aac77c` (colores v2): colores de club según `docs/spec-rediseno.md` §3.8 (blanco/negro por croma, alterno antes que neutro, ΔE OKLab, aclarado conservando tono, color dominante del escudo si ESPN da negro/negro o blanco/gris, contorno del escudo); resultados sin atenuado con franja verde separada del ganador; tema claro blanco neutro (#fff, líneas #e6e6e6, filo 1 px). 180 tests; censor APROBADO; linceo OK.
 - Repo en GitHub privado `p-poblete/futbol-hoy` (rama `main`; `master` renombrada). Rama local `corte-1-portada` sin subir.
@@ -46,7 +46,7 @@
 
 ## Pendientes
 
-- Movimiento (pendientes de minos y de prueba real, ver Estado actual): franja verde del ganador en «Final» con REBOTE (§3.4.6); placa de «Empieza» que gire hacia «En vivo» (§3.4.5); desmarcar favorito sin rebote; píldora ausente hasta cargar el JS; AudioContext con el ajuste apagado; pérdida de celebración si `pedir` falla al volver de segundo plano; aviso de gol que solapa logo y «Ajustes»; vivo→finalizado con etiqueta y marcador cambiado cuenta como gol; primer pitido tras el primer gesto; CLS 0,071 del pie al crecer «Resultados» (ya existía); M3/M7 sin probar con partidos reales.
+- Movimiento (pendientes menores de minos y de prueba real, ver Estado actual): con movimiento reducido, el mini cartel recibe dos fundidos superpuestos; el giro de la placa solo hace la entrada (−90°→0); desmarcar favorito sin rebote; píldora ausente hasta cargar el JS; AudioContext con el ajuste apagado; pérdida de celebración si `pedir` falla al volver de segundo plano; aviso de gol que solapa logo y «Ajustes»; vivo→finalizado con etiqueta y marcador cambiado cuenta como gol; primer pitido tras el primer gesto; CLS 0,071 del pie al crecer «Resultados» (ya existía); M3/M7 sin probar con partidos reales.
 - Pasada de Unslop (antislop) sobre la interfaz.
 - Logo de la app con la skill `logo-design`.
 - Commit `0b13737` («Sin confirmar» en partidos por jugar con la hora pasada) sin subir; subirlo despliega por Workers Builds.
