@@ -10,6 +10,7 @@ export const ajustarSonido = (v: boolean) => void (activo = v);
 
 /** El contexto se crea o reanuda en el primer gesto del usuario; sin gesto, el pitido se omite. */
 function despertar(): void {
+  if (!activo) return;
   try {
     ac ??= new AudioContext();
     if (ac.state === "running") for (const t of GESTOS) removeEventListener(t, despertar, true);

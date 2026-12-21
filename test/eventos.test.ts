@@ -27,6 +27,7 @@ describe("detectar", () => {
     expect(ev([f("a", 1, 0, "vivo")], [f("a", 1, 0, "porJugar")])).toEqual([]);
     expect(ev([f("a", 1, 0, "vivo")], [f("a", 1, 0, "finalizado", "Aplazado")])).toEqual([]);
     expect(ev([f("a", 1, 0, "vivo")], [f("a", 1, 0, "finalizado", "Suspendido")])).toEqual([]);
+    expect(ev([f("a", 1, 0, "vivo")], [f("a", 2, 0, "finalizado", "Suspendido")])).toEqual([]);
   });
   it("sin evento: desconocido, ids nuevos o ausentes y primera instantánea vacía", () => {
     expect(ev([f("a", 0, 0, "desconocido")], [f("a", 1, 0, "vivo")])).toEqual([]);

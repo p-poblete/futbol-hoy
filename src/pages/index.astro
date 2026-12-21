@@ -49,6 +49,7 @@ export const prerender = true;
   .ptr .estela{left:20px;top:20px}
   body{font:16px/1.5 "Schibsted Grotesk",system-ui,sans-serif;font-variant-numeric:tabular-nums;background:var(--suelo);color:var(--tinta);min-height:100vh;-webkit-tap-highlight-color:transparent;overflow-x:clip}
   ::selection{background:var(--placa);color:var(--placa-tx)}
+  :root{accent-color:var(--tinta);caret-color:var(--acento)}
   .app{max-width:480px;margin:0 auto;padding-bottom:40px}
   img{display:block;object-fit:contain}
   svg{display:block;flex:none}
@@ -193,6 +194,8 @@ export const prerender = true;
   .aviso-gol{position:fixed;top:14px;left:50%;transform:translateX(-50%);z-index:15;display:flex;align-items:center;gap:8px;white-space:nowrap;max-width:calc(100vw - 24px);padding:8px 14px 8px 8px;border-radius:999px;background:var(--placa);color:var(--placa-tx);font-weight:700;font-size:14px;box-shadow:0 8px 24px -8px rgb(0 0 0 / .5)}
   .aviso-gol span:nth-child(2){min-width:0;overflow:hidden;text-overflow:ellipsis}
   .aviso-gol .mini-balon svg{display:block;width:22px;height:22px}
+  .aviso-gol b svg{display:block}
+  .aviso-gol b.abajo svg{transform:rotate(180deg)}
   .ventana{display:inline-block;height:1em;overflow:hidden;vertical-align:top}
   .rueda{display:flex;flex-direction:column}
   .rueda>span{display:block;height:1em;line-height:1}

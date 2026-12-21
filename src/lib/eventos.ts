@@ -24,7 +24,7 @@ export function detectar(antes: Map<string, Foto>, ahora: Map<string, Foto>): Ev
   for (const [id, n] of ahora) {
     const a = antes.get(id);
     if (!a || a.apartado === "desconocido" || n.apartado === "desconocido") continue;
-    const golVale = a.apartado === "vivo" && (n.apartado === "vivo" || n.apartado === "finalizado");
+    const golVale = a.apartado === "vivo" && (n.apartado === "vivo" || (n.apartado === "finalizado" && !n.etiqueta));
     for (const [lado, x, y] of [["l", a.golesLocal, n.golesLocal], ["v", a.golesVisitante, n.golesVisitante]] as const) {
       if (x === null || y === null || x === y) continue;
       if (y < x) fuera.push({ tipo: "correccion", id, lado });

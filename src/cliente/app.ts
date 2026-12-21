@@ -332,7 +332,7 @@ function capas(c: Capas, fecha: string, ahora: number, tu: TuEquipo | null = nul
   }
   const arriba =
     (c.mensaje !== null ? `<p class="mensaje">${esc(c.mensaje)}</p>` : "") + capa("vivo", c.enVivo, ahora, { punto: true }) + capa("prox", c.proximos, ahora);
-  const vacio = c.vacio ? `<p class="aviso vacio">No hay partidos de tus ligas este día</p>` : "";
+  const vacio = c.vacio ? `<p class="aviso vacio">No hay partidos de tus ligas este día.</p>` : "";
   return tuEquipo(tu, ahora) + arriba + vacio + capa("res", c.resultados, ahora, { mini: true }) + otras(c.otras, clave, abiertos.has(clave), ahora);
 }
 
@@ -649,7 +649,7 @@ function renderEquipos(): void {
       ? `<ul class="filas" aria-label="Mis equipos">${favs.map((e) => fila(escudoFila(e.escudo) + estrellaFila, e.nombre, e.liga, boton("eq-quita", e.id, `Quitar ${e.nombre}`, ICONO.quitar))).join("")}</ul>`
       : `<p class="aviso">Aún no tienes equipos favoritos.</p>`;
   } else if (MIS_EQUIPOS.length) {
-    html += `<p class="aviso">Tienes ${MIS_EQUIPOS.length} equipo(s) guardado(s). Abre el buscador para verlos y editarlos.</p>`;
+    html += `<p class="aviso">${MIS_EQUIPOS.length === 1 ? "Tienes 1 equipo guardado" : `Tienes ${MIS_EQUIPOS.length} equipos guardados`}. Abre el buscador para verlos y editarlos.</p>`;
   }
   if (estadoEquipos === "cerrado" || estadoEquipos === "error") {
     html += `<div class="acc"><button type="button" data-a="eq-abre" class="sec">Buscar equipos</button></div>`;
