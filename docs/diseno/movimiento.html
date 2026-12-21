@@ -1,0 +1,1156 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Fútbol hoy · Propuestas de movimiento</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Schibsted+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  :root{--k:1}
+  html,body{height:100%}
+  body{font:15px/1.45 "Schibsted Grotesk",system-ui,sans-serif;background:#e4e4df;color:#141414;display:grid;grid-template-columns:minmax(320px,420px) 1fr;gap:24px;padding:24px;min-height:100vh}
+  @media (max-width:900px){body{grid-template-columns:1fr}}
+
+  /* ---------- Panel de control ---------- */
+  .ctl{display:flex;flex-direction:column;gap:16px;max-height:calc(100vh - 48px);overflow:auto;padding-right:4px}
+  .ctl h1{font-family:"Barlow Condensed",sans-serif;font-size:34px;font-weight:800;text-transform:uppercase;line-height:1}
+  .ctl .lead{color:#555}
+  .ctl fieldset{border:0;display:flex;flex-direction:column;gap:8px}
+  .ctl legend{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:#666;margin-bottom:6px}
+  .ctl button{font:inherit;font-weight:700;cursor:pointer;border:0;border-radius:8px;padding:8px 12px;min-height:40px;background:#fff;color:#141414;box-shadow:0 0 0 1px #d2d2cc}
+  .ctl button:hover{background:#f6f6f2}
+  .ctl button[aria-pressed="true"]{background:#185235;color:#fff;box-shadow:none}
+  .seg{display:grid;grid-template-columns:repeat(4,1fr);gap:4px}
+  .seg.tres{grid-template-columns:repeat(3,1fr)}
+  .seg.dos{grid-template-columns:repeat(2,1fr)}
+  .evs{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+  .evs button{text-align:left;font-weight:600}
+  .pista{font-size:13px;color:#666}
+  .desc{background:#fff;border-radius:10px;padding:14px 16px;box-shadow:0 0 0 1px #d2d2cc}
+  .desc h2{font-family:"Barlow Condensed",sans-serif;font-size:22px;font-weight:800;text-transform:uppercase;line-height:1.1}
+  .desc .res{margin:4px 0 10px;color:#444}
+  .desc dl{display:grid;grid-template-columns:118px 1fr;gap:6px 10px;font-size:13px}
+  .desc dt{font-weight:700}
+  .desc dd{color:#333}
+  .desc .red{margin-top:10px;font-size:13px;color:#7a4b00;background:#fff4dc;padding:8px 10px;border-radius:6px}
+  #recorrido{background:#141414;color:#fff;box-shadow:none;min-height:46px}
+  #recorrido:hover{background:#333}
+  .paso{min-height:1.4em;font-weight:700;color:#185235}
+  .chk{display:flex;align-items:center;gap:8px;font-weight:600}
+  .chk input{width:18px;height:18px;accent-color:#185235}
+
+  /* ---------- Escena y teléfono ---------- */
+  .escena{display:grid;place-items:start center}
+  .telefono{position:relative;width:390px;height:min(844px,calc(100vh - 48px));border-radius:34px;overflow:hidden;box-shadow:0 0 0 10px #141414,0 30px 60px -20px rgb(0 0 0 / .5);isolation:isolate}
+  .pantalla{height:100%;overflow-y:auto;overflow-x:clip;scrollbar-width:thin}
+
+  /* ---------- CSS del sitio (src/pages/index.astro), adaptado al marco ---------- */
+  .telefono{color-scheme:light;--suelo:#ffffff;--tinta:#111111;--suave:#5e5e5e;--linea:#e6e6e6;--tab:#f3f3f3;--filo:rgb(0 0 0 / .08);--placa:#111111;--placa-tx:#efefea;--acento:#d41d18;--r:10px;--titulares:"Barlow Condensed",system-ui,sans-serif;font:16px/1.5 "Schibsted Grotesk",system-ui,sans-serif;font-variant-numeric:tabular-nums;background:var(--suelo);color:var(--tinta);-webkit-tap-highlight-color:transparent}
+  .telefono[data-tema="oscuro"]{color-scheme:dark;--suelo:#0f0f0e;--tinta:#efefea;--suave:#a3a39b;--linea:#262624;--tab:#262624;--filo:transparent;--placa:#efefea;--placa-tx:#111111}
+  .telefono img{display:block;object-fit:contain}
+  .telefono svg{display:block;flex:none}
+  .telefono button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+  .telefono :focus-visible{outline:3px solid var(--tinta);outline-offset:2px}
+  .app{padding-bottom:40px}
+  .banda{--fg:#f2f7f2;--linea:rgb(242 247 242 / .14);--hueco:rgb(242 247 242 / .14);--verde:#185235;background:repeating-linear-gradient(90deg,#1c5a3b 0 28px,#185235 28px 56px);color:var(--fg);padding-bottom:14px;padding-top:18px}
+  .banda :focus-visible{outline-color:var(--fg)}
+  .cab{padding:16px 16px 4px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+  .marca{display:flex;align-items:center;gap:8px;font-family:var(--titulares);font-size:22px;font-weight:800;text-transform:uppercase;line-height:1}
+  .punto{width:10px;height:10px;border-radius:50%;background:var(--acento);flex:none}
+  .aj{display:flex;align-items:center;gap:7px;font-weight:700;font-size:14px;padding:8px 12px;min-height:44px;margin-right:-12px;color:var(--fg)}
+  .aj span{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:4px}
+  .tabs{position:relative;display:flex;gap:2px;margin:12px 16px 0;padding:3px;background:var(--hueco);border-radius:999px}
+  .tabs button{position:relative;z-index:1;flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.1;font-weight:700;font-size:15px;padding:5px 8px;min-height:44px;border-radius:999px;color:var(--fg)}
+  .tabs .fecha{display:block;min-height:1.35em;font-size:12px;font-weight:500}
+  .tabs button[aria-selected="true"]{color:var(--verde)}
+  .ind{position:absolute;top:3px;bottom:3px;left:3px;border-radius:999px;background:var(--fg)}
+  .apartado{font-family:var(--titulares);font-size:28px;font-weight:800;text-transform:uppercase;line-height:1;padding:17px 16px 7px}
+  .apartado .punto{display:inline-block;margin-right:8px;vertical-align:middle;translate:0 -2px}
+  .capa-t{display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding-right:16px}
+  .cuenta{font-size:13px;font-weight:500;color:var(--suave);text-align:right}
+  .subcapa{padding:14px 16px 4px;font-size:15px;font-weight:700;color:var(--tinta)}
+  .grupo{margin-bottom:4px}
+  .liga{position:sticky;top:0;z-index:1;display:flex;align-items:center;gap:8px;padding:6px 16px;font-size:13px;font-weight:700;line-height:1.2;background:var(--suelo);border-bottom:1px solid var(--linea);margin-bottom:6px}
+  .p{position:relative;margin:0 16px 8px;border-radius:var(--r);overflow:hidden;outline:1px solid var(--filo);outline-offset:-1px}
+  .caja{position:relative;display:grid;grid-template-columns:minmax(0,1fr) 104px minmax(0,1fr);gap:3px;overflow:hidden}
+  .eq{position:relative;display:flex;flex-direction:column;align-items:center;gap:8px;padding:14px 6px 12px}
+  .eq.l{background:var(--cl);color:var(--tl)}
+  .eq.v{background:var(--cv);color:var(--tv)}
+  .esc{width:56px;height:56px;flex:none}
+  .nom{min-width:0;overflow-wrap:anywhere;font-size:15.5px;font-weight:700;line-height:1.1;text-align:center;text-wrap:balance}
+  .nom .fav{display:inline-block;width:.85em;height:.85em;margin-left:4px;vertical-align:-.05em}
+  .centro{background:var(--placa);color:var(--placa-tx);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:0 4px;text-align:center}
+  .hora{font-family:var(--titulares);font-size:36px;font-weight:800;line-height:1}
+  .hora.texto-placa{font-size:22px;line-height:1.05;text-wrap:balance}
+  .marcador{font-family:var(--titulares);font-size:36px;font-weight:800;line-height:1}
+  .falta{font-size:12px;font-weight:700;text-transform:uppercase}
+  .vivo-tag{background:var(--acento);color:#fff;padding:1px 7px;border-radius:4px;font-weight:700;text-transform:uppercase;font-size:12px;white-space:nowrap}
+  .vivo-tag::before{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:#fff;margin-right:5px;vertical-align:1px}
+  .grande .esc{width:80px;height:80px}
+  .grande .nom{font-size:19px}
+  .grande .marcador,.grande .hora{font-size:44px}
+  .apoyo{padding:6px 12px;font-size:13px;font-weight:600;color:var(--suave);background:var(--suelo)}
+  .mini{margin-bottom:4px;border-radius:10px}
+  .mini .caja{grid-template-columns:minmax(0,1fr) 56px minmax(0,1fr);gap:2px;height:44px;border-radius:10px}
+  .mini .eq{flex-direction:row;gap:6px;padding:0 8px;min-width:0}
+  .mini .eq.l{justify-content:flex-start}
+  .mini .eq.v{flex-direction:row-reverse;justify-content:flex-start}
+  .mini .esc{width:24px;height:24px}
+  .mini .nom{flex:1;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-size:14px;font-weight:600;line-height:1.2;text-align:start;text-wrap:nowrap}
+  .mini .eq.v .nom{text-align:end}
+  .mini .gan .nom{font-weight:700}
+  .mini.gana-l,.mini.gana-v{overflow:visible}
+  .mini.gana-l::before,.mini.gana-v::before{content:"";position:absolute;top:6px;bottom:6px;width:4px;border-radius:2px;background:#1f9d55}
+  .mini.gana-l::before{left:-8px}
+  .mini.gana-v::before{right:-8px}
+  .mini .marcador{font-size:20px}
+  .mini .nom .fav{display:none}
+  .mas summary{display:flex;align-items:center;gap:6px;min-height:44px;font-size:15px;color:var(--tinta);padding:0 16px;font-weight:700;cursor:pointer;list-style:none;position:relative;overflow:hidden}
+  .mas summary::-webkit-details-marker{display:none}
+  .mas summary::after{content:"";width:8px;height:8px;border:solid currentColor;border-width:0 2.5px 2.5px 0;rotate:45deg;translate:0 -2px;transition:rotate calc(var(--k)*var(--t-flecha,0ms)) var(--c-flecha,ease),translate calc(var(--k)*var(--t-flecha,0ms)) var(--c-flecha,ease)}
+  .mas[open] summary::after{rotate:-135deg;translate:0 2px}
+  .otras{margin-top:12px;border-top:1px solid var(--linea)}
+  .otras summary .res{margin-left:auto;font-size:13px;font-weight:500;color:var(--suave)}
+  .cuerpo{padding-bottom:4px}
+  .esq{height:107px;background:var(--tab);margin:0 16px 8px;border-radius:var(--r)}
+  .esq.titulo{height:28px;width:60%;margin:17px 16px 7px;border-radius:4px}
+  .pie{display:flex;gap:12px;padding:8px 16px;font-size:13px;font-weight:500;color:var(--suave)}
+
+  /* Hoja de Ajustes, dentro del marco */
+  .velo{position:absolute;inset:0;background:rgb(10 10 10 / .45);z-index:19}
+  .hoja{position:absolute;inset:92px 0 0 0;overflow:auto;overscroll-behavior:contain;background:var(--suelo);color:var(--tinta);border-radius:14px 14px 0 0;z-index:20}
+  .velo[hidden],.hoja[hidden]{display:none}
+  .asa{width:40px;height:5px;margin:8px auto 0;border-radius:3px;background:var(--linea)}
+  .cab-aj{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:6px 16px 0}
+  .cab-aj h2{font-family:var(--titulares);font-size:28px;font-weight:800;line-height:1}
+  .listo{position:relative;overflow:hidden;background:var(--placa)!important;color:var(--placa-tx)!important;font-weight:700;padding:9px 20px;min-height:44px;border-radius:var(--r)}
+  .tabs-aj{position:relative;display:flex;gap:2px;margin:12px 16px 0;padding:3px;background:var(--tab);border-radius:999px}
+  .tabs-aj button{position:relative;z-index:1;flex:1;font-weight:700;font-size:15px;min-height:44px;border-radius:999px}
+  .tabs-aj button[aria-selected="true"]{color:var(--placa-tx)}
+  .tabs-aj .ind{background:var(--placa)}
+  .bloque{padding:16px 16px 2px;font-family:var(--titulares);font-size:22px;font-weight:800;line-height:1.1}
+  .ayuda{display:block;padding:2px 16px 10px;font-size:13px;font-weight:500;color:var(--suave)}
+  .filas{list-style:none;padding:0 16px}
+  .filas li{display:flex;align-items:center;gap:10px;min-height:52px;border-bottom:1px solid var(--linea)}
+  .filas img{width:28px;height:28px}
+  .filas .ln{flex:1;min-width:0;font-weight:600;font-size:14px;line-height:1.15}
+  .filas small{display:block;font-size:13px;font-weight:500;color:var(--suave)}
+  .ico{position:relative;display:grid;place-items:center;width:44px;height:44px;color:var(--tinta);margin-right:-12px;border-radius:50%}
+  .ico svg{width:22px;height:22px}
+
+  /* ---------- Piezas nuevas del movimiento ---------- */
+  .dg{display:inline-block}
+  .ventana{display:inline-block;height:1em;overflow:hidden;vertical-align:top}
+  .rueda{display:flex;flex-direction:column}
+  .rueda>span{display:block;height:1em;line-height:1}
+  .destello{position:absolute;inset:0;background:currentColor;opacity:0;pointer-events:none}
+  .gol-banda{position:absolute;inset:0;z-index:3;display:grid;place-items:center;font-family:var(--titulares);font-size:46px;font-weight:800;font-style:italic;text-transform:uppercase;letter-spacing:.02em;pointer-events:none}
+  .balon{position:absolute;left:0;top:0;z-index:0;width:48px;height:48px;color:color-mix(in oklab,currentColor 45%,var(--fondo))}
+  .estela{position:absolute;left:24px;top:24px;transform-origin:0 0}
+  .estela i{position:absolute;right:18px;height:4px;border-radius:2px;background:linear-gradient(to left,currentColor,transparent)}
+  .golpe{position:absolute;width:14px;height:3px;margin-top:-1.5px;border-radius:2px;background:currentColor;transform-origin:0 50%;pointer-events:none}
+  .gol-txt{position:relative;z-index:1;-webkit-text-stroke:7px var(--fondo);paint-order:stroke fill}
+  .balon svg{position:relative;width:48px;height:48px}
+  .chispa{position:absolute;left:50%;top:50%;width:6px;height:6px;margin:-3px;border-radius:50%;background:var(--acento);pointer-events:none}
+  .onda{position:absolute;border-radius:50%;background:currentColor;opacity:.18;pointer-events:none;transform:scale(0)}
+  .con-onda{position:relative;overflow:hidden}
+
+  /* Extras de Expresivo */
+  .banda{position:relative;overflow:hidden}
+  .cab{position:relative;z-index:1}
+  .centro{position:relative}
+  .centro > :not(.circulo){position:relative;z-index:1}
+  .circulo{position:absolute;inset:0;width:100%;height:100%;fill:none;stroke:var(--placa-tx);stroke-width:1.6;opacity:.28;stroke-dasharray:1;vector-effect:non-scaling-stroke;display:none}
+  .circulo *{vector-effect:non-scaling-stroke}
+  [data-modo="expresivo"]:not([data-reducido]) .circulo{display:block}
+  .reloj{position:absolute;left:0;right:0;bottom:0;height:3px;z-index:2;background:var(--acento);transform-origin:left;transform:scaleX(var(--min));transition:transform calc(var(--k)*700ms) var(--rebote);box-shadow:0 0 0 1px rgb(255 255 255 / .35)}
+  .reloj.ht{animation:late calc(2.4s*var(--k)) ease-in-out infinite}
+  [data-reducido] .reloj{transition:none;animation:none}
+  .final{display:flex;gap:10px;justify-content:center;align-items:center}
+  .silbato{overflow:visible}
+  .silbato-vuela{width:104px;height:67px}
+  .silbato-vuela svg{width:104px;height:67px}
+  .ondas{transform-box:fill-box;transform-origin:left center;opacity:0}
+  .confeti{position:absolute;inset:0;z-index:16;pointer-events:none;overflow:hidden}
+  .confeti i{position:absolute;border-radius:2px;box-shadow:0 0 0 1px rgb(0 0 0 / .1)}
+  .aviso-gol{position:absolute;top:14px;left:50%;transform:translateX(-50%);z-index:15;display:flex;align-items:center;gap:8px;white-space:nowrap;padding:8px 14px 8px 8px;border-radius:999px;background:var(--placa)!important;color:var(--placa-tx)!important;font-weight:700!important;font-size:14px;box-shadow:0 8px 24px -8px rgb(0 0 0 / .5)}
+  .aviso-gol .mini-balon svg{width:22px;height:22px}
+  .ptr{position:absolute;left:50%;top:0;z-index:0;display:flex;flex-direction:column;align-items:center;gap:4px;color:#f2f7f2;opacity:0;pointer-events:none}
+  .ptr svg{position:relative;width:40px;height:40px}
+  .ptr .estela{left:20px;top:20px}
+  .banda{touch-action:pan-x}
+
+  /* Latido del punto en vivo */
+  .vivo-tag::before{animation:late calc(2s*var(--k)) ease-in-out infinite}
+  @keyframes late{50%{opacity:.25}}
+  [data-modo="expresivo"] .vivo-tag::before{animation:anillo calc(1.6s*var(--k)) ease-out infinite}
+  @keyframes anillo{0%{box-shadow:0 0 0 0 rgb(255 255 255 / .8)}100%{box-shadow:0 0 0 6px rgb(255 255 255 / 0)}}
+  [data-reducido] .vivo-tag::before{animation:none}
+
+  /* Flecha de «Otras ligas» por enfoque */
+  [data-modo="actual"]{--t-flecha:150ms;--c-flecha:ease-out}
+  [data-modo="sutil"]{--t-flecha:200ms;--c-flecha:cubic-bezier(.2,0,0,1)}
+  [data-modo="google"]{--t-flecha:300ms;--c-flecha:cubic-bezier(.05,.7,.1,1)}
+  [data-modo="expresivo"]{--t-flecha:600ms;--c-flecha:var(--rebote)}
+  [data-reducido]{--t-flecha:0ms}
+
+  /* Color del texto de la pestaña elegida */
+  :is([data-modo="sutil"],[data-modo="google"],[data-modo="expresivo"]) :is(.tabs,.tabs-aj) button{transition:color calc(var(--k)*200ms) cubic-bezier(.2,0,0,1)}
+
+  /* Respuesta al tocar */
+  [data-modo="sutil"]:not([data-reducido]) :is(.tabs button,.aj,.ico,.listo,.tabs-aj button,summary,.p){transition:opacity calc(var(--k)*120ms) cubic-bezier(.2,0,0,1)}
+  [data-modo="sutil"]:not([data-reducido]) :is(.tabs button,.aj,.ico,.listo,.tabs-aj button,summary,.p):active{opacity:.6}
+  [data-modo="google"]:not([data-reducido]) :is(.tabs button:not([aria-selected="true"]),.aj,.ico):hover{background:rgb(127 127 127 / .12)}
+  [data-modo="google"]:not([data-reducido]) summary:hover{background:rgb(127 127 127 / .08)}
+  [data-modo="expresivo"]:not([data-reducido]) :is(.tabs button,.aj,.ico,.listo,.tabs-aj button,summary,.p){transition:scale calc(var(--k)*500ms) var(--rebote),color calc(var(--k)*200ms)}
+  [data-modo="expresivo"]:not([data-reducido]) :is(.tabs button,.aj,.ico,.listo,.tabs-aj button,summary):active{scale:.92}
+  [data-modo="expresivo"]:not([data-reducido]) .p:active{scale:.97}
+</style>
+</head>
+<body>
+<aside class="ctl">
+  <div>
+    <h1>Movimiento</h1>
+    <p class="lead">La misma pantalla con cuatro enfoques. Elige uno, provoca los eventos y compara. Datos de ejemplo: domingo 20, 12:25.</p>
+  </div>
+  <fieldset>
+    <legend>Enfoque</legend>
+    <div class="seg" id="modos">
+      <button type="button" data-m="actual">Actual</button>
+      <button type="button" data-m="sutil">Sutil</button>
+      <button type="button" data-m="google">Google</button>
+      <button type="button" data-m="expresivo">Expresivo</button>
+    </div>
+  </fieldset>
+  <section class="desc" id="desc" aria-live="polite"></section>
+  <fieldset>
+    <legend>Eventos</legend>
+    <div class="evs">
+      <button type="button" data-ev="golL">⚽ Gol de Arsenal</button>
+      <button type="button" data-ev="golV">⚽ Gol de Man Utd</button>
+      <button type="button" data-ev="golTu">★ Gol de tu equipo (Real Madrid)</button>
+      <button type="button" data-ev="golRival">⚽ Gol del rival (Deportivo)</button>
+      <button type="button" data-ev="golAbajo">↓ Gol fuera de vista (Udinese)</button>
+      <button type="button" data-ev="tiron">⤓ Tirar para actualizar</button>
+      <button type="button" data-ev="minuto">⏱ Pasa un minuto</button>
+      <button type="button" data-ev="empieza">▶ Empieza Alavés–Elche</button>
+      <button type="button" data-ev="termina">■ Termina Go Ahead–Ajax</button>
+      <button type="button" data-ev="recargar">↻ Primera carga</button>
+      <button type="button" data-ev="ajustes">⚙ Abrir Ajustes</button>
+      <button type="button" data-ev="reset">↺ Restablecer datos</button>
+    </div>
+    <p class="pista">Dentro del teléfono también responden Ayer / Hoy / Mañana, «Otras ligas», Ajustes, sus pestañas y las estrellas de «Mis equipos».</p>
+  </fieldset>
+  <div>
+    <button type="button" id="recorrido" style="width:100%">▶ Ver recorrido completo</button>
+    <p class="paso" id="paso"></p>
+  </div>
+  <fieldset>
+    <legend>Ver</legend>
+    <div class="seg tres" id="vel">
+      <button type="button" data-k="1">Velocidad real</button>
+      <button type="button" data-k="3">× 3 lento</button>
+      <button type="button" data-k="8">× 8 lento</button>
+    </div>
+    <div class="seg dos" id="tema">
+      <button type="button" data-t="claro">Claro</button>
+      <button type="button" data-t="oscuro">Oscuro</button>
+    </div>
+    <label class="chk"><input type="checkbox" id="reducido" /> Simular «movimiento reducido»</label>
+    <label class="chk"><input type="checkbox" id="sonido" checked /> Sonido (silbato)</label>
+  </fieldset>
+</aside>
+
+<div class="escena">
+  <div class="telefono" id="tel">
+    <div class="pantalla" id="pantalla">
+      <div class="app">
+        <div class="banda">
+          <header class="cab"><span class="marca">Fútbol<i class="punto" aria-hidden="true"></i>hoy</span><button type="button" class="aj" data-a="ajustes"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><path d="M14 4v6M6 14v6"/></svg><span>Ajustes</span></button></header>
+          <div class="tabs" role="tablist" aria-label="Día" id="tabs">
+            <span class="ind" aria-hidden="true"></span>
+            <button type="button" role="tab" data-tab="ayer" aria-selected="false"><span class="dia">Ayer</span><small class="fecha">sáb 19</small></button>
+            <button type="button" role="tab" data-tab="hoy" aria-selected="true"><span class="dia">Hoy</span><small class="fecha">dom 20</small></button>
+            <button type="button" role="tab" data-tab="manana" aria-selected="false"><span class="dia">Mañana</span><small class="fecha">lun 21</small></button>
+          </div>
+        </div>
+        <main id="panel" role="tabpanel"></main>
+        <footer class="pie">Actualizado 12:25 · ESPN</footer>
+      </div>
+    </div>
+    <div class="velo" id="velo" hidden></div>
+    <div class="hoja" id="hoja" role="dialog" aria-modal="true" aria-label="Ajustes" hidden></div>
+  </div>
+</div>
+
+<script>
+/* ===== Curvas ===== */
+const STD = "cubic-bezier(.2,0,0,1)";       // Material estándar
+const DEC = "cubic-bezier(.05,.7,.1,1)";    // enfática, al entrar
+const ACC = "cubic-bezier(.3,0,.8,.15)";    // enfática, al salir
+const HOY = "cubic-bezier(.2,.8,.2,1)";     // la del sitio actual
+
+/** Muelle amortiguado convertido en linear(): devuelve la curva y su duración natural. */
+function muelle(k, c) {
+  let x = 0, v = 0, t = 0;
+  const dt = 1 / 600, pts = [];
+  while (t < 3) {
+    v += (-k * (x - 1) - c * v) * dt; x += v * dt; t += dt; pts.push(x);
+    if (Math.abs(x - 1) < 0.001 && Math.abs(v) < 0.01) break;
+  }
+  const n = 50, out = [];
+  for (let i = 0; i <= n; i++) out.push(+pts[Math.round((i / n) * (pts.length - 1))].toFixed(4));
+  out[0] = 0; out[n] = 1;
+  return { easing: `linear(${out.join(",")})`, ms: Math.round(t * 1000) };
+}
+const SUAVE = muelle(260, 26);   // amortiguación ≈ .8
+const REBOTE = muelle(380, 18);  // amortiguación ≈ .46
+document.documentElement.style.setProperty("--rebote", REBOTE.easing);
+
+/* ===== Datos de ejemplo ===== */
+const E = {
+  ars: ["Arsenal", 359, "#e20520", "#fff"], mun: ["Man Utd", 360, "#da020e", "#fff"],
+  gen: ["Genoa", 3263, "#08305d", "#fff"], udi: ["Udinese", 118, "#1a1a1a", "#fff"],
+  gae: ["Go Ahead Eagles", 3706, "#F80017", "#fff"], aja: ["Ajax", 139, "#DF1B27", "#fff"],
+  ala: ["Alavés", 96, "#2747c9", "#fff"], elc: ["Elche", 3751, "#288A00", "#fff"],
+  get: ["Getafe", 2922, "#2747c9", "#fff"], lev: ["Levante", 1538, "#C8142F", "#fff"],
+  sch: ["Schalke", 133, "#1f45c4", "#fff"], gla: ["Gladbach", 268, "#ffffff", "#111"],
+  ata: ["Atalanta", 105, "#1157bf", "#fff"], nap: ["Napoli", 114, "#0677d2", "#fff"],
+  dep: ["Deportivo", 90, "#3366CC", "#fff"], rma: ["Real Madrid", 86, "#ffffff", "#111"],
+  bha: ["Brighton", 331, "#2a4fd6", "#fff"], ips: ["Ipswich", 373, "#1f3fc4", "#fff"],
+  cel: ["Celta Vigo", 85, "#6cace4", "#111"], atm: ["Atlético", 1068, "#ca3624", "#fff"],
+  fre: ["Freiburg", 126, "#DA0308", "#fff"], stu: ["Stuttgart", 134, "#ffffff", "#111"],
+  uni: ["Union Berlin", 598, "#DA0308", "#fff"], hof: ["Hoffenheim", 7911, "#003399", "#fff"],
+  bra: ["Brasiliense", 9968, "#FEC459", "#111"], ana: ["Anápolis", 18424, "#C60000", "#fff"],
+};
+const INICIAL = [
+  { id: "dep-rma", liga: "LaLiga", l: "dep", v: "rma", e: "pre", falta: 155 },
+  { id: "ars-mun", liga: "Premier League", l: "ars", v: ["mun", "#3f63d8", "#fff"], e: "in", min: 46, gl: 2, gv: 1 },
+  { id: "gen-udi", liga: "Serie A", l: "gen", v: "udi", e: "in", min: 27, gl: 0, gv: 0 },
+  { id: "gae-aja", liga: "Eredivisie", l: "gae", v: ["aja", "#4d6286", "#fff"], e: "in", min: 84, gl: 0, gv: 1 },
+  { id: "ala-elc", liga: "LaLiga", l: "ala", v: "elc", e: "pre", falta: 5 },
+  { id: "get-lev", liga: "LaLiga", l: "get", v: "lev", e: "pre", falta: 5 },
+  { id: "sch-gla", liga: "Bundesliga", l: "sch", v: "gla", e: "pre", falta: 65 },
+  { id: "ata-nap", liga: "Serie A", l: "ata", v: ["nap", "#ffffff", "#111"], e: "pre", falta: 140 },
+  { id: "bha-ips", liga: "Premier League", l: "bha", v: ["ips", "#F5F2DC", "#111"], e: "post", gl: 4, gv: 0 },
+  { id: "cel-atm", liga: "LaLiga", l: "cel", v: "atm", e: "post", gl: 0, gv: 2 },
+  { id: "fre-stu", liga: "Bundesliga", l: "fre", v: "stu", e: "post", gl: 2, gv: 1 },
+  { id: "uni-hof", liga: "DFB-Pokal", l: "uni", v: "hof", e: "in", min: 45, ht: true, gl: 0, gv: 3, otra: true },
+  { id: "bra-ana", liga: "Club Friendly", l: "bra", v: "ana", e: "pre", falta: -360, otra: true },
+];
+const AYER = [
+  { id: "a1", liga: "Premier League", l: "mun", v: "bha", e: "post", gl: 3, gv: 1 },
+  { id: "a2", liga: "LaLiga", l: "lev", v: "elc", e: "post", gl: 0, gv: 0 },
+  { id: "a3", liga: "LaLiga", l: "get", v: "atm", e: "post", gl: 1, gv: 2 },
+  { id: "a4", liga: "Bundesliga", l: "gla", v: ["fre", "#DA0308", "#fff"], e: "post", gl: 1, gv: 1 },
+  { id: "a5", liga: "Serie A", l: "nap", v: "udi", e: "post", gl: 2, gv: 1 },
+];
+const MANANA = [
+  { id: "m1", liga: "Premier League", l: ["ips", "#F5F2DC", "#111"], v: "ars", e: "pre", falta: 1265, manana: true },
+  { id: "m2", liga: "Serie A", l: "udi", v: "ata", e: "pre", falta: 1415, manana: true },
+  { id: "m3", liga: "LaLiga", l: "atm", v: "rma", e: "pre", falta: 1535, manana: true },
+];
+const clonar = (x) => JSON.parse(JSON.stringify(x));
+const S = { modo: "google", reducido: matchMedia("(prefers-reduced-motion: reduce)").matches, dia: "hoy", otras: false, tabAj: "ligas", p: clonar(INICIAL), favs: new Set(["rma"]) };
+let K = 1;
+
+/* ===== Pintado (mismo HTML que src/cliente/app.ts) ===== */
+const $ = (s, r = document) => r.querySelector(s);
+const panel = $("#panel"), pantalla = $("#pantalla"), tel = $("#tel"), hoja = $("#hoja"), velo = $("#velo"), tabs = $("#tabs");
+const logo = (n, px = 112) => `https://a.espncdn.com/combiner/i?img=/i/teamlogos/soccer/500/${n}.png&w=${px}&h=${px}`;
+const ESTRELLA = (lleno, cls = "") => `<svg viewBox="0 0 24 24"${cls} aria-hidden="true"><path d="m12 2.5 2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.3 1.3-6.6-4.9-4.6 6.6-.8z" fill="${lleno ? "currentColor" : "none"}" stroke="currentColor" stroke-width="${lleno ? 0 : 2}" stroke-linejoin="round"/></svg>`;
+function equipo(x) {
+  const [k, col, tx] = Array.isArray(x) ? x : [x];
+  const [n, id, c, t] = E[k];
+  return { k, n, id, col: col ?? c, tx: tx ?? t };
+}
+const hhmm = (falta) => { const m = ((12 * 60 + 25 + falta) % 1440 + 1440) % 1440; return `${String(Math.floor(m / 60)).padStart(2, "0")}:${String(m % 60).padStart(2, "0")}`; };
+function cuentaAtras(f) { if (f <= 1) return "Ya empieza"; if (f < 60) return `${f} min`; const h = Math.floor(f / 60), r = f % 60; return r ? `${h} h ${String(r).padStart(2, "0")}` : `${h} h`; }
+function placa(p) {
+  const dg = `<span class="dg" data-lado="l">${p.gl}</span>–<span class="dg" data-lado="v">${p.gv}</span>`;
+  if (p.e === "in") return { cls: "marcador", html: dg, tag: p.ht ? `<span class="vivo-tag">Descanso</span>` : `<span class="vivo-tag">En vivo ${p.min}'</span>` };
+  if (p.e === "post") return { cls: "marcador", html: dg, tag: `<span class="falta">Final</span>` };
+  const hora = hhmm(p.falta);
+  if (p.falta < -15) return { cls: "hora", html: hora, tag: `<span class="falta">Sin confirmar</span>` };
+  if (!p.manana && p.falta < 360) { const t = cuentaAtras(p.falta); return { cls: "hora" + (/^\d/.test(t) ? "" : " texto-placa"), html: t, tag: `<span class="falta">${hora}</span>` }; }
+  return { cls: "hora", html: hora, tag: "" };
+}
+function mitad(t, lado, gan = false) {
+  const fav = S.favs.has(t.k) ? ESTRELLA(true, ' class="fav"') : "";
+  return `<div class="eq ${lado}${gan ? " gan" : ""}"><img class="esc" src="${logo(t.id)}" alt="" width="56" height="56"><span class="nom">${t.n}${fav}</span></div>`;
+}
+const colores = (L, V) => `--cl:${L.col};--tl:${L.tx};--cv:${V.col};--tv:${V.tx}`;
+function cartel(p, grande = false) {
+  const L = equipo(p.l), V = equipo(p.v), pl = placa(p);
+  const apoyo = grande ? `<p class="apoyo">${p.liga} · ${p.e === "pre" ? hhmm(p.falta) : p.e === "in" ? "En vivo" : "Final"}</p>` : "";
+  return `<article class="p${grande ? " grande" : ""}" data-id="${p.id}" style="${colores(L, V)}"><div class="caja">${mitad(L, "l")}<div class="centro"><span class="pr ${pl.cls}">${pl.html}</span>${pl.tag}</div>${mitad(V, "v")}${p.e === "in" ? `<span class="reloj${p.ht ? " ht" : ""}" style="--min:${Math.min(p.min, 90) / 90}"></span>` : ""}</div>${apoyo}</article>`;
+}
+function mini(p) {
+  const L = equipo(p.l), V = equipo(p.v);
+  const g = p.gl > p.gv ? "l" : p.gl < p.gv ? "v" : null;
+  return `<article class="p mini${g ? ` gana-${g}` : ""}" data-id="${p.id}" style="${colores(L, V)}"><div class="caja">${mitad(L, "l", g === "l")}<div class="centro"><span class="pr marcador">${p.gl}–${p.gv}</span></div>${mitad(V, "v", g === "v")}</div></article>`;
+}
+function grupos(lista, k, esMini) {
+  const tramos = [];
+  for (const p of lista) { const t = tramos.at(-1); if (t && t[0].liga === p.liga) t.push(p); else tramos.push([p]); }
+  return tramos.map((t) => `<div class="grupo"><h3 class="liga" data-k="l-${k}-${t[0].liga}">${t[0].liga}</h3>${t.map((p) => (esMini ? mini(p) : cartel(p))).join("")}</div>`).join("");
+}
+function capa(titulo, k, lista, { esMini = false, punto = false } = {}) {
+  if (!lista.length) return "";
+  const n = lista.length;
+  return `<section><div class="capa-t" data-k="t-${k}"><h2 class="apartado">${punto ? '<i class="punto"></i>' : ""}${titulo}</h2><span class="cuenta">${n} ${n === 1 ? "partido" : "partidos"}</span></div>${grupos(lista, k, esMini)}</section>`;
+}
+function htmlDia(d) {
+  if (d === "ayer") return capa("Resultados", "res", AYER, { esMini: true });
+  if (d === "manana") return capa("Próximos", "pro", MANANA);
+  const P = S.p, nuestro = P.filter((p) => !p.otra);
+  const tu = P.find((p) => p.id === "dep-rma");
+  const vivos = nuestro.filter((p) => p.e === "in");
+  const pre = nuestro.filter((p) => p.e === "pre" && p !== tu).sort((a, b) => a.falta - b.falta);
+  const post = nuestro.filter((p) => p.e === "post");
+  const otras = P.filter((p) => p.otra);
+  const resumen = [otras.filter((p) => p.e === "in").length && "1 en vivo", otras.some((p) => p.e === "pre" && p.falta < -15) && "1 sin confirmar"].filter(Boolean).join(" · ");
+  const sub = (t, l) => (l.length ? `<p class="subcapa">${t}</p>${grupos(l, "o" + t, false)}` : "");
+  return `<section><div class="capa-t" data-k="t-tu"><h2 class="apartado">Tu equipo</h2></div>${cartel(tu, true)}</section>`
+    + capa("En vivo", "viv", vivos, { punto: true })
+    + capa("Próximos", "pro", pre)
+    + `<details class="mas otras"${S.otras ? " open" : ""}><summary data-k="otras"><span>Otras ligas</span><span class="res">${resumen}</span></summary><div class="cuerpo">${sub("En vivo", otras.filter((p) => p.e === "in"))}${sub("Próximos", otras.filter((p) => p.e === "pre"))}</div></details>`
+    + capa("Resultados", "res", post, { esMini: true });
+}
+const BALON = `<svg viewBox="0 0 24 24" width="40" height="40" aria-hidden="true"><path fill="currentColor" d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 3.3 1.35-.95c1.82.56 3.37 1.76 4.38 3.34l-.39 1.34-1.35.46L13 6.7V5.3zm-3.35-.95L11 5.3v1.4L7.01 9.49l-1.35-.46-.39-1.34c1.01-1.57 2.56-2.77 4.38-3.34zM7.08 17.11l-1.14.1C4.73 15.81 4 13.99 4 12c0-.12.01-.23.02-.35l1-.73 1.38.48 1.46 4.34-.78 1.37zm7.42 2.48c-.79.26-1.63.41-2.5.41s-1.71-.15-2.5-.41l-.69-1.49.64-1.1h5.11l.64 1.11-.7 1.48zM14.27 15H9.73l-1.35-4.02L12 8.44l3.63 2.54L14.27 15zm3.79 2.21-1.14-.1-.79-1.37 1.46-4.34 1.39-.47 1 .73c.01.11.02.22.02.34 0 1.99-.73 3.81-1.94 5.21z"/></svg>`;
+const esqueleto = () => `<div class="esq titulo"></div><div class="esq" style="height:190px"></div><div class="esq titulo"></div><div class="esq"></div><div class="esq"></div><div class="esq"></div>`;
+
+/* ===== Utilidades de animación ===== */
+const modo = () => (S.reducido ? "reducido" : S.modo);
+const espera = (ms) => new Promise((r) => setTimeout(r, ms * K));
+const an = (el, kf, ms, easing, o = {}) => el.animate(kf, { duration: Math.max(1, ms * K), easing, fill: "backwards", ...o });
+const fin = (a) => a.finished.catch(() => {});
+const FADE_IN = [{ opacity: 0 }, { opacity: 1 }], FADE_OUT = [{ opacity: 1 }, { opacity: 0 }];
+const limpiar = (el, salvo) => el.getAnimations().forEach((a) => a !== salvo && a.cancel());
+
+/** Fundido de salida, cambio y fundido de entrada. */
+async function fundirCambio(el, cambio, salida, entrada) {
+  await fin(an(el, FADE_OUT, salida, STD, { fill: "forwards" }));
+  cambio();
+  limpiar(el, an(el, FADE_IN, entrada, STD));
+}
+/** Marcador que rueda: dir 1 = el nuevo entra desde abajo (sube), −1 = desde arriba (cuenta atrás). */
+function rodar(el, nuevo, dir, ms, easing) {
+  const viejo = el.textContent;
+  const caja = document.createElement("span");
+  caja.className = "rueda";
+  const s = (t) => Object.assign(document.createElement("span"), { textContent: t });
+  if (dir > 0) caja.append(s(viejo), s(nuevo)); else caja.append(s(nuevo), s(viejo));
+  el.classList.add("ventana");
+  el.replaceChildren(caja);
+  const kf = dir > 0 ? [{ transform: "translateY(0)" }, { transform: "translateY(-50%)" }] : [{ transform: "translateY(-50%)" }, { transform: "translateY(0)" }];
+  return fin(caja.animate(kf, { duration: ms * K, easing, fill: "forwards" })).then(() => { el.textContent = nuevo; el.classList.remove("ventana"); });
+}
+/** Placa que gira como un marcador de estadio. */
+async function voltear(el, cambio) {
+  await fin(an(el, [{ transform: "perspective(320px) rotateX(0)" }, { transform: "perspective(320px) rotateX(90deg)" }], 130, ACC, { fill: "forwards" }));
+  cambio();
+  limpiar(el, an(el, [{ transform: "perspective(320px) rotateX(-90deg)" }, { transform: "perspective(320px) rotateX(0)" }], REBOTE.ms, REBOTE.easing));
+}
+function cambiarTexto(el, nuevo, dir, cls) {
+  if (el.textContent === nuevo) return;
+  const num = /^\d/.test(el.textContent) && /^\d/.test(nuevo);
+  const cambio = () => { el.textContent = nuevo; if (cls) el.className = cls; };
+  switch (modo()) {
+    case "actual": return cambio();
+    case "reducido": return fundirCambio(el, cambio, 75, 75);
+    case "sutil": return fundirCambio(el, cambio, 100, 160);
+    case "google": return num ? rodar(el, nuevo, dir, 350, DEC) : fundirCambio(el, cambio, 90, 210);
+    case "expresivo": return num ? rodar(el, nuevo, dir, REBOTE.ms, REBOTE.easing) : voltear(el, cambio);
+  }
+}
+function destello(eq, op, ms) {
+  const d = document.createElement("span");
+  d.className = "destello";
+  eq.append(d);
+  fin(an(d, [{ opacity: 0 }, { opacity: op, offset: 0.25 }, { opacity: 0 }], ms, "ease-out")).then(() => d.remove());
+}
+function moverInd(cont, btn, animar = true) {
+  const ind = cont.querySelector(".ind");
+  const a = { l: ind.offsetLeft, w: ind.offsetWidth }, b = { l: btn.offsetLeft, w: btn.offsetWidth };
+  ind.style.left = b.l + "px"; ind.style.width = b.w + "px";
+  if (!animar || a.w === 0) return;
+  const A = { left: a.l + "px", width: a.w + "px" }, B = { left: b.l + "px", width: b.w + "px" };
+  switch (modo()) {
+    case "sutil": an(ind, [A, B], 200, STD); break;
+    case "google": an(ind, [A, B], 300, DEC); break;
+    case "expresivo": {
+      const izq = Math.min(a.l, b.l), der = Math.max(a.l + a.w, b.l + b.w);
+      an(ind, [{ ...A, easing: ACC }, { left: izq + "px", width: der - izq + "px", offset: 0.35, easing: REBOTE.easing }, B], 650, "linear");
+    }
+  }
+}
+async function transicion(el, dir, cambio) {
+  limpiar(el);
+  switch (modo()) {
+    case "actual": cambio(); if (el === panel) an(el, FADE_IN, 150, "ease-out"); return;
+    case "reducido": cambio(); an(el, FADE_IN, 150, STD); return;
+    case "sutil": return fundirCambio(el, cambio, 100, 180);
+    case "google": {
+      await fin(an(el, [{ opacity: 1, transform: "none" }, { opacity: 0, transform: `translateX(${-30 * dir}px)` }], 90, ACC, { fill: "forwards" }));
+      cambio();
+      limpiar(el, an(el, [{ opacity: 0, transform: `translateX(${30 * dir}px)` }, { opacity: 1, transform: "none" }], 210, DEC));
+      return;
+    }
+    case "expresivo": {
+      await fin(an(el, [{ opacity: 1, transform: "none" }, { opacity: 0, transform: `translateX(${-60 * dir}px) scale(.98)` }], 140, ACC, { fill: "forwards" }));
+      cambio();
+      const a = an(el, [{ transform: `translateX(${90 * dir}px)` }, { transform: "none" }], SUAVE.ms, SUAVE.easing);
+      const b = an(el, FADE_IN, 160, "linear");
+      el.getAnimations().forEach((x) => x !== a && x !== b && x.cancel());
+    }
+  }
+}
+
+/* ===== Repintado con FLIP: lo que cambia de sitio viaja hasta él ===== */
+const clave = (el) => el.dataset.k ?? "id:" + el.dataset.id;
+const marcados = () => [...panel.querySelectorAll("[data-k],[data-id]")];
+function repintar({ flip = false, foco = null } = {}) {
+  const m = modo();
+  const antes = flip ? new Map(marcados().map((el) => [clave(el), el.getBoundingClientRect()])) : null;
+  panel.innerHTML = htmlDia(S.dia);
+  if (!antes || m === "actual") return;
+  for (const el of marcados()) {
+    const r = antes.get(clave(el)), n = el.getBoundingClientRect();
+    const esFoco = clave(el) === "id:" + foco;
+    if (!r) { an(el, FADE_IN, m === "reducido" ? 150 : 220, STD, { delay: m === "google" || m === "expresivo" ? 120 * K : 0 }); continue; }
+    const dx = r.left - n.left, dy = r.top - n.top;
+    if (Math.abs(dx) < 1 && Math.abs(dy) < 1) continue;
+    if (m === "sutil" || m === "reducido") { if (esFoco) an(el, FADE_IN, 180, STD); continue; }
+    if (esFoco) { el.style.zIndex = 5; }
+    const desde = { transform: `translate(${dx}px,${dy}px)` }, hasta = { transform: "none" };
+    const a = m === "google" ? an(el, [desde, hasta], 420, DEC) : an(el, [desde, hasta], SUAVE.ms, SUAVE.easing);
+    fin(a).then(() => (el.style.zIndex = ""));
+  }
+}
+const tarjeta = (id) => panel.querySelector(`[data-id="${id}"]`);
+async function aHoy() { if (S.dia !== "hoy") { irA("hoy"); await espera(450); } }
+async function ver(el) {
+  if (!el) return;
+  const r = el.getBoundingClientRect(), c = pantalla.getBoundingClientRect();
+  if (r.top < c.top + 40 || r.bottom > c.bottom - 20) { el.scrollIntoView({ block: "center" }); await espera(250); }
+}
+
+/* ===== Eventos ===== */
+function irA(d) {
+  if (d === S.dia) return;
+  const orden = ["ayer", "hoy", "manana"];
+  const dir = Math.sign(orden.indexOf(d) - orden.indexOf(S.dia));
+  S.dia = d;
+  for (const t of tabs.querySelectorAll("[role=tab]")) t.setAttribute("aria-selected", String(t.dataset.tab === d));
+  moverInd(tabs, tabs.querySelector(`[data-tab="${d}"]`));
+  if (XP()) an($(".banda"), [{ backgroundPosition: `${112 * dir}px 0` }, { backgroundPosition: "0 0" }], SUAVE.ms * 1.3, SUAVE.easing);  // la cámara recorre el campo
+  pantalla.scrollTop = 0;
+  transicion(panel, dir, () => (panel.innerHTML = htmlDia(d)));
+}
+/* ===== Extras del enfoque Expresivo ===== */
+const XP = () => modo() === "expresivo";
+const punto = () => $(".marca .punto");
+/** El punto de la marca se comporta como un balón: cae botando al cargar y salta con cada gol. */
+function botaPunto(tipo) {
+  if (!XP()) return;
+  const kf = tipo === "cae"
+    ? [{ transform: "translateY(-46px)", easing: "cubic-bezier(.5,0,1,.5)" }, { transform: "translateY(0) scale(1.35,.65)", offset: 0.42, easing: "cubic-bezier(0,.5,.5,1)" }, { transform: "translateY(-14px)", offset: 0.62, easing: "cubic-bezier(.5,0,1,.5)" }, { transform: "translateY(0) scale(1.15,.85)", offset: 0.8, easing: "cubic-bezier(0,.5,.5,1)" }, { transform: "translateY(-4px)", offset: 0.9 }, { transform: "none" }]
+    : [{ transform: "none", easing: "cubic-bezier(0,.5,.5,1)" }, { transform: "translateY(-11px)", offset: 0.4, easing: "cubic-bezier(.5,0,1,.5)" }, { transform: "translateY(0) scale(1.25,.75)", offset: 0.75 }, { transform: "none" }];
+  an(punto(), kf, tipo === "cae" ? 900 : 480, "linear");
+}
+
+/* Silbato sintetizado: tono agudo con trino (LFO) y soplido filtrado. */
+let AC = null;
+const conSonido = () => document.getElementById("sonido").checked;
+function silbato(enS, dur) {
+  if (!conSonido()) return;
+  AC ??= new AudioContext();
+  const t0 = AC.currentTime + enS, sal = AC.createGain();
+  sal.gain.setValueAtTime(0, t0);
+  sal.gain.linearRampToValueAtTime(0.16, t0 + 0.02);
+  sal.gain.setValueAtTime(0.16, t0 + dur - 0.06);
+  sal.gain.linearRampToValueAtTime(0, t0 + dur);
+  sal.connect(AC.destination);
+  const o = AC.createOscillator();
+  o.frequency.setValueAtTime(2500, t0);
+  o.frequency.exponentialRampToValueAtTime(2950, t0 + 0.05);
+  const lfo = AC.createOscillator(), prof = AC.createGain();
+  lfo.frequency.value = 26; prof.gain.value = 170;
+  lfo.connect(prof).connect(o.frequency);
+  o.connect(sal);
+  const buf = AC.createBuffer(1, Math.ceil(AC.sampleRate * dur), AC.sampleRate), d = buf.getChannelData(0);
+  for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+  const ruido = AC.createBufferSource(), bp = AC.createBiquadFilter(), rg = AC.createGain();
+  ruido.buffer = buf; bp.type = "bandpass"; bp.frequency.value = 3000; bp.Q.value = 1.5; rg.gain.value = 0.35;
+  ruido.connect(bp).connect(rg).connect(sal);
+  for (const n of [o, lfo, ruido]) { n.start(t0); n.stop(t0 + dur); }
+}
+const SILBATO = `<svg class="silbato" viewBox="0 0 56 36" width="64" height="41" aria-hidden="true"><circle cx="7" cy="10" r="4" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M10 12.5 14 15" stroke="currentColor" stroke-width="2.4"/><circle cx="21" cy="22" r="12" fill="currentColor"/><path d="M21 10h21a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2H30z" fill="currentColor"/><circle cx="21" cy="22" r="4.5" fill="var(--fondo)"/><g class="ondas" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M48 9q3 6 0 12"/><path d="M52 5q5 10 0 20"/></g></svg>`;
+
+/** Inicio y final: como la banda del gol, pero cruza un silbato que se detiene tras la palabra y pita (1 vez al empezar, 3 al terminar). */
+async function bandaSilbato(card, texto, pitos) {
+  const caja = card.querySelector(".caja");
+  const b = document.createElement("div");
+  b.className = "gol-banda";
+  b.style.setProperty("--fondo", "var(--placa)");
+  b.style.background = "var(--fondo)";
+  b.style.color = "var(--placa-tx)";
+  b.innerHTML = `<span class="gol-txt">${texto}</span>`;
+  caja.append(b);
+  await fin(an(b, [{ clipPath: "inset(0 100% 0 0)" }, { clipPath: "inset(0 0 0 0)" }], 240, DEC, { fill: "forwards" }));
+  // El silbato aparece de fondo, detrás de la palabra; en cada pitido se agita y suelta ondas y rayas de sonido.
+  const W = b.offsetWidth, H = b.offsetHeight, tw = 104, th = 67;
+  const s = document.createElement("span");
+  s.className = "balon silbato-vuela";
+  // A la izquierda, asomando por detrás de la primera letra para que se distinga de la palabra.
+  const sx = 4, sy = H / 2 - th / 2 + 6;
+  s.style.left = sx + "px"; s.style.top = sy + "px";
+  s.innerHTML = SILBATO;
+  b.append(s);
+  const fin_ = pitos.at(-1)[0] + pitos.at(-1)[1], entra = 260, total = entra + (fin_ + 0.25) * 1000;
+  an(s, [{ transform: "scale(0) rotate(-25deg)" }, { transform: "none" }], REBOTE.ms, REBOTE.easing);
+  const sil = s.querySelector(".silbato"), ondas = s.querySelector(".ondas"), txt = b.querySelector(".gol-txt");
+  const bx = sx + tw * 0.86, by = sy + th * 0.42;  // boquilla
+  for (const [t, d] of pitos) {
+    silbato((entra / 1000 + t) * K, d);
+    const o = { delay: (entra + t * 1000) * K };
+    an(sil, [{ transform: "none" }, { transform: "translate(-4px,-3px) rotate(-12deg)" }, { transform: "translate(3px,2px) rotate(8deg)" }, { transform: "translate(-2px,0) rotate(-5deg)" }, { transform: "none" }], d * 1000, "linear", o);
+    an(ondas, [{ opacity: 0, transform: "translateX(-4px) scale(.7)" }, { opacity: 1, transform: "none", offset: 0.3 }, { opacity: 0, transform: "translateX(8px) scale(1.25)" }], d * 1000 + 140, "ease-out", o);
+    an(txt, [{ transform: "none" }, { transform: "scale(1.12)", offset: 0.3 }, { transform: "none" }], d * 1000 + 60, "ease-out", o);
+    for (let k = 0; k < 5; k++) {
+      const ray = document.createElement("i");
+      ray.className = "golpe";
+      ray.style.left = bx + "px"; ray.style.top = by + "px"; ray.style.rotate = `${-50 + k * 25}deg`;
+      ray.style.opacity = 0;
+      b.append(ray);
+      fin(an(ray, [{ transform: "translateX(6px) scaleX(.2)", opacity: 1 }, { transform: `translateX(${22 + d * 20}px) scaleX(1)`, opacity: 0 }], 260 + d * 300, DEC, o)).then(() => ray.remove());
+    }
+  }
+  await espera(total);
+  an(s, [{ transform: "none", opacity: 1 }, { transform: "scale(.6)", opacity: 0 }], 160, ACC, { fill: "forwards" });
+  await fin(an(b, [{ clipPath: "inset(0 0 0 0)" }, { clipPath: "inset(0 0 0 100%)" }], 220, ACC, { fill: "forwards" }));
+  b.remove();
+}
+
+/** Confeti con los colores del club, desde la tarjeta. */
+function confeti(card, colores) {
+  const cont = document.createElement("div");
+  cont.className = "confeti";
+  tel.append(cont);
+  const r = card.getBoundingClientRect(), tr = tel.getBoundingClientRect();
+  const cx = r.left - tr.left + r.width / 2, cy = r.top - tr.top + r.height / 2, suelo = tr.height - cy + 40;
+  for (let i = 0; i < 56; i++) {
+    const pz = document.createElement("i");
+    pz.style.cssText = `left:${cx}px;top:${cy}px;width:${6 + Math.random() * 5}px;height:${9 + Math.random() * 7}px;background:${colores[i % colores.length]}`;
+    cont.append(pz);
+    const ang = (-160 + Math.random() * 140) * Math.PI / 180, v = 160 + Math.random() * 230;
+    const dx = Math.cos(ang) * v, pico = Math.sin(ang) * v * 0.9, giro = (Math.random() - 0.5) * 900;
+    an(pz, [
+      { transform: "translate(0,0) rotate(0)", opacity: 1, easing: "cubic-bezier(.15,.7,.4,1)" },
+      { transform: `translate(${dx * 0.7}px,${pico}px) rotate(${giro * 0.4}deg)`, offset: 0.3, easing: "cubic-bezier(.5,0,.9,.6)" },
+      { transform: `translate(${dx}px,${suelo}px) rotate(${giro}deg)`, opacity: 1, offset: 0.92 },
+      { transform: `translate(${dx}px,${suelo}px) rotate(${giro}deg)`, opacity: 0 },
+    ], 1700 + Math.random() * 700, "linear", { fill: "forwards" });
+  }
+  setTimeout(() => cont.remove(), 2600 * K);
+}
+
+/** Banda «¡Gol!» con el balón que cruza hacia la portería rival. */
+async function bandaGol(card, lado, texto) {
+  const caja = card.querySelector(".caja");
+  const b = document.createElement("div");
+  b.className = "gol-banda";
+  b.innerHTML = `<span class="gol-txt">${texto}</span>`;
+  b.style.setProperty("--fondo", `var(--c${lado})`);
+  b.style.background = "var(--fondo)";
+  b.style.color = `var(--t${lado})`;
+  caja.append(b);
+  await fin(an(b, [{ clipPath: `inset(0 ${lado === "l" ? "100% 0 0" : "0 0 100%"})` }, { clipPath: "inset(0 0 0 0)" }], 240, DEC, { fill: "forwards" }));
+  an(b, [{ letterSpacing: ".02em" }, { letterSpacing: ".12em" }], 900, "ease-out", { fill: "forwards" });
+  const sg = lado === "l" ? 1 : -1, W = b.offsetWidth, H = b.offsetHeight, t = 48, dur = 950;
+  const e = t / (1.6 * H), cx0 = sg > 0 ? 0 : W, cx1 = sg > 0 ? W : 0;
+  const C = (u) => [cx0 + (cx1 - cx0) * u, H - H * u];
+  const [x0, y0] = C(-e), [x1, y1] = C(1 + e);
+  const P = (u) => `translate(${x0 + (x1 - x0) * u - t / 2}px,${y0 + (y1 - y0) * u - t / 2}px)`;
+  const balon = document.createElement("span");
+  balon.className = "balon";
+  const ang = (Math.atan2(y1 - y0, x1 - x0) * 180) / Math.PI;
+  balon.innerHTML = `<span class="estela" style="transform:rotate(${ang}deg)"><i style="top:-13px;width:44px"></i><i style="top:-2px;width:70px"></i><i style="top:9px;width:38px"></i></span>${BALON}`;
+  b.append(balon);
+  an(balon, [{ transform: P(0) }, { transform: P(0.42), offset: 0.3 }, { transform: P(0.58), offset: 0.7 }, { transform: P(1) }], dur, "linear", { fill: "forwards" });
+  an(balon.firstElementChild, [{ opacity: 1 }, { opacity: 1, offset: 0.28 }, { opacity: 0.2, offset: 0.45 }, { opacity: 0.2, offset: 0.62 }, { opacity: 1, offset: 0.75 }, { opacity: 0 }], dur, "linear", { fill: "forwards" });
+  an(b.firstElementChild, [{ transform: "none" }, { transform: "scale(1.14)", offset: 0.35 }, { transform: "none" }], 420, "ease-out", { delay: dur * 0.36 * K });
+  await espera(dur * 0.9);
+  const ex = sg > 0 ? W - 16 : 16, ey = 16;
+  for (let i = 0; i < 7; i++) {
+    const r = document.createElement("i");
+    r.className = "golpe";
+    r.style.left = ex + "px"; r.style.top = ey + "px";
+    r.style.rotate = `${ang - 75 + i * 25}deg`;
+    b.append(r);
+    fin(an(r, [{ transform: "translateX(4px) scaleX(.2)", opacity: 1 }, { transform: "translateX(18px) scaleX(1)", opacity: 0 }], 360, DEC)).then(() => r.remove());
+  }
+  an(b, [{ transform: "none" }, { transform: `translate(${3 * sg}px,-2px)` }, { transform: `translate(${-2 * sg}px,1px)` }, { transform: "none" }], 180, "linear");
+  await espera(380);
+  await fin(an(b, [{ clipPath: "inset(0 0 0 0)" }, { clipPath: `inset(0 ${lado === "l" ? "0 0 100%" : "100% 0 0"})` }], 220, ACC, { fill: "forwards" }));
+  b.remove();
+}
+
+/** Animación del gol en una tarjeta visible. En Expresivo, el gol de tu equipo añade confeti y vibración. */
+async function celebrar(card, p, lado) {
+  const g = lado === "l" ? "gl" : "gv";
+  const dg = card.querySelector(`.dg[data-lado="${lado}"]`), eq = card.querySelector(`.eq.${lado}`), nuevo = String(p[g]);
+  switch (modo()) {
+    case "actual": dg.textContent = nuevo; return;
+    case "reducido": return fundirCambio(dg, () => (dg.textContent = nuevo), 75, 75);
+    case "sutil": destello(eq, 0.18, 700); return fundirCambio(dg, () => (dg.textContent = nuevo), 100, 160);
+    case "google": destello(eq, 0.3, 600); return rodar(dg, nuevo, 1, 400, DEC);
+  }
+  const marca = equipo(lado === "l" ? p.l : p.v);
+  botaPunto("salta");
+  const tuyo = S.favs.has(marca.k);
+  if (tuyo) { navigator.vibrate?.([70, 50, 170]); confeti(card, [marca.col, marca.tx, marca.col]); }
+  await bandaGol(card, lado, tuyo ? "¡Goool!" : "¡Gol!");
+  destello(eq, 0.35, 500);
+  an(dg, [{ transform: "scale(1.7)" }, { transform: "none" }], REBOTE.ms, REBOTE.easing);
+  return rodar(dg, nuevo, 1, REBOTE.ms, REBOTE.easing);
+}
+
+/** A la vista si se ve al menos la mitad de la tarjeta. */
+const visible = (el) => { if (!el) return false; const r = el.getBoundingClientRect(), c = pantalla.getBoundingClientRect(); const v = Math.min(r.bottom, c.bottom) - Math.max(r.top, c.top); return r.height > 0 && v >= r.height / 2; };
+let avisoActual = null;
+/** Aviso de gol para un partido que no está a la vista; al tocarlo, lleva hasta la tarjeta y lo celebra. */
+function avisoGol(p, lado) {
+  avisoActual?.cerrar(true);
+  const L = equipo(p.l), V = equipo(p.v), card = tarjeta(p.id);
+  const arriba = card && card.getBoundingClientRect().height > 0 && card.getBoundingClientRect().top < pantalla.getBoundingClientRect().top;
+  const el = document.createElement("button");
+  el.type = "button";
+  el.className = "aviso-gol";
+  el.innerHTML = `<span class="mini-balon">${BALON}</span><span>Gol · ${L.n} ${p.gl}–${p.gv} ${V.n}</span><b aria-hidden="true">${arriba ? "↑" : "↓"}</b>`;
+  tel.append(el);
+  an(el, [{ transform: "translate(-50%,-90px)" }, { transform: "translate(-50%,0)" }], SUAVE.ms, SUAVE.easing);
+  let hecho = false;
+  const cerrar = async (silencioso) => {
+    if (hecho) return; hecho = true; clearTimeout(tm);
+    if (silencioso) { const dg = tarjeta(p.id)?.querySelector(`.dg[data-lado="${lado}"]`); if (dg) dg.textContent = String(p[lado === "l" ? "gl" : "gv"]); }
+    await fin(an(el, [{ transform: "translate(-50%,0)" }, { transform: "translate(-50%,-90px)" }], 220, ACC, { fill: "forwards" }));
+    el.remove();
+    if (avisoActual?.el === el) avisoActual = null;
+  };
+  const tm = setTimeout(() => cerrar(true), 5000 * K);
+  el.addEventListener("click", async () => {
+    cerrar(false);
+    let c = tarjeta(p.id);
+    const d = c.closest("details");
+    if (d && !d.open) { d.open = true; S.otras = true; }
+    c.scrollIntoView({ block: "center", behavior: "smooth" });
+    await new Promise((r) => setTimeout(r, 650));
+    await celebrar(c, p, lado);
+  });
+  avisoActual = { el, cerrar };
+}
+
+async function gol(id, lado, { abajo = false } = {}) {
+  await aHoy();
+  const p = S.p.find((x) => x.id === id);
+  if (p.e !== "in") return;
+  if (abajo) { pantalla.scrollTop = pantalla.scrollHeight; await espera(250); }
+  p[lado === "l" ? "gl" : "gv"]++;
+  const card = tarjeta(id);
+  if (!visible(card) && XP()) return avisoGol(p, lado);
+  await ver(card);
+  return celebrar(card, p, lado);
+}
+async function golTuEquipo(lado) {
+  await aHoy();
+  const p = S.p.find((x) => x.id === "dep-rma");
+  if (p.e === "pre") { Object.assign(p, { e: "in", min: 12, gl: 0, gv: 0 }); pantalla.scrollTop = 0; repintar(); await espera(350); }
+  return gol("dep-rma", lado);
+}
+
+async function minuto() {
+  for (const p of S.p) { if (p.e === "pre") p.falta--; else if (p.e === "in" && !p.ht && p.min < 90) p.min++; }
+  if (S.dia !== "hoy") return;
+  for (const p of S.p) {
+    const card = tarjeta(p.id);
+    if (!card || p.e === "post") continue;
+    const pl = placa(p), pr = card.querySelector(".pr"), tag = card.querySelector(".centro > .falta, .centro > .vivo-tag");
+    if (p.e === "pre") {
+      cambiarTexto(pr, pl.html, -1, "pr " + pl.cls);
+    }
+    const nuevoTag = pl.tag.replace(/<[^>]+>/g, "");
+    if (tag && tag.textContent !== nuevoTag) tag.textContent = nuevoTag;
+    const reloj = card.querySelector(".reloj");
+    if (reloj) reloj.style.setProperty("--min", Math.min(p.min, 90) / 90);
+  }
+}
+async function cambiaEstado(id, cambio) {
+  await aHoy();
+  const m = modo();
+  let card = tarjeta(id);
+  await ver(card);
+  const centro = card?.querySelector(".centro");
+  if (centro) {
+    const hijos = [...centro.children];
+    if (m === "google") await Promise.all(hijos.map((h) => fin(an(h, FADE_OUT, 90, ACC, { fill: "forwards" }))));
+    else if (m === "sutil") await Promise.all(hijos.map((h) => fin(an(h, FADE_OUT, 100, STD, { fill: "forwards" }))));
+    else if (m === "reducido") await Promise.all(hijos.map((h) => fin(an(h, FADE_OUT, 75, STD, { fill: "forwards" }))));
+    else if (m === "expresivo") await fin(an(centro, [{ transform: "perspective(320px) rotateX(0)" }, { transform: "perspective(320px) rotateX(90deg)" }], 130, ACC, { fill: "forwards" }));
+  }
+  cambio();
+  repintar({ flip: true, foco: id });
+  card = tarjeta(id);
+  const nc = card.querySelector(".centro"), hijos = [...nc.children];
+  switch (m) {
+    case "reducido": hijos.forEach((h) => an(h, FADE_IN, 150, STD)); break;
+    case "sutil": hijos.forEach((h) => an(h, FADE_IN, 160, STD)); break;
+    case "google": hijos.forEach((h) => an(h, [{ opacity: 0, transform: "scale(.92)" }, { opacity: 1, transform: "none" }], 210, DEC, { delay: 60 * K })); break;
+    case "expresivo": an(nc, [{ transform: "perspective(320px) rotateX(-90deg)" }, { transform: "perspective(320px) rotateX(0)" }], REBOTE.ms, REBOTE.easing); break;
+  }
+  const reloj = card.querySelector(".reloj");
+  if (reloj && m === "expresivo") an(reloj, [{ transform: "scaleX(0)" }, { transform: `scaleX(${reloj.style.getPropertyValue("--min") || 0.01})` }], SUAVE.ms, SUAVE.easing, { delay: 300 * K });
+  if ((m === "google" || m === "expresivo") && card.matches(".gana-l,.gana-v")) {
+    an(card, [{ transform: "scaleY(0)" }, { transform: "scaleY(1)" }], m === "google" ? 300 : REBOTE.ms, m === "google" ? DEC : REBOTE.easing, { pseudoElement: "::before", delay: 380 * K });
+  }
+}
+async function empieza() {
+  const id = "ala-elc";
+  await preparar(id, "pre", { falta: 1 });
+  if (XP()) {
+    await aHoy();
+    const c = tarjeta(id);
+    await ver(c);
+    await bandaSilbato(c, "Empieza", [[0, 0.7]]);
+  }
+  return cambiaEstado(id, () => Object.assign(S.p.find((p) => p.id === id), { e: "in", min: 1, gl: 0, gv: 0 }));
+}
+/** Para poder repetir los eventos: devuelve el partido al estado previo si ya pasó. */
+async function preparar(id, estado, datos) {
+  await aHoy();
+  const p = S.p.find((x) => x.id === id);
+  if (p.e === estado) return;
+  Object.assign(p, { e: estado, ...datos });
+  repintar();
+  await espera(300);
+}
+async function termina() {
+  const id = "gae-aja";
+  await preparar(id, "in", { min: 84 });
+  if (XP()) { await aHoy(); const c = tarjeta(id); await ver(c); await bandaSilbato(c, "Final", [[0, 0.18], [0.32, 0.18], [0.64, 0.75]]); }
+  return cambiaEstado(id, () => Object.assign(S.p.find((p) => p.id === id), { e: "post" }));
+}
+
+async function recargar({ tiron = false } = {}) {
+  if (S.dia !== "hoy") { S.dia = "hoy"; for (const t of tabs.querySelectorAll("[role=tab]")) t.setAttribute("aria-selected", String(t.dataset.tab === "hoy")); moverInd(tabs, tabs.querySelector('[data-tab="hoy"]'), false); }
+  pantalla.scrollTop = 0;
+  limpiar(panel);
+  panel.innerHTML = esqueleto();
+  if (!tiron) botaPunto("cae");
+  await new Promise((r) => setTimeout(r, 700));
+  repintar();
+  const m = modo();
+  const alto = pantalla.getBoundingClientRect().bottom;
+  const els = [...panel.querySelectorAll(".capa-t,.liga,.p,.otras > summary")].filter((e) => e.getBoundingClientRect().top < alto).slice(0, 12);
+  switch (m) {
+    case "reducido": an(panel, FADE_IN, 150, STD); break;
+    case "sutil": an(panel, FADE_IN, 220, STD); break;
+    case "google": els.forEach((e, i) => an(e, [{ opacity: 0, transform: "translateY(16px)" }, { opacity: 1, transform: "none" }], 300, DEC, { delay: i * 30 * K })); break;
+    case "expresivo": els.forEach((e, i) => { an(e, [{ transform: "translateY(28px) scale(.97)" }, { transform: "none" }], SUAVE.ms, SUAVE.easing, { delay: i * 45 * K }); an(e, FADE_IN, 180, "linear", { delay: i * 45 * K }); }); break;
+  }
+}
+
+/* Tirar para actualizar: el césped se estira, el balón se prepara y al soltar se chuta. */
+const banda = $(".banda");
+const ptr = document.createElement("span");
+ptr.className = "ptr";
+ptr.innerHTML = BALON;
+banda.prepend(ptr);
+let arrastre = null;
+const BASE = 18;
+function tirar(dy) {
+  const r = 130 * (1 - Math.exp(-dy / 170));
+  banda.style.paddingTop = BASE + r + "px";
+  ptr.style.opacity = Math.min(1, r / 45);
+  ptr.style.transform = `translate(-50%, ${r - 50}px) scale(${0.6 + Math.min(r, 70) / 70 * 0.4})`;
+  return r;
+}
+async function soltar(dy) {
+  const r = 130 * (1 - Math.exp(-dy / 170)), listo = r > 70;
+  const desde = banda.style.paddingTop;
+  banda.style.paddingTop = BASE + "px";
+  an(banda, [{ paddingTop: desde }, { paddingTop: BASE + "px" }], SUAVE.ms, SUAVE.easing);
+  if (!listo) { await fin(an(ptr, [{ opacity: ptr.style.opacity }, { opacity: 0 }], 150, STD)); ptr.style.opacity = 0; return; }
+  // Chute como un gol: estela detrás, golpe en el borde superior, la banda tiembla y el punto de la marca salta.
+  const t0 = ptr.style.transform, W = banda.offsetWidth;
+  const est = document.createElement("span");
+  est.className = "estela";
+  est.style.transform = "rotate(-90deg)";
+  est.innerHTML = '<i style="top:-13px;width:44px"></i><i style="top:-2px;width:70px"></i><i style="top:9px;width:38px"></i>';
+  ptr.prepend(est);
+  an(est, [{ opacity: 0 }, { opacity: 1 }], 120, "linear");
+  await fin(an(ptr, [{ transform: t0, opacity: 1 }, { transform: "translate(-50%,-70px) scale(.9)", opacity: 1 }], 240, ACC, { fill: "forwards" }));
+  ptr.style.opacity = 0;
+  limpiar(ptr);
+  est.remove();
+  for (let i = 0; i < 7; i++) {
+    const g = document.createElement("i");
+    g.className = "golpe";
+    g.style.left = W / 2 + "px"; g.style.top = "8px"; g.style.rotate = `${-165 + i * 25}deg`;
+    g.style.color = "#f2f7f2";
+    banda.append(g);
+    fin(an(g, [{ transform: "translateX(4px) scaleX(.2)", opacity: 1 }, { transform: "translateX(26px) scaleX(1)", opacity: 0 }], 380, DEC)).then(() => g.remove());
+  }
+  an(banda, [{ transform: "none" }, { transform: "translate(3px,-3px)" }, { transform: "translate(-3px,2px)" }, { transform: "translate(2px,-1px)" }, { transform: "none" }], 220, "linear");
+  botaPunto("salta");
+  await espera(160);
+  return recargar({ tiron: true });
+}
+banda.addEventListener("pointerdown", (e) => {
+  if (pantalla.scrollTop > 0 || e.target.closest("button") || !XP()) return;
+  arrastre = { y: e.clientY, dy: 0 };
+  banda.setPointerCapture(e.pointerId);
+});
+banda.addEventListener("pointermove", (e) => { if (arrastre) { arrastre.dy = Math.max(0, e.clientY - arrastre.y); tirar(arrastre.dy); } });
+banda.addEventListener("pointerup", () => { if (arrastre) { const dy = arrastre.dy; arrastre = null; soltar(dy); } });
+async function simularTiron() {
+  if (!XP()) return recargar();
+  pantalla.scrollTop = 0;
+  const ms = 650 * K, t0 = performance.now();
+  await new Promise((res) => { const paso = (t) => { const u = Math.min(1, (t - t0) / ms); tirar(260 * (1 - (1 - u) ** 2)); u < 1 ? requestAnimationFrame(paso) : res(); }; requestAnimationFrame(paso); });
+  await espera(200);
+  return soltar(260);
+}
+
+/* «Otras ligas»: despliegue animado */
+panel.addEventListener("toggle", (e) => { if (e.target.matches?.(".otras")) S.otras = e.target.open; }, true);
+panel.addEventListener("click", async (e) => {
+  const s = e.target.closest(".otras > summary");
+  if (!s) return;
+  const m = modo();
+  if (m === "actual") return;
+  e.preventDefault();
+  const d = s.parentElement, cuerpo = d.querySelector(".cuerpo");
+  limpiar(cuerpo);
+  cuerpo.style.overflow = "hidden";
+  if (!d.open) {
+    d.open = true;
+    const h = cuerpo.offsetHeight + "px";
+    const H0 = [{ height: "0px", opacity: 0 }, { height: h, opacity: 1 }];
+    const a = m === "reducido" ? an(cuerpo, FADE_IN, 150, STD) : m === "sutil" ? an(cuerpo, H0, 200, STD) : m === "google" ? an(cuerpo, H0, 350, DEC) : an(cuerpo, [{ height: "0px" }, { height: h }], SUAVE.ms, SUAVE.easing);
+    if (m === "expresivo") an(cuerpo, FADE_IN, 160, "linear");
+    await fin(a);
+  } else {
+    const h = cuerpo.offsetHeight + "px";
+    const H1 = [{ height: h, opacity: 1 }, { height: "0px", opacity: 0 }];
+    const a = m === "reducido" ? an(cuerpo, FADE_OUT, 100, STD, { fill: "forwards" }) : an(cuerpo, H1, m === "sutil" ? 150 : 200, m === "sutil" ? STD : ACC, { fill: "forwards" });
+    await fin(a);
+    d.open = false;
+    limpiar(cuerpo);
+  }
+  cuerpo.style.overflow = "";
+});
+
+/* Ajustes */
+function cuerpoAj() {
+  if (S.tabAj === "ligas") {
+    const L = [["Premier League", "Inglaterra"], ["LaLiga", "España"], ["Serie A", "Italia"], ["Bundesliga", "Alemania"], ["Eredivisie", "Países Bajos"], ["Liga 1", "Perú"]];
+    return `<h3 class="bloque">Mis ligas</h3><p class="ayuda">Salen en este orden en la portada.</p><ul class="filas">${L.map(([n, p]) => `<li><span class="ln">${n}<small>${p}</small></span></li>`).join("")}</ul>`;
+  }
+  const T = ["rma", "ars", "atm", "nap", "aja"];
+  return `<h3 class="bloque">Mis equipos</h3><p class="ayuda">Sus partidos salen primero, marcados con la estrella.</p><ul class="filas">${T.map((k) => { const on = S.favs.has(k); return `<li><img src="${logo(E[k][1], 56)}" alt=""><span class="ln">${E[k][0]}</span><button type="button" class="ico" data-a="estrella" data-eq="${k}" aria-pressed="${on}" aria-label="Favorito: ${E[k][0]}">${ESTRELLA(on)}</button></li>`; }).join("")}</ul>`;
+}
+function pintarHoja() {
+  hoja.innerHTML = `<div class="asa"></div><div class="cab-aj"><h2>Ajustes</h2><button type="button" class="listo" data-a="listo">Listo</button></div><div class="tabs-aj" role="tablist"><span class="ind"></span><button type="button" role="tab" data-t="ligas" aria-selected="${S.tabAj === "ligas"}">Mis ligas</button><button type="button" role="tab" data-t="equipos" aria-selected="${S.tabAj === "equipos"}">Mis equipos</button></div><div class="hoja-cuerpo">${cuerpoAj()}</div>`;
+  const ta = $(".tabs-aj", hoja);
+  moverInd(ta, $(`[data-t="${S.tabAj}"]`, ta), false);
+}
+function abrirHoja() {
+  if (!hoja.hidden) return;
+  velo.hidden = hoja.hidden = false;
+  pintarHoja();
+  const sube = [{ transform: "translateY(100%)" }, { transform: "none" }];
+  switch (modo()) {
+    case "actual": an(hoja, sube, 220, HOY); break;
+    case "reducido": an(hoja, FADE_IN, 150, STD); an(velo, FADE_IN, 150, STD); break;
+    case "sutil": an(hoja, [{ opacity: 0, transform: "translateY(24px)" }, { opacity: 1, transform: "none" }], 220, STD); an(velo, FADE_IN, 220, STD); break;
+    case "google": an(hoja, sube, 450, DEC); an(velo, FADE_IN, 300, STD); break;
+    case "expresivo": an(hoja, sube, SUAVE.ms * 1.1, SUAVE.easing); an(velo, FADE_IN, 250, STD); break;
+  }
+  $(".listo", hoja).focus({ preventScroll: true });
+}
+async function cerrarHoja() {
+  if (hoja.hidden) return;
+  const baja = [{ transform: "none" }, { transform: "translateY(100%)" }], f = { fill: "forwards" };
+  let ps = [];
+  switch (modo()) {
+    case "reducido": ps = [an(hoja, FADE_OUT, 100, STD, f), an(velo, FADE_OUT, 100, STD, f)]; break;
+    case "sutil": ps = [an(hoja, [{ opacity: 1, transform: "none" }, { opacity: 0, transform: "translateY(16px)" }], 150, STD, f), an(velo, FADE_OUT, 150, STD, f)]; break;
+    case "google": ps = [an(hoja, baja, 250, ACC, f), an(velo, FADE_OUT, 250, STD, f)]; break;
+    case "expresivo": ps = [an(hoja, [{ transform: "none" }, { transform: "translateY(-14px)", offset: 0.3, easing: ACC }, { transform: "translateY(100%)" }], 360, "cubic-bezier(.4,0,1,1)", f), an(velo, FADE_OUT, 300, STD, f)]; break;
+  }
+  await Promise.all(ps.map(fin));
+  velo.hidden = hoja.hidden = true;
+  limpiar(hoja); limpiar(velo);
+}
+function tabAj(t) {
+  if (t === S.tabAj) return;
+  const dir = t === "equipos" ? 1 : -1;
+  S.tabAj = t;
+  const ta = $(".tabs-aj", hoja);
+  for (const b of ta.querySelectorAll("[role=tab]")) b.setAttribute("aria-selected", String(b.dataset.t === t));
+  moverInd(ta, $(`[data-t="${t}"]`, ta));
+  const c = $(".hoja-cuerpo", hoja);
+  if (modo() === "actual") { c.innerHTML = cuerpoAj(); return; }
+  transicion(c, dir, () => (c.innerHTML = cuerpoAj()));
+}
+function chispas(btn) {
+  for (let i = 0; i < 7; i++) {
+    const s = document.createElement("span");
+    s.className = "chispa";
+    btn.append(s);
+    const ang = (i / 7) * Math.PI * 2 - Math.PI / 2, r = 20;
+    fin(an(s, [{ transform: "translate(0,0) scale(1)", opacity: 1 }, { transform: `translate(${Math.cos(ang) * r}px,${Math.sin(ang) * r}px) scale(.3)`, opacity: 0 }], 480, DEC)).then(() => s.remove());
+  }
+}
+function estrella(btn) {
+  const k = btn.dataset.eq, on = !S.favs.has(k);
+  on ? S.favs.add(k) : S.favs.delete(k);
+  btn.setAttribute("aria-pressed", String(on));
+  btn.innerHTML = ESTRELLA(on);
+  const svg = btn.firstElementChild;
+  switch (modo()) {
+    case "reducido": an(svg, FADE_IN, 120, STD); break;
+    case "sutil": an(svg, [{ opacity: 0.3, transform: "scale(.85)" }, { opacity: 1, transform: "none" }], 160, STD); break;
+    case "google": an(svg, [{ transform: "scale(.6)" }, { transform: "scale(1.15)", offset: 0.6 }, { transform: "none" }], 260, STD); break;
+    case "expresivo": an(svg, [{ transform: "scale(0) rotate(-40deg)" }, { transform: "none" }], REBOTE.ms, REBOTE.easing); if (on) chispas(btn); break;
+  }
+  if (S.dia === "hoy") panel.innerHTML = htmlDia("hoy");
+}
+
+/* Onda al tocar (solo Google) */
+tel.addEventListener("pointerdown", (e) => {
+  if (modo() !== "google") return;
+  const t = e.target.closest("button, summary, .p:not(.mini) .caja, .mini .caja");
+  if (!t) return;
+  const r = t.getBoundingClientRect(), d = Math.hypot(r.width, r.height) * 2;
+  const s = document.createElement("span");
+  s.className = "onda";
+  s.style.cssText = `width:${d}px;height:${d}px;left:${e.clientX - r.left - d / 2}px;top:${e.clientY - r.top - d / 2}px`;
+  t.classList.add("con-onda");
+  t.append(s);
+  const crece = s.animate([{ transform: "scale(0)" }, { transform: "scale(1)" }], { duration: 450 * K, easing: STD, fill: "forwards" });
+  const suelta = () => fin(crece).then(() => fin(s.animate([{ opacity: 0.18 }, { opacity: 0 }], { duration: 250 * K, fill: "forwards" }))).then(() => s.remove());
+  addEventListener("pointerup", suelta, { once: true });
+  addEventListener("pointercancel", suelta, { once: true });
+});
+
+/* ===== Conexiones ===== */
+tabs.addEventListener("click", (e) => { const b = e.target.closest("[role=tab]"); if (b) irA(b.dataset.tab); });
+tel.addEventListener("click", (e) => {
+  const a = e.target.closest("[data-a]");
+  if (!a) { const t = e.target.closest(".tabs-aj [role=tab]"); if (t) tabAj(t.dataset.t); return; }
+  if (a.dataset.a === "ajustes") abrirHoja();
+  else if (a.dataset.a === "listo") cerrarHoja();
+  else if (a.dataset.a === "estrella") estrella(a);
+});
+velo.addEventListener("click", cerrarHoja);
+addEventListener("keydown", (e) => { if (e.key === "Escape") cerrarHoja(); });
+
+const EVENTOS = { golL: () => gol("ars-mun", "l"), golV: () => gol("ars-mun", "v"), golTu: () => golTuEquipo("v"), golRival: () => golTuEquipo("l"), golAbajo: () => gol("gen-udi", "v", { abajo: true }), tiron: simularTiron, minuto, empieza, termina, recargar, ajustes: abrirHoja, reset: restablecer };
+document.querySelector(".evs").addEventListener("click", (e) => { const b = e.target.closest("[data-ev]"); if (b) EVENTOS[b.dataset.ev](); });
+function restablecer() { S.p = clonar(INICIAL); S.favs = new Set(["rma"]); S.otras = false; cerrarHoja(); if (S.dia !== "hoy") irA("hoy"); else repintar(); pantalla.scrollTop = 0; }
+
+/* Recorrido automático */
+let enRecorrido = false;
+document.getElementById("recorrido").addEventListener("click", async () => {
+  if (enRecorrido) return;
+  enRecorrido = true;
+  const paso = document.getElementById("paso");
+  const ver2 = async (id) => { await ver(tarjeta(id)); };
+  const P = [
+    ["Primera carga", recargar, 1500],
+    ["Cambiar a Mañana", () => irA("manana"), 1400],
+    ["Volver a Hoy", () => irA("hoy"), 1400],
+    ["Gol de Arsenal", () => gol("ars-mun", "l"), 2200],
+    ["Gol de tu equipo: confeti y vibración", () => golTuEquipo("v"), 2600],
+    ["Gol fuera de vista: aviso arriba", () => gol("gen-udi", "v", { abajo: true }), 1500],
+    ["Tocar el aviso", () => document.querySelector(".aviso-gol")?.click(), 2800],
+    ["Pasa un minuto (cuenta atrás)", minuto, 1400],
+    ["Empieza Alavés–Elche: pasa a En vivo", empieza, 2000],
+    ["Termina Go Ahead–Ajax: pasa a Resultados", termina, 2200],
+    ["Abrir «Otras ligas»", async () => { const s = panel.querySelector(".otras > summary"); await ver(s); s.click(); }, 1600],
+    ["Abrir Ajustes", abrirHoja, 1300],
+    ["Pestaña «Mis equipos»", () => tabAj("equipos"), 1300],
+    ["Marcar favorito", () => { const b = hoja.querySelector('[data-a="estrella"][aria-pressed="false"]'); if (b) estrella(b); }, 1400],
+    ["Cerrar Ajustes", cerrarHoja, 1000],
+    ["Tirar para actualizar", simularTiron, 2200],
+  ];
+  S.p = clonar(INICIAL); S.otras = false; S.tabAj = "ligas"; S.favs = new Set(["rma"]);
+  await cerrarHoja();
+  for (const [t, f, ms] of P) { paso.textContent = "▶ " + t; await f(); await espera(ms); }
+  paso.textContent = "Recorrido terminado.";
+  enRecorrido = false;
+});
+
+/* Controles de enfoque, velocidad, tema y movimiento reducido */
+const DESC = {
+  actual: { t: "Actual", r: "Lo que hay hoy en producción. Casi nada se mueve y los cambios de datos no se animan.", f: {
+    "Cambio de día": "Fundido de 150 ms; la píldora salta.", "Gol": "El número cambia de golpe.", "Cuenta atrás": "Cambia de golpe.",
+    "Empieza / termina": "La tarjeta aparece de golpe en su nueva sección.", "Primera carga": "El contenido sustituye a los esqueletos sin transición.",
+    "Otras ligas": "Se abre de golpe; la flecha gira en 150 ms.", "Ajustes": "Sube en 220 ms; se cierra de golpe.", "Favorito": "Cambia de golpe.",
+    "Al tocar": "Nada.", "Curvas": "ease-out y (.2,.8,.2,1)." } },
+  sutil: { t: "Sutil", r: "Solo fundidos y desplazamientos mínimos, 100–220 ms. Se nota que algo cambió sin llamar la atención; nada rueda ni rebota.", f: {
+    "Cambio de día": "La píldora se desliza 200 ms; el contenido se funde (100 + 180 ms).", "Gol": "El número se funde y la mitad del equipo destella muy suave.",
+    "Cuenta atrás": "La cifra se funde.", "Empieza / termina": "La placa se funde y la tarjeta aparece con un fundido en su sección.",
+    "Primera carga": "El panel entero se funde en 220 ms.", "Otras ligas": "Se despliega en 200 ms.", "Ajustes": "Sube 24 px con fundido; se va igual en 150 ms.",
+    "Favorito": "La estrella se funde y crece un poco.", "Al tocar": "El elemento se atenúa al pulsar.", "Curvas": "Estándar (.2,0,0,1)." } },
+  google: { t: "Google (Material 3)", r: "Movimiento con dirección: cada cosa viene de algún sitio y va a otro. Números que ruedan, onda al tocar. 90–450 ms.", f: {
+    "Cambio de día": "Eje compartido: el contenido sale y entra deslizándose 30 px hacia el día elegido (90 + 210 ms); la píldora viaja 300 ms.",
+    "Gol": "El número rueda hacia arriba como un marcador (400 ms) y la mitad del equipo destella.", "Cuenta atrás": "La cifra rueda hacia abajo.",
+    "Empieza / termina": "Fundido a través en la placa (90 + 210 ms, escala .92→1) y la tarjeta viaja a su nueva sección (420 ms). Al terminar, crece la franja del ganador.",
+    "Primera carga": "Las tarjetas suben 16 px en cascada, 30 ms entre una y otra.", "Otras ligas": "Se despliega en 350 ms; se recoge en 200.",
+    "Ajustes": "La hoja sube entera en 450 ms y baja acelerando en 250; el velo se funde.", "Favorito": "La estrella crece con un pequeño exceso (1,15).",
+    "Al tocar": "Onda desde el dedo; capa de color al pasar el ratón.", "Curvas": "Enfática (.05,.7,.1,1) al entrar, (.3,0,.8,.15) al salir, estándar para lo demás." } },
+  expresivo: { t: "Expresivo (Material 3 Expressive)", r: "Muelles con rebote y momentos con carácter. Más deportivo y más memorable; también más fácil de cansar si se abusa.", f: {
+    "Cambio de día": "El contenido se lanza con un muelle; la píldora se estira hacia el destino y rebota.",
+    "Gol": "Una banda «¡Gol!» del color del equipo barre la tarjeta y un balón monocromo la cruza por detrás de la palabra hacia la portería rival (en diagonal, con estela y rampa de velocidad) y al salir da un golpe que hace temblar la banda de abajo a la izquierda hacia arriba a la derecha; luego el número rueda y salta.", "Cuenta atrás": "La cifra rueda con rebote.",
+    "Empieza / termina": "La placa gira como un marcador de estadio y la tarjeta viaja con muelle.", "Primera carga": "Las tarjetas suben 28 px con muelle, 45 ms entre una y otra.",
+    "Otras ligas": "Se despliega con muelle.", "Ajustes": "Sube con muelle; al cerrar toma impulso y cae.", "Favorito": "La estrella aparece girando y suelta chispas.",
+    "Al tocar": "Todo se hunde un poco y vuelve con rebote.",
+    "Reloj": "Línea roja en el borde inferior de cada partido en vivo que se llena del 0 al 90'; en el descanso late (abre «Otras ligas»).",
+    "Gol fuera de vista": "Baja un aviso «Gol · …» con flecha; al tocarlo te lleva a la tarjeta y lo celebra. Si no lo tocas, se va a los 5 s.",
+    "Tu equipo": "Su gol: «¡Goool!», confeti con sus colores y vibración (Android). El gol de su rival se anima como cualquier otro.",
+    "Pitidos": "Como la banda del gol, pero con un silbato de fondo tras la palabra que se agita y suelta ondas y rayas de sonido: «Empieza» con un pitido, «Final» con tres (pi, pi, piii).",
+    "Marca": "El punto rojo cae botando al cargar y salta con cada gol.",
+    "Actualizar": "Arrastra el césped hacia abajo: aparece el balón y al soltar se chuta como un gol (estela, golpe en el borde, la banda tiembla, el punto salta); luego carga.",
+    "Césped": "Al cambiar de día, las franjas se desplazan como una cámara recorriendo el campo.", "Curvas": `Muelles con linear(): suave (≈${SUAVE.ms} ms) y con rebote (≈${REBOTE.ms} ms).` } },
+};
+function pintarDesc() {
+  const d = DESC[S.modo];
+  document.getElementById("desc").innerHTML = `<h2>${d.t}</h2><p class="res">${d.r}</p><dl>${Object.entries(d.f).map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join("")}</dl>${S.reducido ? `<p class="red">Movimiento reducido (propuesta): sin desplazamientos, escalas, ondas ni bucles; solo fundidos de 75–150 ms para que se note el cambio.</p>` : ""}`;
+}
+function marcar(cont, attr, val) { for (const b of cont.querySelectorAll("button")) b.setAttribute("aria-pressed", String(b.dataset[attr] === val)); }
+function ponModo(m) { S.modo = m; tel.dataset.modo = m; marcar(modos, "m", m); pintarDesc(); }
+const modos = document.getElementById("modos"), vel = document.getElementById("vel"), tema = document.getElementById("tema"), red = document.getElementById("reducido");
+modos.addEventListener("click", (e) => { const b = e.target.closest("[data-m]"); if (b) ponModo(b.dataset.m); });
+vel.addEventListener("click", (e) => { const b = e.target.closest("[data-k]"); if (!b) return; K = +b.dataset.k; document.documentElement.style.setProperty("--k", K); marcar(vel, "k", b.dataset.k); });
+tema.addEventListener("click", (e) => { const b = e.target.closest("[data-t]"); if (!b) return; tel.dataset.tema = b.dataset.t; marcar(tema, "t", b.dataset.t); });
+red.addEventListener("change", () => { S.reducido = red.checked; red.checked ? (tel.dataset.reducido = "") : delete tel.dataset.reducido; pintarDesc(); });
+
+/* Inicio */
+red.checked = S.reducido; if (S.reducido) tel.dataset.reducido = "";
+const oscuro = matchMedia("(prefers-color-scheme: dark)").matches;
+tel.dataset.tema = oscuro ? "oscuro" : "claro"; marcar(tema, "t", tel.dataset.tema);
+marcar(vel, "k", "1");
+ponModo("expresivo");
+repintar();
+moverInd(tabs, tabs.querySelector('[data-tab="hoy"]'), false);
+botaPunto("cae");
+</script>
+</body>
+</html>

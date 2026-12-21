@@ -40,6 +40,14 @@
 
 ## Pendientes
 
+- Movimiento: maqueta aprobada en `docs/diseno/movimiento.html` (servir con `python3 -m http.server` en `docs/diseno`). Enfoque **Expresivo** (muelles con linear()) más extras elegidos:
+  - Gol: banda del color del equipo; balón monocromo (tono entre fondo y texto) que cruza de esquina a esquina hacia la portería rival, por detrás de la palabra (contorno del color de la banda), sin girar, con estela, rampa de velocidad, golpe y temblor. Gol de tu equipo: «¡Goool!», confeti y vibración; el del rival de tu equipo, como cualquier otro.
+  - 1 reloj del partido (línea 0–90', late en el descanso); 2 aviso de gol fuera de vista; 6/7 banda «Empieza»/«Final» con silbato de fondo a la izquierda que se agita y pita 1 o 3 veces (Web Audio); 8 punto de la marca que bota y salta con cada gol; 9 tirar del césped para actualizar, el balón se chuta con efectos de gol (sin texto ni bote); 10 césped que se desplaza al cambiar de día.
+  - Siguiente: `docs/spec-movimiento.md` y construir por cortes. Decidir si el sonido es opcional (ajuste) en la app real.
+- Pasada de Unslop (antislop) sobre la interfaz.
+- Logo de la app con la skill `logo-design`.
+- Commit `0b13737` («Sin confirmar» en partidos por jugar con la hora pasada) sin subir; subirlo despliega por Workers Builds.
+
 - Confirmar con una llamada real el error de cuota (3036 / «daily free allocation», criterio 17) y medir Neurons.
 - cerbero (medio):
   - El límite por IP es esquivable rotando IPv6; usar prefijo /64.
