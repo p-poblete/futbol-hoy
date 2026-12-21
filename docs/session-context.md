@@ -2,6 +2,12 @@
 
 ## Estado actual (2026-12-20)
 
+- Commit `206aae7` movimiento según `docs/spec-movimiento.md` con `/minerva`, 4 cortes en 1 iteración cada uno; 206 tests; typecheck y build pasan; minos SIN BLOQUEANTES; linceo: CLS 0,017, INP ~64 ms, consola limpia.
+  - Módulos nuevos: `src/lib/muelle.ts`, `eventos.ts`, `sonido.ts`, `tiron.ts`; `src/cliente/movimiento.ts`, `silbato.ts`.
+  - Ajuste «Sonido y vibración» bajo «General» en Ajustes > Ligas (clave `futbolhoy:sonido`).
+  - Importantes pendientes (minos, corte 3): en «Final» falta la franja verde del ganador que crece con REBOTE (§3.4.6); en «Empieza» la placa no gira hacia «En vivo» (§3.4.5).
+  - Menores: desmarcar favorito sin rebote (la fila desaparece); píldora ausente hasta cargar el JS; AudioContext creado con el ajuste apagado; si `pedir` falla al volver de segundo plano se pierde una celebración; aviso de gol solapa logo y «Ajustes»; vivo→finalizado con etiqueta y marcador cambiado cuenta como gol; primer pitido tras el primer gesto puede perderse; CLS 0,071 del pie al crecer «Resultados» tras un final por temporizador (ya existía).
+  - M3/M7 (cuenta atrás que rueda, reloj del partido) sin probar con partidos reales.
 - Commit `0aac77c` (colores v2): colores de club según `docs/spec-rediseno.md` §3.8 (blanco/negro por croma, alterno antes que neutro, ΔE OKLab, aclarado conservando tono, color dominante del escudo si ESPN da negro/negro o blanco/gris, contorno del escudo); resultados sin atenuado con franja verde separada del ganador; tema claro blanco neutro (#fff, líneas #e6e6e6, filo 1 px). 180 tests; censor APROBADO; linceo OK.
 - Repo en GitHub privado `p-poblete/futbol-hoy` (rama `main`; `master` renombrada). Rama local `corte-1-portada` sin subir.
 - Pendiente: conectar Workers Builds desde el panel (Workers & Pages → futbol-hoy → Settings → Builds → Connect; build `npm test && npm run build`, deploy `npx cf deploy`, raíz `/`). Riesgos: nombre del Worker (config en `cloudflare.config.ts`, no wrangler) y permiso `ai:write` del token de build (si falla, variable `CLOUDFLARE_API_TOKEN`).
@@ -40,10 +46,7 @@
 
 ## Pendientes
 
-- Movimiento: maqueta aprobada en `docs/diseno/movimiento.html` (servir con `python3 -m http.server` en `docs/diseno`). Enfoque **Expresivo** (muelles con linear()) más extras elegidos:
-  - Gol: banda del color del equipo; balón monocromo (tono entre fondo y texto) que cruza de esquina a esquina hacia la portería rival, por detrás de la palabra (contorno del color de la banda), sin girar, con estela, rampa de velocidad, golpe y temblor. Gol de tu equipo: «¡Goool!», confeti y vibración; el del rival de tu equipo, como cualquier otro.
-  - 1 reloj del partido (línea 0–90', late en el descanso); 2 aviso de gol fuera de vista; 6/7 banda «Empieza»/«Final» con silbato de fondo a la izquierda que se agita y pita 1 o 3 veces (Web Audio); 8 punto de la marca que bota y salta con cada gol; 9 tirar del césped para actualizar, el balón se chuta con efectos de gol (sin texto ni bote); 10 césped que se desplaza al cambiar de día.
-  - Siguiente: `docs/spec-movimiento.md` y construir por cortes. Decidir si el sonido es opcional (ajuste) en la app real.
+- Movimiento (pendientes de minos y de prueba real, ver Estado actual): franja verde del ganador en «Final» con REBOTE (§3.4.6); placa de «Empieza» que gire hacia «En vivo» (§3.4.5); desmarcar favorito sin rebote; píldora ausente hasta cargar el JS; AudioContext con el ajuste apagado; pérdida de celebración si `pedir` falla al volver de segundo plano; aviso de gol que solapa logo y «Ajustes»; vivo→finalizado con etiqueta y marcador cambiado cuenta como gol; primer pitido tras el primer gesto; CLS 0,071 del pie al crecer «Resultados» (ya existía); M3/M7 sin probar con partidos reales.
 - Pasada de Unslop (antislop) sobre la interfaz.
 - Logo de la app con la skill `logo-design`.
 - Commit `0b13737` («Sin confirmar» en partidos por jugar con la hora pasada) sin subir; subirlo despliega por Workers Builds.
