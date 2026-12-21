@@ -62,9 +62,9 @@
 
 ## Siguiente paso
 
-00. Conectar Workers Builds desde el panel (ver Estado actual) y comprobar un despliegue desde `main`.
-0. Spec del escritorio (1280 px, columna estrecha) con su propio plan, como pidió Piero. Pendientes del rediseño: escudo de «Tu equipo» pedido a 56 px y mostrado a 80 (borroso en alta densidad); el mini cartel no lleva ★ (spec §3.5); foco de «Actualizar» sin probar en navegador; `docs/diseno.md` desfasado frente a v2; copia Impeccable 4.8.0 de Codex.
-1. Caché en workers.dev: las peticiones repetidas no se aceleran (la Cache API probablemente no actúa en workers.dev, riesgo de §8). Medir y, si se confirma, usar el respaldo en memoria o un dominio propio. Cada pregunta con equipo hace ~46 subpeticiones (límite Free: 50).
-2. Calidad del modelo: «¿qué partidos hay hoy?» llegó a decir «4 pendientes» con todos finalizados; los modelos mejores (gpt-oss-120b, deepseek) no están en el plan Free. Medirlo en el corte 5.
-3. Pendiente menor: tarjetas de equipo y de fecha mezcladas si el modelo consulta ambas; error de cuota 3036 sin confirmar en real.
-4. Corte 4 (`partido_en_vivo` y `tabla_posiciones`) con `/minerva`.
+1. Conectar Workers Builds desde el panel (ver Estado actual) y comprobar un despliegue desde `main`.
+2. Spec del escritorio (1280 px, columna estrecha) con su propio plan, como pidió Piero. Pendientes del rediseño: escudo de «Tu equipo» pedido a 56 px y mostrado a 80 (borroso en alta densidad); el mini cartel no lleva ★ (spec §3.5); foco de «Actualizar» sin probar en navegador; `docs/diseno.md` desfasado frente a v2; copia Impeccable 4.8.0 de Codex.
+3. Caché en workers.dev: las peticiones repetidas no se aceleran (la Cache API probablemente no actúa en workers.dev, riesgo de §8). Medir y, si se confirma, usar el respaldo en memoria o un dominio propio. Cada pregunta con equipo hace ~46 subpeticiones (límite Free: 50).
+4. Calidad del modelo: «¿qué partidos hay hoy?» llegó a decir «4 pendientes» con todos finalizados; los modelos mejores (gpt-oss-120b, deepseek) no están en el plan Free. Medirlo en el corte 5.
+5. Pendiente menor: tarjetas de equipo y de fecha mezcladas si el modelo consulta ambas; error de cuota 3036 sin confirmar en real.
+6. Corte 4 (`partido_en_vivo` y `tabla_posiciones`) con `/minerva`.
