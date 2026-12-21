@@ -57,3 +57,23 @@ export function placa(p: Partido, ahora: number, zona: string): Placa {
   }
   return { principal: hora, marcador: false, etiqueta: etiqueta ?? null, vivo: false };
 }
+
+const PRORROGA = new Set([
+  "STATUS_OVERTIME",
+  "STATUS_EXTRA_TIME",
+  "STATUS_FIRST_HALF_EXTRA_TIME",
+  "STATUS_SECOND_HALF_EXTRA_TIME",
+  "STATUS_END_OF_EXTRATIME",
+]);
+
+/** Línea del reloj del cartel en vivo (spec de movimiento §3.3.11): fracción 0–1 y si late (descanso); null si no hay minuto. */
+export function relojPartido(p: Partido): { fraccion: number; descanso: boolean } | null {
+  if (p.estado.apartado !== "vivo") return null;
+  const c = p.estado.codigo;
+  if (c === "STATUS_HALFTIME") return { fraccion: 45 / 90, descanso: true };
+  if (c === "STATUS_HALFTIME_ET") return { fraccion: 105 / 120, descanso: true };
+  if (c === "STATUS_END_OF_REGULATION" || c === "STATUS_SHOOTOUT") return { fraccion: 1, descanso: false };
+  const n = /^\d+/.exec(p.minuto ?? "");
+  if (!n) return null;
+  return { fraccion: Math.min(1, Number(n[0]) / (PRORROGA.has(c) ? 120 : 90)), descanso: false };
+}

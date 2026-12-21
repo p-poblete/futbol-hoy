@@ -3,17 +3,27 @@ import { CATALOGO, LISTA_INICIAL, REGIONES, logoLiga } from "../lib/catalogo";
 import { elegirTuEquipo, repartirDia, repartirPortada, type TuEquipo, type Capa, type Capas, type Otras } from "../lib/capas";
 import { colorContorno, colorearCartel, sinColorEspn } from "../lib/colores";
 import { fechaLocal, horaLocal, resolverZona, sumarDias } from "../lib/dia";
-import { placa } from "../lib/formato";
+import { placa, relojPartido } from "../lib/formato";
 import { agruparDia, calcularPortada, type Item } from "../lib/portada";
 import { buscarEquipos, type EquipoLista } from "../lib/equipos";
-import { CLAVE_EQUIPOS, CLAVE_LIGAS, equiposConocidos, escribirEquipos, escribirLigas, leerEquipos, leerLigas, moverA } from "../lib/preferencias";
+import { CLAVE_EQUIPOS, CLAVE_LIGAS, equiposConocidos, escribirEquipos, escribirLigas, escribirSonido, leerEquipos, leerLigas, leerSonido, moverA, CLAVE_SONIDO } from "../lib/preferencias";
 import type { Partido } from "../lib/tipos";
+import { aplicarCambios, avisoGol, bandaGol, bandaSilbato, botaPunto, bajarHoja, capturar, cesped, desplegar, entradaInicial, entrarPanel, estrella, limpiarHoja, moverInd, posicionarInd, reducido as movimientoReducido, salirPanel, subirHoja, tiron, vibrar, type Rango } from "./movimiento";
+import { detectar, elegir, fotografiar, type Evento, type Foto } from "../lib/eventos";
+import { PITO_EMPIEZA, PITO_FINAL } from "../lib/sonido";
+import { ajustarSonido, pitar, sonidoActivo } from "./silbato";
 import { analizarColor, analizarEscudo, colorGuardado, contornoGuardado } from "./escudos";
 
 type Pestana = "ayer" | "hoy" | "manana";
 interface Dia {
   partidos: Partido[];
   actualizado: number;
+}
+
+try {
+  ajustarSonido(leerSonido(localStorage.getItem(CLAVE_SONIDO)));
+} catch {
+  /* sin almacenamiento: activado */
 }
 
 function cargarLigas(): string[] {
@@ -187,10 +197,11 @@ async function pedir(forzar = false): Promise<void> {
   try {
     render();
   } finally {
+    // Tras volver de segundo plano, la última petición encadenada pinta sin celebrar; las siguientes sí.
     if (pendiente) {
       pendiente = false;
       void pedir();
-    }
+    } else volviendo = false;
   }
 }
 
@@ -250,7 +261,10 @@ export function cartel(i: Item, ahora: number, grande?: { apoyo: string }): stri
   const favL = MIS_EQUIPOS.includes(p.local.id);
   const favV = MIS_EQUIPOS.includes(p.visitante.id);
   const apoyo = grande ? `<p class="apoyo">${esc(grande.apoyo)}</p>` : "";
-  return `<article class="p${fin}${grande ? " grande" : ""}" data-id="${esc(p.id)}" style="${estilo(c)}">${nota}<div class="caja">${mitad(p.local, "l", c.l, favL)}<div class="centro"><span class="${pl.marcador ? "marcador" : "hora"}${/^\d/.test(pl.principal) ? "" : " texto-placa"}">${esc(pl.principal)}</span>${etiqueta}</div>${mitad(p.visitante, "v", c.v, favV)}</div>${apoyo}</article>`;
+  const cuenta = p.estado.apartado === "porJugar" && /^(\d+ (min|h)( \d\d)?|Ya empieza)$/.test(pl.principal) ? ` data-cuenta="${esc(pl.principal)}"` : "";
+  const rl = relojPartido(p);
+  const reloj = rl ? `<i class="reloj${rl.descanso ? " ht" : ""}" style="--min:${rl.fraccion}" aria-hidden="true"></i>` : "";
+  return `<article class="p${fin}${grande ? " grande" : ""}" data-id="${esc(p.id)}" style="${estilo(c)}">${nota}<div class="caja">${mitad(p.local, "l", c.l, favL)}<div class="centro"><span class="${pl.marcador ? "marcador" : "hora"}${/^\d/.test(pl.principal) ? "" : " texto-placa"}"${cuenta}>${esc(pl.principal)}</span>${etiqueta}</div>${mitad(p.visitante, "v", c.v, favV)}${reloj}</div>${apoyo}</article>`;
 }
 
 /** «Tu equipo» (spec §3.5): carteles grandes con «Liga · estado» y, si hay, «Después: HH:MM». */
@@ -306,7 +320,7 @@ function capa(clave: string, c: Capa | null, ahora: number, opciones: { mini?: b
 function otras(o: Otras | null, clave: string, abrir: boolean, ahora: number): string {
   if (!o) return "";
   const sub = (t: string, lista: Item[], mini = false) => (lista.length ? `<p class="subcapa">${t}</p>${carteles(lista, ahora, mini)}` : "");
-  return `<details class="mas otras" data-clave="${clave}"${abrir ? " open" : ""}><summary><span>Otras ligas</span><span class="res">${esc(o.resumen)}</span></summary>${sub("En vivo", o.enVivo)}${sub("Próximos", o.proximos)}${sub("Resultados", o.resultados, true)}</details>`;
+  return `<details class="mas otras" data-clave="${clave}"${abrir ? " open" : ""}><summary><span>Otras ligas</span><span class="res">${esc(o.resumen)}</span></summary><div class="cont">${sub("En vivo", o.enVivo)}${sub("Próximos", o.proximos)}${sub("Resultados", o.resultados, true)}</div></details>`;
 }
 
 /** Pinta las tres capas y «Otras ligas»; en día vacío, abre Otras ligas la primera vez. */
@@ -336,7 +350,88 @@ function vistaOtroDia(ahora: number): string {
 
 const esqueleto = `<div class="esq titulo"></div>${'<div class="esq"></div>'.repeat(2)}${'<div class="esq mini"></div>'.repeat(3)}`;
 
-function render(): void {
+let primeraCarga = true;
+/** Mientras el contenido sale por un cambio de día, `render()` no toca el panel. */
+let saliendo = false;
+
+// Eventos del partido (spec de movimiento §3.4): una celebración a la vez; mientras dura, `render()` solo marca `renderPendiente`.
+let fotoPrevia: Map<string, Foto> | null = null;
+let fotoClave = "";
+let volviendo = false;
+let celebrando = false;
+let renderPendiente = false;
+let cancelarFiesta: (() => void) | null = null;
+
+/** Quita la celebración en curso al momento (cambio de día, Ajustes). */
+function detenerFiesta(): void {
+  cancelarFiesta?.();
+  cancelarFiesta = null;
+  celebrando = false;
+  renderPendiente = false;
+}
+
+/** A la vista si se ve al menos la mitad del cartel; dentro de «Otras ligas» cerrado no tiene altura. */
+function visible(el: Element): boolean {
+  const r = el.getBoundingClientRect();
+  return r.height > 0 && Math.min(r.bottom, innerHeight) - Math.max(r.top, 0) >= r.height / 2;
+}
+
+const cartelDe = (id: string) => panel.querySelector<HTMLElement>(`[data-id="${CSS.escape(id)}"]`);
+
+/** Banda de gol sobre el cartel pintado; al acabar, render con los datos nuevos (FLIP y número que rueda desde el valor viejo). */
+function celebrar(card: HTMLElement, id: string, lado: "l" | "v", tuyo: boolean): Promise<void> {
+  return fiesta(bandaGol(card, lado, tuyo), { id, lado });
+}
+
+async function fiesta(b: { fin: Promise<boolean>; cancelar: () => void }, celebrado?: { id: string; lado: "l" | "v" }): Promise<void> {
+  celebrando = true;
+  cancelarFiesta = b.cancelar;
+  botaPunto("salta");
+  const completa = await b.fin;
+  if (!completa) return;
+  cancelarFiesta = null;
+  celebrando = false;
+  renderPendiente = false;
+  htmlPrevio = "";
+  render(false, celebrado);
+}
+
+/** Gol fuera de vista: aviso fijo; al tocarlo lleva al cartel y lo celebra con la cifra vieja. */
+function avisarGol(e: Extract<Evento, { tipo: "gol" }>, card: HTMLElement, viejo: string): void {
+  const p = todos().find((x) => x.id === e.id);
+  if (!p) return;
+  const texto = `Gol · ${p.local.nombre} ${p.local.goles ?? 0}–${p.visitante.goles ?? 0} ${p.visitante.nombre}`;
+  const ref = card.closest("details:not([open])") ?? card;
+  anunciar(texto);
+  avisoGol(texto, ref.getBoundingClientRect().top < 0, async () => {
+    const c0 = cartelDe(e.id);
+    if (!c0) return;
+    const d = c0.closest("details");
+    if (d && !d.open) {
+      d.open = true;
+      if (d.dataset.clave) abiertos.add(d.dataset.clave);
+    }
+    const reduc = movimientoReducido();
+    c0.scrollIntoView({ block: "center", behavior: reduc ? "auto" : "smooth" });
+    if (reduc || celebrando) return;
+    await new Promise((r) => setTimeout(r, 650));
+    const c = cartelDe(e.id);
+    const marc = c?.querySelector(".marcador");
+    if (!c || !marc || celebrando) return;
+    marc.textContent = viejo;
+    void celebrar(c, e.id, e.lado, MIS_EQUIPOS.includes(p[e.lado === "l" ? "local" : "visitante"].id));
+  });
+}
+
+/**
+ * `sinAnimar`: el contenido es de otro día; no se comparan cifras, relojes ni eventos con el render anterior.
+ * `celebrado`: el gol cuya banda acaba de terminar.
+ */
+function render(sinAnimar = false, celebrado?: { id: string; lado: "l" | "v" }): void {
+  if (celebrando) {
+    renderPendiente = true;
+    return;
+  }
   const ahora = Date.now();
   const listo = necesarias().every((f) => dias.has(f));
   const error = !listo && hayError();
@@ -359,7 +454,39 @@ function render(): void {
       : "") +
     `<button type="button" class="act" id="actualizar">Actualizar</button>`;
   if (focoAct) document.getElementById("actualizar")?.focus();
-  if (html !== htmlPrevio) {
+  if (html !== htmlPrevio && !saliendo) {
+    const antes = sinAnimar || primeraCarga || !listo ? null : capturar(panel);
+    // Eventos: la instantánea actual pasa a ser la anterior en este mismo momento.
+    const clave = `${pestana}|${hoy}`;
+    const foto = listo ? fotografiar(todos()) : null;
+    const comparar = !!foto && !!fotoPrevia && !!antes && fotoClave === clave && !volviendo && !ajustes.open && document.visibilityState === "visible";
+    const eventos = comparar ? detectar(fotoPrevia!, foto!).filter((e) => cartelDe(e.id)) : [];
+    fotoPrevia = foto;
+    fotoClave = clave;
+    const orden = [...panel.querySelectorAll<HTMLElement>("[data-id]")].map((c) => c.dataset.id!);
+    const elegido = elegir(eventos, orden, (e) => {
+      const p = todos().find((x) => x.id === e.id);
+      return !!p && e.tipo === "gol" && MIS_EQUIPOS.includes((e.lado === "l" ? p.local : p.visitante).id);
+    });
+    if (elegido?.tipo === "gol") {
+      const card = cartelDe(elegido.id)!;
+      const p = todos().find((x) => x.id === elegido.id)!;
+      const tuyo = MIS_EQUIPOS.includes((elegido.lado === "l" ? p.local : p.visitante).id);
+      if (!visible(card)) avisarGol(elegido, card, card.querySelector(".marcador")?.textContent ?? "");
+      else if (!movimientoReducido()) {
+        // La banda va sobre el cartel viejo; el panel se sustituye al terminar.
+        void celebrar(card, elegido.id, elegido.lado, tuyo);
+        return;
+      } else if (tuyo) vibrar([70, 50, 170]); // §3.2: con movimiento reducido no hay banda, pero el gol de tu equipo vibra.
+    }
+    else if (elegido && (elegido.tipo === "empieza" || elegido.tipo === "termina") && visible(cartelDe(elegido.id)!)) {
+      const [texto, pitos] = elegido.tipo === "empieza" ? (["Empieza", PITO_EMPIEZA] as const) : (["Final", PITO_FINAL] as const);
+      if (!movimientoReducido()) {
+        void fiesta(bandaSilbato(cartelDe(elegido.id)!, texto, pitos));
+        return;
+      }
+      pitar(pitos); // §3.2: con movimiento reducido no hay banda, pero el silbato suena si el ajuste está activo.
+    }
     htmlPrevio = html;
     panel.innerHTML = html;
     document.getElementById("reintentar")?.addEventListener("click", () => {
@@ -368,6 +495,12 @@ function render(): void {
       void pedir();
     });
     revisarEscudos();
+    if (antes) aplicarCambios(panel, antes, celebrado);
+    if (listo && primeraCarga) {
+      primeraCarga = false;
+      entradaInicial(panel);
+      botaPunto("cae");
+    }
   }
 }
 
@@ -488,6 +621,7 @@ const boton = (a: string, id: string, etiqueta: string, icono: string, extra = "
   `<button type="button" class="ico" data-a="${a}" data-id="${esc(id)}" aria-label="${esc(etiqueta)}"${extra}>${icono}</button>`;
 const fila = (logo: string, nombre: string, sub: string, botones: string, extra = "") =>
   `<li${extra}>${logo}<span class="ln">${esc(nombre)}${sub ? `<small>${esc(sub)}</small>` : ""}</span>${botones}</li>`;
+const estrellaFila = `<span class="est" aria-hidden="true">${ICONO.estrella}</span>`;
 const escudoFila = (url?: string) =>
   url ? `<img class="lg" src="${esc(reducido(url, 28))}" width="28" height="28" alt="" loading="lazy">` : `<span class="lg"></span>`;
 
@@ -511,7 +645,7 @@ function renderEquipos(): void {
   let html = `<h3 class="bloque" id="t-equipos">Mis equipos</h3><p class="ayuda">Sus partidos salen primero, marcados con ${ICONO.estrella}.</p>`;
   if (listaEquipos) {
     html += favs.length
-      ? `<ul class="filas" aria-label="Mis equipos">${favs.map((e) => fila(escudoFila(e.escudo), e.nombre, e.liga, boton("eq-quita", e.id, `Quitar ${e.nombre}`, ICONO.quitar))).join("")}</ul>`
+      ? `<ul class="filas" aria-label="Mis equipos">${favs.map((e) => fila(escudoFila(e.escudo) + estrellaFila, e.nombre, e.liga, boton("eq-quita", e.id, `Quitar ${e.nombre}`, ICONO.quitar))).join("")}</ul>`
       : `<p class="aviso">Aún no tienes equipos favoritos.</p>`;
   } else if (MIS_EQUIPOS.length) {
     html += `<p class="aviso">Tienes ${MIS_EQUIPOS.length} equipo(s) guardado(s). Abre el buscador para verlos y editarlos.</p>`;
@@ -538,6 +672,14 @@ let tomada: { id: string; previo: string[] } | null = null;
 
 type PestanaAj = "ligas" | "equipos";
 let pestanaAj: PestanaAj = "ligas";
+
+let rangoAj: Rango | null = null;
+/** Coloca la píldora bajo la pestaña activa de Ajustes (necesita la hoja abierta para medir). */
+function indAj(): Rango | null {
+  const c = ajustes.querySelector<HTMLElement>(".tabs-aj");
+  const b = c?.querySelector<HTMLElement>('[aria-selected="true"]');
+  return c && b && ajustes.open ? posicionarInd(c, b) : null;
+}
 
 function renderAjustes(foco?: string): void {
   const n = MIS_LIGAS.length;
@@ -566,16 +708,19 @@ function renderAjustes(foco?: string): void {
     `<h3 class="bloque">Mis ligas</h3><p class="ayuda" id="ayuda-orden">Arrastra <span class="ico-inline">${ICONO.mover}</span> para ordenar. Con teclado: Espacio para tomar, flechas para mover, Espacio para soltar.</p>` +
     (n ? `<ol class="filas orden" aria-label="Mis ligas, en orden">${lista}</ol>` : `<p class="aviso">No tienes ligas: todo aparece en «Otras ligas».</p>`) +
     (faltan.length ? `<h3 class="bloque">Añadir</h3>${resto}` : "") +
-    `<div class="acc"><button type="button" data-a="reset" class="texto">Restablecer lista inicial</button></div>`;
+    `<div class="acc"><button type="button" data-a="reset" class="texto">Restablecer lista inicial</button></div>` +
+    `<h3 class="bloque">General</h3><ul class="filas"><li><span class="ln" id="t-sonido">Sonido y vibración</span><button type="button" role="switch" class="sw" data-a="sonido" aria-labelledby="t-sonido" aria-checked="${sonidoActivo()}"></button></li></ul>` +
+    `<p class="ayuda">Silbato al empezar y terminar un partido, y vibración en el gol de tu equipo.</p>`;
   ajustes.innerHTML =
     `<div class="hoja-in"><div class="asa" aria-hidden="true"></div>` +
     `<div class="cab-aj"><h2 id="t-ajustes" tabindex="-1">Ajustes</h2><button type="button" data-a="cerrar" class="listo">Listo</button></div>` +
-    `<div class="tabs-aj" role="tablist" aria-label="Ajustes">${tab("ligas", "Ligas")}${tab("equipos", "Equipos")}</div>` +
+    `<div class="tabs-aj" role="tablist" aria-label="Ajustes"><span class="ind" aria-hidden="true"></span>${tab("ligas", "Ligas")}${tab("equipos", "Equipos")}</div>` +
     `<div id="panel-aj" role="tabpanel" aria-labelledby="tab-aj-${pestanaAj}">` +
     (pestanaAj === "ligas" ? ligas : `<section id="mis-equipos" aria-labelledby="t-equipos"></section>`) +
     `</div></div>`;
   quitarLogosRotos(ajustes);
   renderEquipos();
+  rangoAj = indAj();
   if (foco) {
     const el = ajustes.querySelector<HTMLElement>(foco);
     (el && !(el as HTMLButtonElement).disabled ? el : ajustes.querySelector<HTMLElement>("button:not(:disabled)"))?.focus();
@@ -584,24 +729,50 @@ function renderAjustes(foco?: string): void {
 
 function abrirHoja(): void {
   if (ajustes.open) return;
+  if (celebrando) {
+    detenerFiesta();
+    htmlPrevio = "";
+    render(true);
+  }
   pestanaAj = "ligas";
   tomada = null;
   renderAjustes();
   ajustes.showModal();
+  rangoAj = indAj();
+  subirHoja(ajustes);
   abrirAjustes.setAttribute("aria-expanded", "true");
   ajustes.querySelector<HTMLElement>("#tab-aj-ligas")?.focus();
 }
 
 abrirAjustes.addEventListener("click", abrirHoja);
 
+/** Cierre animado: impulso, caída y `close()` al terminar. Mientras cierra, repetirlo no hace nada. */
+let cerrando = false;
+async function cerrarHoja(): Promise<void> {
+  if (cerrando || !ajustes.open) return;
+  cerrando = true;
+  await bajarHoja(ajustes);
+  if (ajustes.open) ajustes.close();
+  else cerrando = false;
+}
+
 // Escape durante el «tomar» con teclado cancela el movimiento, no cierra la hoja.
 let escapeDeMovimiento = false;
 ajustes.addEventListener("cancel", (e) => {
-  if (tomada || escapeDeMovimiento) e.preventDefault();
+  e.preventDefault();
+  if (!tomada && !escapeDeMovimiento) void cerrarHoja();
   escapeDeMovimiento = false;
+});
+// Chrome no deja cancelar «cancel» dos veces seguidas sin un gesto: Escape se intercepta en keydown.
+ajustes.addEventListener("keydown", (e) => {
+  if (e.key !== "Escape") return;
+  e.preventDefault();
+  if (!tomada) void cerrarHoja();
 });
 
 ajustes.addEventListener("close", () => {
+  limpiarHoja(ajustes);
+  cerrando = false;
   tomada = null;
   abrirAjustes.setAttribute("aria-expanded", "false");
   htmlPrevio = "";
@@ -613,7 +784,10 @@ function cambiarPestanaAj(p: PestanaAj): void {
   if (p === pestanaAj) return;
   pestanaAj = p;
   tomada = null;
+  const previo = rangoAj;
   renderAjustes();
+  const cont = ajustes.querySelector<HTMLElement>(".tabs-aj");
+  if (cont && previo && rangoAj) moverInd(cont, previo, rangoAj);
   ajustes.querySelector<HTMLElement>(`#tab-aj-${p}`)?.focus();
 }
 
@@ -639,7 +813,7 @@ const selMover = (id: string) => `button[data-a="mueve"][data-id="${id}"]`;
 
 ajustes.addEventListener("click", (e) => {
   if (e.target === ajustes) {
-    ajustes.close();
+    void cerrarHoja();
     return;
   }
   const tabAj = (e.target as HTMLElement).closest<HTMLElement>('[role="tab"][data-aj]');
@@ -653,12 +827,25 @@ ajustes.addEventListener("click", (e) => {
   const i = MIS_LIGAS.indexOf(id);
   const l = [...MIS_LIGAS];
   switch (b.dataset.a) {
+    case "sonido": {
+      const v = !sonidoActivo();
+      ajustarSonido(v);
+      b.setAttribute("aria-checked", String(v));
+      try {
+        localStorage.setItem(CLAVE_SONIDO, escribirSonido(v));
+      } catch {
+        /* sin almacenamiento */
+      }
+      return;
+    }
     case "eq-abre":
       void abrirBuscador();
       return;
     case "eq-anade":
       if (!MIS_EQUIPOS.includes(id)) guardarEquipos([...MIS_EQUIPOS, id]);
       renderEquipos();
+      for (const q of ajustes.querySelectorAll<HTMLElement>('#mis-equipos button[data-a="eq-quita"]'))
+        if (q.dataset.id === id) estrella(q.closest("li")!.querySelector<HTMLElement>(".est")!, true);
       ajustes.querySelector<HTMLElement>("#q-equipo")?.focus();
       return;
     case "eq-quita": {
@@ -689,7 +876,7 @@ ajustes.addEventListener("click", (e) => {
       anunciar("Lista inicial restablecida.");
       return;
     case "cerrar":
-      ajustes.close();
+      void cerrarHoja();
   }
 });
 
@@ -796,7 +983,20 @@ ajustes.addEventListener("pointercancel", () => terminarArrastre(false));
 
 // ---------- Pestañas y eventos ----------
 
-function seleccionar(p: Pestana, enfocar = false): void {
+const ORDEN: Pestana[] = ["ayer", "hoy", "manana"];
+const tabsDia = document.querySelector<HTMLElement>(".tabs")!;
+const banda = document.querySelector<HTMLElement>(".banda")!;
+let rangoDia: Rango | null = null;
+let ticket = 0;
+const indDia = () => {
+  const b = botones.find((x) => x.getAttribute("aria-selected") === "true");
+  return b ? posicionarInd(tabsDia, b) : null;
+};
+
+async function seleccionar(p: Pestana, enfocar = false): Promise<void> {
+  const dir = Math.sign(ORDEN.indexOf(p) - ORDEN.indexOf(pestana));
+  const mio = ++ticket;
+  if (celebrando) detenerFiesta();
   pestana = p;
   botones.forEach((b) => {
     const activa = b.dataset.tab === p;
@@ -805,42 +1005,57 @@ function seleccionar(p: Pestana, enfocar = false): void {
     if (activa && enfocar) b.focus();
   });
   panel.setAttribute("aria-labelledby", `tab-${p}`);
-  panel.classList.remove("fade");
-  void panel.offsetWidth;
-  panel.classList.add("fade");
-  htmlPrevio = "";
+  const previo = rangoDia;
+  rangoDia = indDia();
+  if (dir) {
+    if (previo && rangoDia) moverInd(tabsDia, previo, rangoDia);
+    cesped(banda, dir);
+  }
   const hayQuePedir = aPedir().length > 0;
   if (hayQuePedir) void pedir();
   else programar();
-  render();
+  if (dir) {
+    saliendo = true;
+    await salirPanel(panel, dir);
+    if (mio !== ticket) return;
+  }
+  saliendo = false;
+  htmlPrevio = "";
+  render(true);
+  entrarPanel(panel, dir);
 }
+
+tiron(() => void pedir(true));
 
 pie.addEventListener("click", (e) => {
   if ((e.target as HTMLElement).closest("#actualizar")) void pedir(true);
 });
 
 botones.forEach((b, i) => {
-  b.addEventListener("click", () => seleccionar(b.dataset.tab as Pestana));
+  b.addEventListener("click", () => void seleccionar(b.dataset.tab as Pestana));
   b.addEventListener("keydown", (e) => {
     const k = e.key;
     const dest = k === "ArrowRight" ? (i + 1) % 3 : k === "ArrowLeft" ? (i + 2) % 3 : k === "Home" ? 0 : k === "End" ? 2 : -1;
     if (dest < 0) return;
     e.preventDefault();
-    seleccionar(botones[dest]!.dataset.tab as Pestana, true);
+    void seleccionar(botones[dest]!.dataset.tab as Pestana, true);
   });
 });
 
-panel.addEventListener(
-  "toggle",
-  (e) => {
-    const d = e.target as HTMLDetailsElement;
-    const clave = d.dataset.clave;
-    if (!clave) return;
-    if (d.open) abiertos.add(clave);
-    else abiertos.delete(clave);
-  },
-  true,
-);
+// «Otras ligas» se despliega y recoge animando la altura; el estado abierto sigue en `abiertos`.
+const animando = new WeakSet<HTMLDetailsElement>();
+panel.addEventListener("click", (e) => {
+  const sm = (e.target as HTMLElement).closest("summary");
+  const d = sm?.parentElement;
+  if (!(d instanceof HTMLDetailsElement) || !d.dataset.clave) return;
+  e.preventDefault();
+  if (animando.has(d)) return;
+  const abrir = !d.open;
+  if (abrir) abiertos.add(d.dataset.clave);
+  else abiertos.delete(d.dataset.clave);
+  animando.add(d);
+  void desplegar(d, abrir).finally(() => animando.delete(d));
+});
 
 oscuro.addEventListener("change", () => render());
 
@@ -848,8 +1063,12 @@ document.addEventListener("visibilitychange", () => {
   if (document.visibilityState !== "visible") return;
   const ahora = Date.now();
   const cambio = comprobarDia();
-  if (cambio || proximaPeticion(todos(), ahora, ultimaPeticion, zona) <= ahora) void pedir(true);
-  else if (aPedir().length > 0) void pedir();
+  const forzar = cambio || proximaPeticion(todos(), ahora, ultimaPeticion, zona) <= ahora;
+  // Lo ocurrido en segundo plano se aplica sin celebrar (M13): `pedir()` lo desactiva al pintar.
+  if (forzar || aPedir().length > 0) {
+    volviendo = true;
+    void pedir(forzar);
+  }
   render();
 });
 
@@ -861,5 +1080,9 @@ function tick(): void {
 }
 
 render();
+rangoDia = indDia();
+const reposicionar = () => (rangoDia = indDia());
+addEventListener("resize", reposicionar);
+void document.fonts?.ready.then(reposicionar);
 void pedir(true);
 setTimeout(tick, 60_000 - (Date.now() % 60_000) + 50);

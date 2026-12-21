@@ -54,3 +54,9 @@ export function moverA(lista: string[], id: string, destino: number): string[] {
   l.splice(Math.max(0, Math.min(destino, l.length)), 0, id);
   return l;
 }
+
+export const CLAVE_SONIDO = "futbolhoy:sonido";
+
+/** «Sonido y vibración»: activado salvo que se guardara "0". */
+export const leerSonido = (texto: string | null): boolean => texto !== "0";
+export const escribirSonido = (activo: boolean): string => (activo ? "1" : "0");

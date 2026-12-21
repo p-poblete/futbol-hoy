@@ -18,6 +18,7 @@ export const prerender = true;
       <div class="banda">
       <header class="cab"><span class="marca" id="marca">Fútbol<i class="punto" aria-hidden="true"></i>hoy</span><button type="button" id="abrir-ajustes" class="aj" aria-expanded="false" aria-controls="ajustes" aria-haspopup="dialog"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><path d="M14 4v6M6 14v6"/></svg><span>Ajustes</span></button></header>
       <div class="tabs" role="tablist" aria-label="Día">
+        <span class="ind" aria-hidden="true"></span>
         <button type="button" role="tab" id="tab-ayer" data-tab="ayer" aria-controls="panel" aria-selected="false" tabindex="-1"><span class="dia">Ayer</span><small class="fecha"></small></button>
         <button type="button" role="tab" id="tab-hoy" data-tab="hoy" aria-controls="panel" aria-selected="true"><span class="dia">Hoy</span><small class="fecha"></small></button>
         <button type="button" role="tab" id="tab-manana" data-tab="manana" aria-controls="panel" aria-selected="false" tabindex="-1"><span class="dia">Mañana</span><small class="fecha"></small></button>
@@ -40,6 +41,12 @@ export const prerender = true;
   @media (prefers-color-scheme:dark){
     :root{--suelo:#0f0f0e;--tinta:#efefea;--suave:#a3a39b;--linea:#262624;--tab:#262624;--filo:transparent;--placa:#efefea;--placa-tx:#111111}
   }
+  html{overscroll-behavior-y:none}
+  body::before{content:"";position:fixed;inset:0 0 auto 0;height:140px;background:repeating-linear-gradient(90deg,#1c5a3b 0 28px,#185235 28px 56px);opacity:0;pointer-events:none;z-index:-1}
+  body.tirando::before{opacity:1}
+  .ptr{position:fixed;left:50%;top:0;z-index:5;color:#f2f7f2;opacity:0;pointer-events:none;transform:translate(-50%,-50px)}
+  .ptr svg{position:relative;width:40px;height:40px}
+  .ptr .estela{left:20px;top:20px}
   body{font:16px/1.5 "Schibsted Grotesk",system-ui,sans-serif;font-variant-numeric:tabular-nums;background:var(--suelo);color:var(--tinta);min-height:100vh;-webkit-tap-highlight-color:transparent;overflow-x:clip}
   ::selection{background:var(--placa);color:var(--placa-tx)}
   .app{max-width:480px;margin:0 auto;padding-bottom:40px}
@@ -57,10 +64,11 @@ export const prerender = true;
   .punto{width:10px;height:10px;border-radius:50%;background:var(--acento);flex:none}
   .aj{display:flex;align-items:center;gap:7px;font-weight:700;font-size:14px;padding:8px 12px;min-height:44px;margin-right:-12px;color:var(--fg)}
   .aj span{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:4px}
-  .tabs{display:flex;gap:2px;margin:12px 16px 0;padding:3px;background:var(--hueco);border-radius:999px}
-  .tabs button{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.1;font-weight:700;font-size:15px;padding:5px 8px;min-height:44px;border-radius:999px;color:var(--fg)}
+  .tabs{position:relative;display:flex;gap:2px;margin:12px 16px 0;padding:3px;background:var(--hueco);border-radius:999px}
+  .ind{position:absolute;inset:3px;border-radius:999px;background:var(--fg);clip-path:inset(0 100% 0 0)}
+  .tabs button{position:relative;z-index:1;flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.1;font-weight:700;font-size:15px;padding:5px 8px;min-height:44px;border-radius:999px;color:var(--fg)}
   .tabs .fecha{display:block;min-height:1.35em;font-size:12px;font-weight:500}
-  .tabs button[aria-selected="true"]{background:var(--fg);color:var(--verde)}
+  .tabs button[aria-selected="true"]{color:var(--verde)}
   #panel:focus{outline:none}
 
   /* Jerarquía: título de capa (28/800) > nombre de equipo (15,5/700) > liga y apoyo (13/500–700) */
@@ -83,9 +91,9 @@ export const prerender = true;
   .liga .lg.roto{display:none}
 
   /* Cartel */
-  .p{margin:0 16px 8px;border-radius:var(--r);overflow:hidden;outline:1px solid var(--filo);outline-offset:-1px}
-  .caja{display:grid;grid-template-columns:minmax(0,1fr) 104px minmax(0,1fr);gap:3px}
-  .eq{display:flex;flex-direction:column;align-items:center;gap:8px;padding:14px 6px 12px}
+  .p{position:relative;margin:0 16px 8px;border-radius:var(--r);overflow:hidden;outline:1px solid var(--filo);outline-offset:-1px}
+  .caja{position:relative;display:grid;grid-template-columns:minmax(0,1fr) 104px minmax(0,1fr);gap:3px}
+  .eq{position:relative;display:flex;flex-direction:column;align-items:center;gap:8px;padding:14px 6px 12px}
   .eq.l{background:var(--cl);color:var(--tl)}
   .eq.v{background:var(--cv);color:var(--tv)}
   .esc{width:56px;height:56px;flex:none}
@@ -131,7 +139,7 @@ export const prerender = true;
   .mas summary{display:flex;align-items:center;gap:6px;min-height:44px;font-size:15px;color:var(--tinta);padding:0 16px 12px;font-weight:700;cursor:pointer;list-style:none}
   .mas summary::-webkit-details-marker{display:none}
   .mas summary::after{content:"";width:8px;height:8px;border:solid currentColor;border-width:0 2.5px 2.5px 0;rotate:45deg;translate:0 -2px}
-  .mas[open] summary::after{rotate:-135deg;translate:0 2px}
+  .mas[open]:not([data-cerrando]) summary::after{rotate:-135deg;translate:0 2px}
   .mas summary:hover{color:var(--tinta)}
   .otras summary{margin-top:12px;border-top:1px solid var(--linea);padding-top:0;padding-bottom:0}
   .otras summary .res{margin-left:auto;font-size:13px;font-weight:500;color:var(--suave)}
@@ -156,9 +164,39 @@ export const prerender = true;
   .cab-aj h2{font-family:var(--titulares);font-size:28px;font-weight:800;line-height:1}
   .cab-aj h2:focus{outline:none}
   .listo{background:var(--placa);color:var(--placa-tx);font-weight:700;padding:9px 20px;min-height:44px;min-width:44px;border-radius:var(--r)}
-  .tabs-aj{display:flex;gap:2px;margin:12px 16px 0;padding:3px;background:var(--tab);border-radius:999px}
-  .tabs-aj button{flex:1;font-weight:700;font-size:15px;min-height:44px;border-radius:999px}
-  .tabs-aj button[aria-selected="true"]{background:var(--placa);color:var(--placa-tx)}
+  .tabs-aj{position:relative;display:flex;gap:2px;margin:12px 16px 0;padding:3px;background:var(--tab);border-radius:999px}
+  .tabs-aj .ind{background:var(--placa)}
+  .tabs-aj button{position:relative;z-index:1;flex:1;font-weight:700;font-size:15px;min-height:44px;border-radius:999px}
+  .tabs-aj button[aria-selected="true"]{color:var(--placa-tx)}
+  .est{position:relative;display:grid;place-items:center;flex:none;width:20px;height:20px;margin-left:-2px}
+  .chispa{position:absolute;left:50%;top:50%;width:6px;height:6px;margin:-3px;border-radius:50%;background:var(--acento);pointer-events:none}
+  .g{display:inline-block;vertical-align:top;height:1em}
+  .destello{position:absolute;inset:0;background:currentColor;opacity:0;pointer-events:none}
+  .gol-banda{position:absolute;inset:0;z-index:3;display:grid;place-items:center;font-family:var(--titulares);font-size:46px;font-weight:800;font-style:italic;text-transform:uppercase;letter-spacing:.02em;pointer-events:none}
+  .gol-txt{position:relative;z-index:1;-webkit-text-stroke:7px var(--fondo);paint-order:stroke fill}
+  .balon{position:absolute;left:0;top:0;z-index:0;width:48px;height:48px;color:color-mix(in oklab,currentColor 45%,var(--fondo))}
+  .balon svg{position:relative;width:48px;height:48px}
+  .estela{position:absolute;left:24px;top:24px;transform-origin:0 0}
+  .estela i{position:absolute;right:18px;height:4px;border-radius:2px;background:linear-gradient(to left,currentColor,transparent)}
+  .golpe{position:absolute;width:14px;height:3px;margin-top:-1.5px;border-radius:2px;background:currentColor;transform-origin:0 50%;pointer-events:none}
+  .silbato{overflow:visible}
+  .balon.silbato-vuela,.silbato-vuela svg{width:104px;height:67px}
+  .ondas{transform-box:fill-box;transform-origin:left center;opacity:0}
+  .sw{position:relative;flex:none;width:52px;min-height:44px;border-radius:999px}
+  .sw::before{content:"";position:absolute;inset:9px 0;border-radius:999px;background:color-mix(in oklab,var(--suave) 55%,var(--suelo))}
+  .sw[aria-checked="true"]::before{background:var(--placa)}
+  .sw::after{content:"";position:absolute;top:12px;left:3px;width:20px;height:20px;border-radius:50%;background:var(--suelo);transition:transform .2s cubic-bezier(.2,0,0,1)}
+  .sw[aria-checked="true"]::after{transform:translateX(26px)}
+  @media (prefers-reduced-motion:reduce){.sw::after{transition:none}}
+  .confeti{position:fixed;inset:0;z-index:16;pointer-events:none;overflow:hidden}
+  .confeti i{position:absolute;border-radius:2px;box-shadow:0 0 0 1px rgb(0 0 0 / .1)}
+  .aviso-gol{position:fixed;top:14px;left:50%;transform:translateX(-50%);z-index:15;display:flex;align-items:center;gap:8px;white-space:nowrap;max-width:calc(100vw - 24px);padding:8px 14px 8px 8px;border-radius:999px;background:var(--placa);color:var(--placa-tx);font-weight:700;font-size:14px;box-shadow:0 8px 24px -8px rgb(0 0 0 / .5)}
+  .aviso-gol span:nth-child(2){min-width:0;overflow:hidden;text-overflow:ellipsis}
+  .aviso-gol .mini-balon svg{display:block;width:22px;height:22px}
+  .ventana{display:inline-block;height:1em;overflow:hidden;vertical-align:top}
+  .rueda{display:flex;flex-direction:column}
+  .rueda>span{display:block;height:1em;line-height:1}
+  .reloj{position:absolute;left:0;right:0;bottom:0;height:3px;background:var(--acento);transform-origin:left;transform:scaleX(var(--min,0));box-shadow:0 0 0 1px rgb(255 255 255 / .35);pointer-events:none}
   .bloque{padding:16px 16px 2px;font-family:var(--titulares);font-size:22px;font-weight:800;line-height:1.1}
   .ayuda{color:var(--suave)}
   .ayuda{display:block;padding:2px 16px 10px;font-size:13px;font-weight:500;text-wrap:pretty}
@@ -189,14 +227,17 @@ export const prerender = true;
   .busca input::placeholder{color:var(--suave)}
 
   @media (prefers-reduced-motion:no-preference){
-    .hoja[open]{animation:sube 220ms cubic-bezier(.2,.8,.2,1)}
-    #panel.fade{animation:fundido 150ms ease-out}
+    .reloj{transition:transform 700ms var(--rebote,ease-out)}
+    .reloj.ht{animation:late 2.4s ease-in-out infinite}
     .vivo-tag::before,.marca.hay-vivo .punto{animation:late 2s ease-in-out infinite}
     .ordenando .orden li:not([data-arrastre]){transition:translate 180ms cubic-bezier(.2,.8,.2,1)}
-    .mas summary::after{transition:rotate 150ms ease-out,translate 150ms ease-out}
+    .mas summary::after{transition:rotate 600ms var(--rebote,ease-out),translate 600ms var(--rebote,ease-out)}
+    /* Al tocar: se hunden y vuelven con rebote */
+    :is(.tabs button,.tabs-aj button,.aj,.ico,.listo,.mas summary,.act,.sec,.texto,.error button,.p){transition:scale 500ms var(--rebote,ease-out)}
+    .tabs button,.tabs-aj button{transition:color 200ms linear,scale 500ms var(--rebote,ease-out)}
+    :is(.tabs button,.tabs-aj button,.aj,.ico,.listo,.mas summary,.act,.sec,.texto,.error button):active{scale:.92;transition-duration:80ms}
+    .p:active{scale:.97;transition-duration:80ms}
   }
-  @keyframes sube{from{translate:0 100%}}
-  @keyframes fundido{from{opacity:0}to{opacity:1}}
   @keyframes late{50%{opacity:.25}}
   @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
