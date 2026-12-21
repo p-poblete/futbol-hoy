@@ -1,9 +1,10 @@
 import { cambioDeDia, fechasAPedir, proximaPeticion } from "../lib/actualizar";
-import { CATALOGO, LISTA_INICIAL, logoLiga } from "../lib/catalogo";
-import { colorearCartel, fondosBase, luminancia } from "../lib/colores";
+import { CATALOGO, LISTA_INICIAL, REGIONES, logoLiga } from "../lib/catalogo";
+import { elegirTuEquipo, repartirDia, repartirPortada, type TuEquipo, type Capa, type Capas, type Otras } from "../lib/capas";
+import { atenuado, colorearCartel, fondosBase, mitadContraPlaca, textoSobre } from "../lib/colores";
 import { fechaLocal, horaLocal, resolverZona, sumarDias } from "../lib/dia";
 import { placa } from "../lib/formato";
-import { agruparDia, calcularPortada, type Grupo, type Item, type Seccion } from "../lib/portada";
+import { agruparDia, calcularPortada, type Item } from "../lib/portada";
 import { buscarEquipos, type EquipoLista } from "../lib/equipos";
 import { CLAVE_EQUIPOS, CLAVE_LIGAS, equiposConocidos, escribirEquipos, escribirLigas, leerEquipos, leerLigas, moverA } from "../lib/preferencias";
 import type { Partido } from "../lib/tipos";
@@ -35,6 +36,8 @@ let MIS_EQUIPOS = cargarEquipos();
 let zona = resolverZona(Intl.DateTimeFormat().resolvedOptions().timeZone).zona;
 const dias = new Map<string, Dia>();
 const abiertos = new Set<string>();
+/** Días cuyo «Otras ligas» ya se abrió solo por estar vacío (spec §3.7): después manda el usuario. */
+const vacioAbierto = new Set<string>();
 const porId = new Map<string, Partido>();
 let pestana: Pestana = "hoy";
 let hoy = fechaLocal(Date.now(), zona);
@@ -51,6 +54,21 @@ let htmlPrevio = "";
 const panel = document.getElementById("panel")!;
 const pie = document.getElementById("pie")!;
 const botones = [...document.querySelectorAll<HTMLButtonElement>('[role="tab"]')];
+const marca = document.getElementById("marca")!;
+
+/** Fecha corta («vie 19») de cada pestaña, en la zona del usuario; solo toca el DOM si cambia. */
+let fechasPintadas = "";
+function pintarFechas(): void {
+  const clave = `${zona}|${hoy}`;
+  if (clave === fechasPintadas) return;
+  fechasPintadas = clave;
+  const fmt = new Intl.DateTimeFormat("es", { weekday: "short", day: "numeric", timeZone: "UTC" });
+  for (const b of botones) {
+    const f = sumarDias(hoy, b.dataset.tab === "ayer" ? -1 : b.dataset.tab === "manana" ? 1 : 0);
+    const el = b.querySelector(".fecha");
+    if (el) el.textContent = fmt.format(new Date(`${f}T12:00:00Z`)).replace(".", "");
+  }
+}
 
 const esc = (s: string) =>
   s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
@@ -189,29 +207,55 @@ function programar(): void {
 function escudo(e: Partido["local"]): string {
   const siglas = `<span class="esc siglas">${esc(e.abreviatura)}</span>`;
   if (!e.logo) return siglas;
-  return `<img class="esc" crossorigin="anonymous" width="72" height="72" loading="lazy" src="${esc(reducido(e.logo, 72))}" alt="" data-siglas="${esc(e.abreviatura)}">`;
+  return `<img class="esc" crossorigin="anonymous" width="56" height="56" loading="lazy" src="${esc(reducido(e.logo, 56))}" alt="" data-siglas="${esc(e.abreviatura)}">`;
 }
 
-function estilo(p: Partido, base = fondosBase(p.local, p.visitante)): string {
+const oscuro = matchMedia("(prefers-color-scheme: dark)");
+
+function colores(p: Partido, base = fondosBase(p.local, p.visitante)) {
   const c = colorearCartel(
     p.local,
     p.visitante,
     ajusteGuardado(p.local.id, base.l),
     ajusteGuardado(p.visitante.id, base.v),
   );
-  // La placa es casi negra (claro) o casi blanca (oscuro): si una mitad se le parece, pasa al tono de las pestañas.
-  const lums = [luminancia(c.l), luminancia(c.v)];
-  const placaClaro = lums.some((x) => x < 0.15) ? ";--cpl:var(--tab);--cplt:var(--tinta)" : "";
-  const placaOscuro = lums.some((x) => x > 0.8) ? ";--cpd:var(--tab);--cpdt:var(--tinta)" : "";
-  return `--cl:${c.l};--cv:${c.v};--tl:${c.tl};--tv:${c.tv}${placaClaro}${placaOscuro}`;
+  // La placa es fija; si una mitad se le parece, se cambia la mitad (spec §3.2).
+  const pl = oscuro.matches ? "#efefea" : "#111111";
+  const l = mitadContraPlaca(c.l, pl);
+  const v = mitadContraPlaca(c.v, pl);
+  return { l, v, tl: l === c.l ? c.tl : textoSobre(l), tv: v === c.v ? c.tv : textoSobre(v) };
 }
 
-function mitad(e: Partido["local"], lado: "l" | "v", base: string, favorito: boolean): string {
+function estilo(p: Partido, base = fondosBase(p.local, p.visitante)): string {
+  const c = colores(p, base);
+  return `--cl:${c.l};--cv:${c.v};--tl:${c.tl};--tv:${c.tv}`;
+}
+
+/** Resultado: «l», «v», «e» (empate) o null si el partido no se jugó (aplazado, suspendido, cancelado). */
+function ganadorDe(p: Partido): "l" | "v" | "e" | null {
+  if (p.estado.etiqueta || p.local.goles === null || p.visitante.goles === null) return null;
+  return p.local.goles === p.visitante.goles ? "e" : p.local.goles > p.visitante.goles ? "l" : "v";
+}
+
+/** Mini cartel: la mitad perdedora se atenúa solo en el fondo (spec §3.6); el texto se recalcula. */
+function estiloMini(p: Partido, base = fondosBase(p.local, p.visitante)): string {
+  const c = colores(p, base);
+  const g = ganadorDe(p);
+  const suelo = oscuro.matches ? "#0f0f0e" : "#efefea";
+  const mitad = (lado: "l" | "v") => {
+    if (g === "e" || g === lado) return `--c${lado}:${c[lado]};--t${lado}:${c[lado === "l" ? "tl" : "tv"]}`;
+    const a = atenuado(c[lado], suelo);
+    return `--c${lado}:${a};--t${lado}:${textoSobre(a)}`;
+  };
+  return `${mitad("l")};${mitad("v")}`;
+}
+
+function mitad(e: Partido["local"], lado: "l" | "v", base: string, favorito: boolean, clase = ""): string {
   const pend = e.logo && !ajusteGuardado(e.id, base) ? ` data-base="${base}" data-eq="${esc(e.id)}"` : "";
-  return `<div class="eq ${lado}"${pend}>${escudo(e)}<span class="nom">${esc(e.nombre)}${favorito ? `${ICONO.estrella}<span class="sr">(favorito)</span>` : ""}</span></div>`;
+  return `<div class="eq ${lado}${clase}"${pend}>${escudo(e)}<span class="nom">${esc(e.nombre)}${favorito ? `${ICONO.estrella}<span class="sr">(favorito)</span>` : ""}</span></div>`;
 }
 
-export function cartel(i: Item, ahora: number): string {
+export function cartel(i: Item, ahora: number, grande?: { apoyo: string }): string {
   const p = i.partido;
   porId.set(p.id, p);
   const base = fondosBase(p.local, p.visitante);
@@ -223,13 +267,41 @@ export function cartel(i: Item, ahora: number): string {
     : "";
   const favL = MIS_EQUIPOS.includes(p.local.id);
   const favV = MIS_EQUIPOS.includes(p.visitante.id);
-  return `<article class="p${fin}" data-id="${esc(p.id)}" style="${estilo(p, base)}">${nota}<div class="caja">${mitad(p.local, "l", base.l, favL)}<div class="centro"><span class="${pl.marcador ? "marcador" : "hora"}">${esc(pl.principal)}</span>${etiqueta}</div>${mitad(p.visitante, "v", base.v, favV)}</div></article>`;
+  const apoyo = grande ? `<p class="apoyo">${esc(grande.apoyo)}</p>` : "";
+  return `<article class="p${fin}${grande ? " grande" : ""}" data-id="${esc(p.id)}" style="${estilo(p, base)}">${nota}<div class="caja">${mitad(p.local, "l", base.l, favL)}<div class="centro"><span class="${pl.marcador ? "marcador" : "hora"}${/^\d/.test(pl.principal) ? "" : " texto-placa"}">${esc(pl.principal)}</span>${etiqueta}</div>${mitad(p.visitante, "v", base.v, favV)}</div>${apoyo}</article>`;
 }
 
-const items = (gs: Grupo[]) => gs.flatMap((g) => g.items);
+/** «Tu equipo» (spec §3.5): carteles grandes con «Liga · estado» y, si hay, «Después: HH:MM». */
+function tuEquipo(t: TuEquipo | null, ahora: number): string {
+  if (!t) return "";
+  const carteles = t.carteles
+    .map(({ item, despues }) => {
+      const p = item.partido;
+      const pl = placa(p, ahora, zona);
+      const estado = p.estado.apartado === "vivo" ? (pl.etiqueta ?? "En vivo") : p.estado.apartado === "finalizado" ? (pl.etiqueta ?? "Final") : horaLocal(Date.parse(p.inicio), zona);
+      return cartel(item, ahora, { apoyo: `${p.ligaNombre} · ${estado}${despues ? ` · Después: ${despues}` : ""}` });
+    })
+    .join("");
+  return `<section aria-labelledby="t-tu"><div class="capa-t"><h2 class="apartado" id="t-tu">${esc(t.titulo)}</h2></div>${carteles}</section>`;
+}
+
+/** Resultado en 44 px (spec §3.6): ganador a 700, perdedor atenuado; anunciado como una sola frase. */
+function miniCartel(i: Item): string {
+  const p = i.partido;
+  porId.set(p.id, p);
+  const base = fondosBase(p.local, p.visitante);
+  const g = ganadorDe(p);
+  const cl = (lado: "l" | "v") => (g === lado ? " gan" : g === "e" ? "" : " perd");
+  const centro = g === null ? `<span class="falta">${esc(p.estado.etiqueta ?? "")}</span>` : `<span class="marcador">${p.local.goles}–${p.visitante.goles}</span>`;
+  const aria =
+    g === null
+      ? `${p.local.nombre} contra ${p.visitante.nombre}, ${(p.estado.etiqueta ?? "sin resultado").toLowerCase()}`
+      : `${p.local.nombre} ${p.local.goles}, ${p.visitante.nombre} ${p.visitante.goles}, final`;
+  return `<article class="p mini" role="img" aria-label="${esc(aria)}" data-id="${esc(p.id)}" style="${estiloMini(p, base)}"><div class="caja">${mitad(p.local, "l", base.l, false, cl("l"))}<div class="centro">${centro}</div>${mitad(p.visitante, "v", base.v, false, cl("v"))}</div></article>`;
+}
 
 /** Carteles con un solo encabezado por liga: agrupa los partidos seguidos de la misma liga, sin cambiar el orden. */
-function carteles(lista: Item[], ahora: number): string {
+function carteles(lista: Item[], ahora: number, mini = false): string {
   const tramos: Item[][] = [];
   for (const i of lista) {
     const t = tramos.at(-1);
@@ -239,46 +311,49 @@ function carteles(lista: Item[], ahora: number): string {
   return tramos
     .map((t) => {
       const p = t[0]!.partido;
-      return `<div class="grupo"><h3 class="liga">${logoDeLiga(p.ligaSlug, 26)}${esc(p.ligaNombre)}</h3>${t.map((i) => cartel(i, ahora)).join("")}</div>`;
+      return `<div class="grupo"><h3 class="liga">${logoDeLiga(p.ligaSlug, 20)}${esc(p.ligaNombre)}</h3>${t.map((i) => (mini ? miniCartel(i) : cartel(i, ahora))).join("")}</div>`;
     })
     .join("");
 }
 
-function verMas(clave: string, lista: Item[], ahora: number): string {
-  if (lista.length === 0) return "";
-  const n = lista.length;
-  return `<details class="mas" data-clave="${clave}"${abiertos.has(clave) ? " open" : ""}><summary>Ver ${n} partido${n === 1 ? "" : "s"} más de otras ligas</summary>${carteles(lista, ahora)}</details>`;
+function capa(clave: string, c: Capa | null, ahora: number, opciones: { mini?: boolean; punto?: boolean } = {}): string {
+  if (!c) return "";
+  const punto = opciones.punto ? `<i class="punto" aria-hidden="true"></i>` : "";
+  return `<section aria-labelledby="t-${clave}"><div class="capa-t"><h2 class="apartado" id="t-${clave}">${punto}${esc(c.titulo)}</h2><span class="cuenta">${esc(c.contador)}</span></div>${carteles(c.items, ahora, opciones.mini)}</section>`;
 }
 
-function apartado(clave: string, titulo: string, lista: Item[], mas: Item[], ahora: number): string {
-  if (lista.length === 0 && mas.length === 0) return "";
-  return `<section aria-labelledby="t-${clave}"><h2 class="apartado" id="t-${clave}">${esc(titulo)}</h2>${carteles(lista, ahora)}${verMas(clave, mas, ahora)}</section>`;
+function otras(o: Otras | null, clave: string, abrir: boolean, ahora: number): string {
+  if (!o) return "";
+  const sub = (t: string, lista: Item[], mini = false) => (lista.length ? `<p class="subcapa">${t}</p>${carteles(lista, ahora, mini)}` : "");
+  return `<details class="mas otras" data-clave="${clave}"${abrir ? " open" : ""}><summary><span>Otras ligas</span><span class="res">${esc(o.resumen)}</span></summary>${sub("En vivo", o.enVivo)}${sub("Próximos", o.proximos)}${sub("Resultados", o.resultados, true)}</details>`;
 }
 
-function seccion(clave: string, titulo: string, s: Seccion, ahora: number): string {
-  return apartado(clave, titulo, items(s.grupos), items(s.verMas), ahora);
+/** Pinta las tres capas y «Otras ligas»; en día vacío, abre Otras ligas la primera vez. */
+function capas(c: Capas, fecha: string, ahora: number, tu: TuEquipo | null = null): string {
+  const clave = `otras-${fecha}`;
+  if (c.vacio && c.otras && !vacioAbierto.has(fecha)) {
+    vacioAbierto.add(fecha);
+    abiertos.add(clave);
+  }
+  const arriba =
+    (c.mensaje !== null ? `<p class="mensaje">${esc(c.mensaje)}</p>` : "") + capa("vivo", c.enVivo, ahora, { punto: true }) + capa("prox", c.proximos, ahora);
+  const vacio = c.vacio ? `<p class="aviso vacio">No hay partidos de tus ligas este día</p>` : "";
+  return tuEquipo(tu, ahora) + arriba + vacio + capa("res", c.resultados, ahora, { mini: true }) + otras(c.otras, clave, abiertos.has(clave), ahora);
 }
 
 function vistaHoy(ahora: number): string {
   const portada = calcularPortada(todos(), MIS_LIGAS, MIS_EQUIPOS, ahora, zona);
-  const b = portada.paraVerAhora;
-  const titulo = b.etiqueta ?? "Para ver ahora";
-  const ahoraHtml =
-    b.nivel === 4
-      ? `<section aria-labelledby="t-ahora"><h2 class="apartado" id="t-ahora">${titulo}</h2><p class="aviso">${esc(b.mensaje ?? "")}</p></section>`
-      : apartado("ahora", titulo, b.items, b.verMas, ahora);
-  return ahoraHtml + seccion("tarde", "Más tarde", portada.masTarde, ahora) + seccion("fin", "Finalizados", portada.finalizados, ahora);
+  const tu = elegirTuEquipo(portada, MIS_EQUIPOS, zona);
+  return capas(repartirPortada(portada, { excluir: tu?.ids, hayTuEquipo: !!tu }), portada.fecha, ahora, tu);
 }
 
 function vistaOtroDia(ahora: number): string {
-  const s = agruparDia(todos(), fechaDe(pestana), MIS_LIGAS, MIS_EQUIPOS, zona);
-  const lista = items(s.grupos);
-  const mas = items(s.verMas);
-  if (lista.length === 0 && mas.length === 0) return `<h2 class="sr">${pestana === "ayer" ? "Ayer" : "Mañana"}</h2><p class="aviso">No hay partidos este día.</p>`;
-  return `<h2 class="sr">${pestana === "ayer" ? "Ayer" : "Mañana"}</h2>${carteles(lista, ahora)}${verMas("dia", mas, ahora)}`;
+  const fecha = fechaDe(pestana);
+  const s = agruparDia(todos(), fecha, MIS_LIGAS, MIS_EQUIPOS, zona);
+  return `<h2 class="sr">${pestana === "ayer" ? "Ayer" : "Mañana"}</h2>${capas(repartirDia(s, pestana === "manana" ? "mañana" : ""), fecha, ahora)}`;
 }
 
-const esqueleto = `<div class="esq titulo"></div>${'<div class="esq"></div>'.repeat(3)}`;
+const esqueleto = `<div class="esq titulo"></div>${'<div class="esq"></div>'.repeat(2)}${'<div class="esq mini"></div>'.repeat(3)}`;
 
 function render(): void {
   const ahora = Date.now();
@@ -288,17 +363,22 @@ function render(): void {
   let html: string;
   if (listo) html = pestana === "hoy" ? vistaHoy(ahora) : vistaOtroDia(ahora);
   else if (error)
-    html = `<div class="error" role="alert"><p>No se pudieron cargar los partidos.</p><button type="button" id="reintentar">Reintentar</button></div>`;
+    html = `<div class="error" role="alert"><p>No se pudieron cargar los partidos. Comprueba la conexión.</p><button type="button" id="reintentar">Reintentar</button></div>`;
   else html = esqueleto;
   panel.setAttribute("aria-busy", String(!listo && !error));
+  pintarFechas();
+  marca.classList.toggle("hay-vivo", todos().some((p) => p.estado.apartado === "vivo"));
   const hora = (ms: number) => horaLocal(ms, zona);
   const datos = necesarias().map((f) => dias.get(f)?.actualizado);
   const minimo = datos.every((d) => d !== undefined) ? Math.min(...(datos as number[])) : null;
+  const focoAct = document.activeElement?.id === "actualizar";
   pie.innerHTML =
-    `<span>Fuente: ESPN${minimo !== null ? ` · actualizado ${hora(minimo)}` : ""}</span>` +
+    `<span>ESPN${minimo !== null ? ` · actualizado ${hora(minimo)}` : ""}</span>` +
     (minimo !== null && necesarias().some((f) => fallidas.has(f))
       ? `<span class="sinact" role="status">Sin actualizar desde ${hora(minimo)}</span>`
-      : "");
+      : "") +
+    `<button type="button" class="act" id="actualizar">Actualizar</button>`;
+  if (focoAct) document.getElementById("actualizar")?.focus();
   if (html !== htmlPrevio) {
     htmlPrevio = html;
     panel.innerHTML = html;
@@ -344,14 +424,14 @@ export function revisarEscudos(raiz: ParentNode = panel): void {
     if (!img) continue;
     void analizarEscudo(img, id, base).then((nuevo) => {
       const p = porId.get(art);
-      if (nuevo && p && el) el.setAttribute("style", estilo(p));
+      if (nuevo && p && el) el.setAttribute("style", el.classList.contains("mini") ? estiloMini(p) : estilo(p));
     });
   }
 }
 
 // ---------- Mis ligas ----------
 
-const ajustes = document.getElementById("ajustes")!;
+const ajustes = document.getElementById("ajustes") as HTMLDialogElement;
 const abrirAjustes = document.getElementById("abrir-ajustes") as HTMLButtonElement;
 const nombreLiga = (id: string) => CATALOGO.find((c) => c.id === id)?.nombre ?? id;
 
@@ -462,6 +542,9 @@ const anunciar = (t: string) => (anuncio.textContent = t);
 /** Liga tomada con el teclado (Espacio) y el orden previo, para Escape. */
 let tomada: { id: string; previo: string[] } | null = null;
 
+type PestanaAj = "ligas" | "equipos";
+let pestanaAj: PestanaAj = "ligas";
+
 function renderAjustes(foco?: string): void {
   const n = MIS_LIGAS.length;
   const lista = MIS_LIGAS.map((id) => {
@@ -476,15 +559,27 @@ function renderAjustes(foco?: string): void {
       ` data-id="${id}"${t ? " data-tomada" : ""}`,
     );
   }).join("");
+  const filaAnade = (c: (typeof CATALOGO)[number]) =>
+    fila(logoDeLiga(c.slugs[0]!, 28, true) || `<span class="lg"></span>`, c.nombre, "", boton("anade", c.id, `Añadir ${c.nombre}`, ICONO.anadir));
   const faltan = CATALOGO.filter((c) => !MIS_LIGAS.includes(c.id));
-  const resto = faltan.map((c) => fila(logoDeLiga(c.slugs[0]!, 28, true) || `<span class="lg"></span>`, c.nombre, "", boton("anade", c.id, `Añadir ${c.nombre}`, ICONO.anadir))).join("");
-  ajustes.innerHTML =
-    `<div class="cab-aj"><h2 class="apartado" id="t-ajustes" tabindex="-1">Ajustes</h2><button type="button" data-a="cerrar" class="listo">Listo</button></div>` +
+  const resto = REGIONES.map((r) => ({ r, cs: faltan.filter((c) => c.region === r) }))
+    .filter((g) => g.cs.length)
+    .map((g) => `<h4 class="sub">${g.r}</h4><ul class="filas" aria-label="Añadir ligas: ${g.r}">${g.cs.map(filaAnade).join("")}</ul>`)
+    .join("");
+  const tab = (id: PestanaAj, txt: string) =>
+    `<button type="button" role="tab" id="tab-aj-${id}" data-aj="${id}" aria-controls="panel-aj" aria-selected="${pestanaAj === id}"${pestanaAj === id ? "" : ' tabindex="-1"'}>${txt}</button>`;
+  const ligas =
     `<h3 class="bloque">Mis ligas</h3><p class="ayuda" id="ayuda-orden">Arrastra <span class="ico-inline">${ICONO.mover}</span> para ordenar. Con teclado: Espacio para tomar, flechas para mover, Espacio para soltar.</p>` +
-    (n ? `<ol class="filas orden" aria-label="Mis ligas, en orden">${lista}</ol>` : `<p class="aviso">No tienes ligas: todo aparece en «Ver más».</p>`) +
-    (faltan.length ? `<h4 class="sub">Añadir ligas</h4><ul class="filas" aria-label="Ligas disponibles">${resto}</ul>` : "") +
-    `<div class="acc"><button type="button" data-a="reset" class="texto">Restablecer lista inicial</button></div>` +
-    `<section id="mis-equipos" aria-labelledby="t-equipos"></section>`;
+    (n ? `<ol class="filas orden" aria-label="Mis ligas, en orden">${lista}</ol>` : `<p class="aviso">No tienes ligas: todo aparece en «Otras ligas».</p>`) +
+    (faltan.length ? `<h3 class="bloque">Añadir</h3>${resto}` : "") +
+    `<div class="acc"><button type="button" data-a="reset" class="texto">Restablecer lista inicial</button></div>`;
+  ajustes.innerHTML =
+    `<div class="hoja-in"><div class="asa" aria-hidden="true"></div>` +
+    `<div class="cab-aj"><h2 id="t-ajustes" tabindex="-1">Ajustes</h2><button type="button" data-a="cerrar" class="listo">Listo</button></div>` +
+    `<div class="tabs-aj" role="tablist" aria-label="Ajustes">${tab("ligas", "Ligas")}${tab("equipos", "Equipos")}</div>` +
+    `<div id="panel-aj" role="tabpanel" aria-labelledby="tab-aj-${pestanaAj}">` +
+    (pestanaAj === "ligas" ? ligas : `<section id="mis-equipos" aria-labelledby="t-equipos"></section>`) +
+    `</div></div>`;
   quitarLogosRotos(ajustes);
   renderEquipos();
   if (foco) {
@@ -493,17 +588,46 @@ function renderAjustes(foco?: string): void {
   }
 }
 
-function cambiarAjustes(abierto: boolean): void {
-  ajustes.hidden = !abierto;
-  document.body.classList.toggle("en-ajustes", abierto);
-  abrirAjustes.setAttribute("aria-expanded", String(abierto));
+function abrirHoja(): void {
+  if (ajustes.open) return;
+  pestanaAj = "ligas";
   tomada = null;
-  if (abierto) renderAjustes();
+  renderAjustes();
+  ajustes.showModal();
+  abrirAjustes.setAttribute("aria-expanded", "true");
+  ajustes.querySelector<HTMLElement>("#tab-aj-ligas")?.focus();
 }
 
-abrirAjustes.addEventListener("click", () => {
-  cambiarAjustes(!!ajustes.hidden);
-  if (!ajustes.hidden) ajustes.querySelector<HTMLElement>("h2")?.focus();
+abrirAjustes.addEventListener("click", abrirHoja);
+
+// Escape durante el «tomar» con teclado cancela el movimiento, no cierra la hoja.
+let escapeDeMovimiento = false;
+ajustes.addEventListener("cancel", (e) => {
+  if (tomada || escapeDeMovimiento) e.preventDefault();
+  escapeDeMovimiento = false;
+});
+
+ajustes.addEventListener("close", () => {
+  tomada = null;
+  abrirAjustes.setAttribute("aria-expanded", "false");
+  htmlPrevio = "";
+  render();
+  abrirAjustes.focus();
+});
+
+function cambiarPestanaAj(p: PestanaAj): void {
+  if (p === pestanaAj) return;
+  pestanaAj = p;
+  tomada = null;
+  renderAjustes();
+  ajustes.querySelector<HTMLElement>(`#tab-aj-${p}`)?.focus();
+}
+
+ajustes.addEventListener("keydown", (e) => {
+  const t = (e.target as HTMLElement).closest<HTMLElement>('[role="tab"][data-aj]');
+  if (!t || !["ArrowLeft", "ArrowRight", "Home", "End"].includes(e.key)) return;
+  e.preventDefault();
+  cambiarPestanaAj(e.key === "ArrowLeft" || e.key === "Home" ? "ligas" : "equipos");
 });
 
 ajustes.addEventListener("input", (e) => {
@@ -520,6 +644,15 @@ ajustes.addEventListener("input", (e) => {
 const selMover = (id: string) => `button[data-a="mueve"][data-id="${id}"]`;
 
 ajustes.addEventListener("click", (e) => {
+  if (e.target === ajustes) {
+    ajustes.close();
+    return;
+  }
+  const tabAj = (e.target as HTMLElement).closest<HTMLElement>('[role="tab"][data-aj]');
+  if (tabAj) {
+    cambiarPestanaAj(tabAj.dataset.aj as PestanaAj);
+    return;
+  }
   const b = (e.target as HTMLElement).closest<HTMLButtonElement>("button[data-a]");
   if (!b) return;
   const id = b.dataset.id ?? "";
@@ -562,8 +695,7 @@ ajustes.addEventListener("click", (e) => {
       anunciar("Lista inicial restablecida.");
       return;
     case "cerrar":
-      cambiarAjustes(false);
-      abrirAjustes.focus();
+      ajustes.close();
   }
 });
 
@@ -593,6 +725,9 @@ ajustes.addEventListener("keydown", (e) => {
     anunciar(pos());
   } else if (tomada?.id === id && e.key === "Escape") {
     e.preventDefault();
+    escapeDeMovimiento = true;
+    // Si el navegador no dispara «cancel» (keydown con preventDefault), el aviso no debe quedarse puesto.
+    setTimeout(() => (escapeDeMovimiento = false));
     const previo = tomada.previo;
     tomada = null;
     guardarLigas(previo);
@@ -686,6 +821,10 @@ function seleccionar(p: Pestana, enfocar = false): void {
   render();
 }
 
+pie.addEventListener("click", (e) => {
+  if ((e.target as HTMLElement).closest("#actualizar")) void pedir(true);
+});
+
 botones.forEach((b, i) => {
   b.addEventListener("click", () => seleccionar(b.dataset.tab as Pestana));
   b.addEventListener("keydown", (e) => {
@@ -708,6 +847,8 @@ panel.addEventListener(
   },
   true,
 );
+
+oscuro.addEventListener("change", () => render());
 
 document.addEventListener("visibilitychange", () => {
   if (document.visibilityState !== "visible") return;

@@ -50,12 +50,12 @@ describe("cambioDeDia", () => {
 });
 
 describe("placa", () => {
-  it("por jugar: hora local y «En N min»", () => {
+  it("por jugar: cuenta atrás grande y hora local pequeña", () => {
     const p = placa(partido(AHORA + min(12), "porJugar"), AHORA, ZONA);
-    expect(p).toMatchObject({ principal: "15:12", etiqueta: "En 12 min", vivo: false });
+    expect(p).toMatchObject({ principal: "12 min", etiqueta: "15:12", vivo: false });
   });
-  it("por jugar a más de una hora: «En H h M min»", () => {
-    expect(placa(partido(AHORA + min(125), "porJugar"), AHORA, ZONA).etiqueta).toBe("En 2 h 5 min");
+  it("por jugar a más de una hora: «2 h 05» grande y la hora pequeña", () => {
+    expect(placa(partido(AHORA + min(125), "porJugar"), AHORA, ZONA)).toMatchObject({ principal: "2 h 05", etiqueta: "17:05" });
   });
   it("retrasado lleva su etiqueta", () => {
     const p = partido(AHORA + min(5), "porJugar", { estado: { codigo: "STATUS_DELAYED", apartado: "porJugar", etiqueta: "Retrasado" } });

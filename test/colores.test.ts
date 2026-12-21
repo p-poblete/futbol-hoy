@@ -24,3 +24,13 @@ describe("textoSobre (contraste WCAG)", () => {
     expect(textoSobre("#000000")).toBe("#fff");
   });
 });
+
+describe("textoSobre en tonos medios", () => {
+  it("nunca baja de 4,5:1 (con #000 si #111 no llega)", () => {
+    for (let r = 0; r < 256; r += 17) for (let g = 0; g < 256; g += 17) for (let b = 0; b < 256; b += 51) {
+      const f = `#${[r, g, b].map((v) => v.toString(16).padStart(2, "0")).join("")}`;
+      const t = textoSobre(f);
+      expect(contraste(f, t === "#fff" ? "#ffffff" : t === "#000" ? "#000000" : "#111111")).toBeGreaterThanOrEqual(4.5);
+    }
+  });
+});

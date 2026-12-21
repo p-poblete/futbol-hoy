@@ -2,13 +2,9 @@
 
 ## Estado actual (2026-12-20)
 
-- Ronda visual (sin commit):
-  - Chat fuera de la vista: se quitaron el botón y la sección, y ya no se importa `chat.ts`; el backend sigue.
-  - Franja superior verde `#123f2b` a todo el ancho; Ajustes se despliega en ella como vista propia.
-  - Ligas ordenables arrastrando con la agarradera o con el teclado (Espacio, flechas, Escape); `moverA` en `preferencias.ts` con su test.
-  - Logos de liga del CDN de ESPN (`logoLiga` en `catalogo.ts`) y escudos reducidos con el combinador.
-  - Partidos agrupados por liga, iconos SVG y placa al tono `--tab` cuando una mitad se le parece.
-  - Revisado con Impeccable (A y B): media de Nielsen 3,0 y CLI sin hallazgos.
+- Rediseño v2 terminado con `/minerva` (spec `docs/spec-rediseno.md`, 6 cortes), commit pendiente de la sesión: identidad Barlow/Schibsted y césped; placa fija con `mitadContraPlaca` y cuenta atrás; capas En vivo/Próximos/Resultados/Otras ligas con mini cartel; Tu equipo protagonista; Ajustes en `<dialog>` con pestañas y regiones; esqueletos (CLS 0,83→0,018).
+- Crítica Nielsen final 2,9 y 2,8 (C20 pide ≥3,3). Causa principal: «En otras ligas» antes de Resultados en el nivel 2; Piero decidió mantenerlo. Sin P0.
+- Chat fuera de la vista (sin botón ni sección; el backend sigue).
 
 - Dirección visual «Cartel» B1 aprobada (`docs/diseno.md`, `docs/diseno/`).
 - Corte 1 (portada sin IA) terminado; azules saturados de ESPN suavizados.
@@ -31,6 +27,7 @@
 
 ## Verificación
 
+- Rediseño v2: typecheck, 169 tests y build pasan. Corte 3 a la 2.ª iteración (bloqueante de `minos`: el nivel 4 ocultaba partidos sin confirmar). CLS 0,018.
 - Corte 3b: typecheck y 112 tests pasan.
 - Build y dev requieren sesión de Cloudflare (`cf login` o `CLOUDFLARE_API_TOKEN`), porque el binding AI es remoto incluso en prerender. Sin ella, el build falla solo por credenciales.
 - censor aprobó; minos sin bloqueantes; cerbero sin críticos ni altos.
@@ -60,6 +57,7 @@
 
 ## Siguiente paso
 
+0. Spec del escritorio (1280 px, columna estrecha) con su propio plan, como pidió Piero. Pendientes del rediseño: escudo de «Tu equipo» pedido a 56 px y mostrado a 80 (borroso en alta densidad); el mini cartel no lleva ★ (spec §3.5); foco de «Actualizar» sin probar en navegador; `docs/diseno.md` desfasado frente a v2; copia Impeccable 4.8.0 de Codex.
 1. Caché en workers.dev: las peticiones repetidas no se aceleran (la Cache API probablemente no actúa en workers.dev, riesgo de §8). Medir y, si se confirma, usar el respaldo en memoria o un dominio propio. Cada pregunta con equipo hace ~46 subpeticiones (límite Free: 50).
 2. Calidad del modelo: «¿qué partidos hay hoy?» llegó a decir «4 pendientes» con todos finalizados; los modelos mejores (gpt-oss-120b, deepseek) no están en el plan Free. Medirlo en el corte 5.
 3. Pendiente menor: tarjetas de equipo y de fecha mezcladas si el modelo consulta ambas; error de cuota 3036 sin confirmar en real.

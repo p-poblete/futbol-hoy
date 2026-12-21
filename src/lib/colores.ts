@@ -81,7 +81,44 @@ export function contraste(a: string, b: string): number {
 }
 
 /** Texto sobre la mitad: el de mayor contraste WCAG entre #111 y #fff. */
-export const textoSobre = (fondo: string) => (contraste(fondo, "#111111") >= contraste(fondo, "#ffffff") ? "#111" : "#fff");
+export function textoSobre(fondo: string): string {
+  const blanco = contraste(fondo, "#ffffff");
+  const tinta = contraste(fondo, "#111111");
+  if (blanco >= tinta && blanco >= 4.5) return "#fff";
+  if (tinta >= 4.5) return "#111";
+  // Tonos medios: ni #111 ni #fff llegan a 4,5; el mayor de blanco y negro puro siempre llega (≥ 4,58).
+  return blanco >= contraste(fondo, "#000000") ? "#fff" : "#000";
+}
+
+/** Placa del tema: #111 (claro) o #efefea (oscuro). Si la mitad se le parece (contraste < 1,6), se aclara (con #fff) o se oscurece (con #000) en pasos del 10 %, máx. 10. */
+export function mitadContraPlaca(fondo: string, placa: string): string {
+  const objetivo = luminanciaWcag(placa) < 0.5 ? "#ffffff" : "#000000";
+  let c = fondo;
+  for (let i = 1; i <= 10 && contraste(c, placa) < 1.6; i++) c = mezcla(fondo, objetivo, i / 10);
+  return c;
+}
+
+/** Multiplica la saturación HSL de `hex` por `f` (0..1). */
+export function desaturar(hex: string, f: number): string {
+  const [r, g, b] = rgb(hex).map((v) => v / 255) as Rgb;
+  const max = Math.max(r, g, b);
+  const min = Math.min(r, g, b);
+  const l = (max + min) / 2;
+  const d = max - min;
+  if (d === 0) return hex;
+  const sat = (d / (1 - Math.abs(2 * l - 1))) * f;
+  const h = max === r ? ((g - b) / d + 6) % 6 : max === g ? (b - r) / d + 2 : (r - g) / d + 4;
+  const c = (1 - Math.abs(2 * l - 1)) * sat;
+  const x = c * (1 - Math.abs((h % 2) - 1));
+  const m = l - c / 2;
+  const [r1, g1, b1] = [[c, x, 0], [x, c, 0], [0, c, x], [0, x, c], [x, 0, c], [c, 0, x]][Math.floor(h) % 6]!;
+  return aHex([r1! + m, g1! + m, b1! + m].map((v) => v * 255) as Rgb);
+}
+
+/** Fondo de la mitad perdedora de un resultado (spec §3.6): 70 % del color con el suelo, saturación × 0,12. */
+export function atenuado(fondo: string, suelo: string): string {
+  return desaturar(mezcla(fondo, suelo, 0.3), 0.12);
+}
 
 export interface ColoresClub {
   color: string | null;

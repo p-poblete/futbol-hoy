@@ -102,7 +102,7 @@ Decisiones de Piero (maquetas `docs/diseno/opciones-v2.html` y configurador `doc
     - Faltan 6 h o más: hora grande.
   - El cálculo es puro, con `ahora` como argumento, y se repinta con el tic de 60 s que ya existe.
   - En los demás casos, y en las pestañas Ayer y Mañana, lo grande es la hora y debajo «En N h» (hoy) o nada (otros días).
-  - «Retrasado» sigue sustituyendo a la línea pequeña.
+  - «Retrasado» sigue sustituyendo a la línea pequeña. Si además falta 1 min o menos (o la hora ya pasó), «Retrasado» pasa a la línea grande y la hora local queda en la pequeña, en lugar de «Ya empieza».
 - **En vivo** (caja de color):
   - Marcador grande y, debajo, la etiqueta `--acento` «En vivo 67'» o «Descanso», con el punto que late.
   - Las mitades no cambian.
@@ -124,7 +124,7 @@ Se construye sobre la salida actual de `calcularPortada` (`src/lib/portada.ts`).
    - **Respaldos:** si `paraVerAhora.nivel` es 1, 2 o 3, no hay nada propio en vivo y los `paraVerAhora.items` van en la capa Próximos. El título de esa capa pasa a ser `paraVerAhora.etiqueta` («Lo próximo», «En otras ligas», «Mañana a las HH:MM»). Nunca se cambia el título de «Tu equipo» ni de Resultados.
      - En el nivel 2, los partidos son de otras ligas, como ahora. Esos items no se repiten en Otras ligas.
      - En el nivel 3, el contador dice «N partidos mañana».
-     - En el nivel 4, en lugar de En vivo y Próximos se muestra su mensaje («No quedan partidos hoy ni mañana»). Resultados y Otras ligas siguen debajo si tienen partidos.
+     - En el nivel 4 se muestra su mensaje («No quedan partidos hoy ni mañana») en lugar de En vivo y Próximos; si esas capas tienen partidos propios (p. ej. estado sin confirmar), se pintan bajo el mensaje. Resultados y Otras ligas siguen debajo si tienen partidos.
 4. **Resultados:**
    - Contiene los `finalizados.grupos` (de mis ligas o con favorito), en mini cartel (3.6).
    - A la derecha, «N de tus ligas».
@@ -182,7 +182,7 @@ Se construye sobre la salida actual de `calcularPortada` (`src/lib/portada.ts`).
   - Debajo, una línea de apoyo con la liga y el estado («Premier League · En vivo 67'» / «Premier League · 21:45»).
   - Si ese equipo juega otro partido después hoy, la línea añade su hora: «Después: 22:00».
 - **Sin duplicados:** los partidos que aparecen aquí no se repiten en las capas siguientes.
-- **Estrella:** la ★ de favorito junto al nombre se mantiene en el resto de la portada, como icono SVG en `--acento`.
+- **Estrella:** la ★ de favorito junto al nombre se mantiene en el resto de la portada, como icono SVG del color del texto de la mitad (`currentColor`). No va en `--acento` porque sobre una mitad roja desaparecería; así hereda el contraste de `textoSobre`.
 
 ### 3.6 Resultados: mini cartel con ganador a color
 

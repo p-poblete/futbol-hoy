@@ -156,7 +156,7 @@ export function calcularPortada(
     };
   } else if (hoyItems.some((i) => i.partido.estado.apartado === "desconocido" && t(i) > ahora - VENTANA_MS)) {
     // Un estado sin confirmar que empezó hace menos de 3 h (o aún no empieza) podría estar en juego: no se salta a mañana.
-    bloque = { nivel: 4, etiqueta: null, mensaje: "Estado sin confirmar: mira «Más tarde»", items: [], verMas: [] };
+    bloque = { nivel: 4, etiqueta: null, mensaje: "Estado sin confirmar: revisa Próximos", items: [], verMas: [] };
   } else if (mananaItems.length > 0) {
     const propiosManana = mananaItems.filter((i) => i.propio);
     const items = primeraFranja(propiosManana.length > 0 ? propiosManana : mananaItems, cmpProximos);

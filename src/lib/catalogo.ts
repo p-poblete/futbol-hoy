@@ -1,20 +1,24 @@
 /** Competición del catálogo; puede agrupar varios slugs de ESPN (spec §3). */
+export type Region = "Europa" | "Sudamérica" | "Norteamérica" | "Selecciones";
+export const REGIONES: Region[] = ["Europa", "Sudamérica", "Norteamérica", "Selecciones"];
+
 export interface Competicion {
   id: string;
   nombre: string;
   slugs: string[];
+  region: Region;
 }
 
 /** El orden de esta tabla es el «orden del catálogo» (desempate del respaldo 2). */
 export const CATALOGO: Competicion[] = [
-  { id: "champions", nombre: "Champions League", slugs: ["uefa.champions"] },
-  { id: "premier", nombre: "Premier League", slugs: ["eng.1"] },
-  { id: "laliga", nombre: "LaLiga", slugs: ["esp.1"] },
-  { id: "serie-a", nombre: "Serie A", slugs: ["ita.1"] },
-  { id: "bundesliga", nombre: "Bundesliga", slugs: ["ger.1"] },
-  { id: "ligue-1", nombre: "Ligue 1", slugs: ["fra.1"] },
-  { id: "europa", nombre: "Europa League", slugs: ["uefa.europa"] },
-  { id: "libertadores", nombre: "Copa Libertadores", slugs: ["conmebol.libertadores"] },
+  { id: "champions", nombre: "Champions League", slugs: ["uefa.champions"], region: "Europa" },
+  { id: "premier", nombre: "Premier League", slugs: ["eng.1"], region: "Europa" },
+  { id: "laliga", nombre: "LaLiga", slugs: ["esp.1"], region: "Europa" },
+  { id: "serie-a", nombre: "Serie A", slugs: ["ita.1"], region: "Europa" },
+  { id: "bundesliga", nombre: "Bundesliga", slugs: ["ger.1"], region: "Europa" },
+  { id: "ligue-1", nombre: "Ligue 1", slugs: ["fra.1"], region: "Europa" },
+  { id: "europa", nombre: "Europa League", slugs: ["uefa.europa"], region: "Europa" },
+  { id: "libertadores", nombre: "Copa Libertadores", slugs: ["conmebol.libertadores"], region: "Sudamérica" },
   {
     id: "selecciones",
     nombre: "Selecciones",
@@ -31,16 +35,17 @@ export const CATALOGO: Competicion[] = [
       "uefa.nations",
       "fifa.friendly",
     ],
+    region: "Selecciones",
   },
-  { id: "liga-1-peru", nombre: "Liga 1 Perú", slugs: ["per.1"] },
-  { id: "brasileirao", nombre: "Brasileirão", slugs: ["bra.1"] },
-  { id: "liga-argentina", nombre: "Liga Profesional Argentina", slugs: ["arg.1"] },
-  { id: "sudamericana", nombre: "Copa Sudamericana", slugs: ["conmebol.sudamericana"] },
-  { id: "mls", nombre: "MLS", slugs: ["usa.1"] },
-  { id: "eredivisie", nombre: "Eredivisie", slugs: ["ned.1"] },
-  { id: "primeira", nombre: "Primeira Liga", slugs: ["por.1"] },
-  { id: "liga-mx", nombre: "Liga MX", slugs: ["mex.1"] },
-  { id: "championship", nombre: "Championship", slugs: ["eng.2"] },
+  { id: "liga-1-peru", nombre: "Liga 1 Perú", slugs: ["per.1"], region: "Sudamérica" },
+  { id: "brasileirao", nombre: "Brasileirão", slugs: ["bra.1"], region: "Sudamérica" },
+  { id: "liga-argentina", nombre: "Liga Profesional Argentina", slugs: ["arg.1"], region: "Sudamérica" },
+  { id: "sudamericana", nombre: "Copa Sudamericana", slugs: ["conmebol.sudamericana"], region: "Sudamérica" },
+  { id: "mls", nombre: "MLS", slugs: ["usa.1"], region: "Norteamérica" },
+  { id: "eredivisie", nombre: "Eredivisie", slugs: ["ned.1"], region: "Europa" },
+  { id: "primeira", nombre: "Primeira Liga", slugs: ["por.1"], region: "Europa" },
+  { id: "liga-mx", nombre: "Liga MX", slugs: ["mex.1"], region: "Norteamérica" },
+  { id: "championship", nombre: "Championship", slugs: ["eng.2"], region: "Europa" },
 ];
 
 /** Lista inicial de «Mis ligas» (ids del catálogo, en orden). */

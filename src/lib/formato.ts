@@ -21,6 +21,15 @@ export function faltaTexto(minutos: number): string {
   return r ? `En ${h} h ${r} min` : `En ${h} h`;
 }
 
+/** Cuenta atrás grande: «45 min», «1 h», «1 h 05», «Ya empieza». `falta` en minutos, ya redondeados hacia arriba. */
+export function cuentaAtras(falta: number): string {
+  if (falta <= 1) return "Ya empieza";
+  if (falta < 60) return `${falta} min`;
+  const h = Math.floor(falta / 60);
+  const r = falta % 60;
+  return r ? `${h} h ${String(r).padStart(2, "0")}` : `${h} h`;
+}
+
 /** Contenido de la placa central del cartel (diseno.md §6). */
 export function placa(p: Partido, ahora: number, zona: string): Placa {
   const hora = horaLocal(Date.parse(p.inicio), zona);
@@ -37,11 +46,12 @@ export function placa(p: Partido, ahora: number, zona: string): Placa {
     return { principal: goles, marcador: true, etiqueta: "Final", vivo: false };
   }
   if (apartado === "porJugar") {
-    if (etiqueta) return { principal: hora, marcador: false, etiqueta, vivo: false };
     const falta = Math.ceil((Date.parse(p.inicio) - ahora) / 60_000);
     const esHoy = fechaLocal(Date.parse(p.inicio), zona) === fechaLocal(ahora, zona);
-    if (!esHoy) return { principal: hora, marcador: false, etiqueta: null, vivo: false };
-    return { principal: hora, marcador: false, etiqueta: falta > 0 ? faltaTexto(falta) : "Por empezar", vivo: false };
+    if (etiqueta && falta <= 1) return { principal: etiqueta, marcador: false, etiqueta: hora, vivo: false };
+    if (esHoy && falta < 360) return { principal: cuentaAtras(falta), marcador: false, etiqueta: etiqueta ?? hora, vivo: false };
+    if (etiqueta) return { principal: hora, marcador: false, etiqueta, vivo: false };
+    return { principal: hora, marcador: false, etiqueta: esHoy ? faltaTexto(falta) : null, vivo: false };
   }
   return { principal: hora, marcador: false, etiqueta: etiqueta ?? null, vivo: false };
 }

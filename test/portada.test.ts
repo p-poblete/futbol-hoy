@@ -106,7 +106,7 @@ describe("respaldo escalonado", () => {
     const man = p("laliga", T("10:00", "2026-12-21"));
     const r = calc([desc, man]);
     expect(desc.estado.apartado).toBe("desconocido");
-    expect(r.paraVerAhora).toMatchObject({ nivel: 4, mensaje: "Estado sin confirmar: mira «Más tarde»" });
+    expect(r.paraVerAhora).toMatchObject({ nivel: 4, mensaje: "Estado sin confirmar: revisa Próximos" });
     expect(ids(r.masTarde.grupos.flatMap((g) => g.items))).toContain(desc.id);
   });
 
