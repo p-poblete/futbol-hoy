@@ -49,6 +49,8 @@ export function placa(p: Partido, ahora: number, zona: string): Placa {
     const falta = Math.ceil((Date.parse(p.inicio) - ahora) / 60_000);
     const esHoy = fechaLocal(Date.parse(p.inicio), zona) === fechaLocal(ahora, zona);
     if (etiqueta && falta <= 1) return { principal: etiqueta, marcador: false, etiqueta: hora, vivo: false };
+    // ESPN a veces no actualiza amistosos menores: pasados 15 min, no fingir que «ya empieza».
+    if (falta < -15) return { principal: hora, marcador: false, etiqueta: "Sin confirmar", vivo: false };
     if (esHoy && falta < 360) return { principal: cuentaAtras(falta), marcador: false, etiqueta: etiqueta ?? hora, vivo: false };
     if (etiqueta) return { principal: hora, marcador: false, etiqueta, vivo: false };
     return { principal: hora, marcador: false, etiqueta: esHoy ? faltaTexto(falta) : null, vivo: false };

@@ -45,6 +45,8 @@ describe("placa: cuenta atrás grande (C7)", () => {
   it("150 min: «2 h 30»", () => expect(g(AHORA + min(150)).principal).toBe("2 h 30"));
   it("30 s: «Ya empieza»", () => expect(g(AHORA + 30_000).principal).toBe("Ya empieza"));
   it("hora ya pasada y por jugar: «Ya empieza»", () => expect(g(AHORA - min(5)).principal).toBe("Ya empieza"));
+  it("más de 15 min pasada y aún por jugar: hora y «Sin confirmar»", () =>
+    expect(g(AHORA - min(16))).toMatchObject({ principal: "14:44", etiqueta: "Sin confirmar" }));
   it("6 h o más: hora grande", () => expect(g(AHORA + min(360))).toMatchObject({ principal: "21:00", etiqueta: "En 6 h" }));
   it("5 h 59: aún cuenta atrás", () => expect(g(AHORA + min(359)).principal).toBe("5 h 59"));
   it("mañana: hora grande, sin línea pequeña", () => expect(g(AHORA + min(60 * 20))).toMatchObject({ principal: "11:00", etiqueta: null }));
