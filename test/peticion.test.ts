@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { limitarPorIp, validarPeticion } from "../src/lib/peticion";
+import { claveIp, leerCuerpo, limitarPorIp, validarPeticion } from "../src/lib/peticion";
 
 const peticion = (h: Record<string, string>) => ({ url: "https://futbol.example/api/chat", headers: new Headers(h) });
 const buena = { "content-type": "application/json", origin: "https://futbol.example" };
@@ -29,5 +29,24 @@ describe("limitarPorIp", () => {
   });
   it("si el límite permite, no rechaza", async () => {
     expect(await limitarPorIp({ limit: async () => ({ success: true }) }, new Headers())).toBeNull();
+  });
+});
+
+describe("claveIp", () => {
+  it("agrupa IPv6 por /64 en cualquier notación y deja IPv4 igual", () => {
+    expect(claveIp("1.2.3.4")).toBe("1.2.3.4");
+    expect(claveIp("2001:db8:0:1::5")).toBe("2001:db8:0:1::/64");
+    expect(claveIp("2001:0DB8:0000:0001:aaaa:bbbb:cccc:dddd")).toBe("2001:db8:0:1::/64");
+    expect(claveIp("2001:db8::1")).toBe("2001:db8:0:0::/64");
+    expect(claveIp("2001:db8:0:2::5")).not.toBe(claveIp("2001:db8:0:1::5"));
+  });
+});
+
+describe("leerCuerpo", () => {
+  const con = (body: string) => new Request("https://futbol.example/", { method: "POST", body });
+  it("devuelve el texto dentro del tope y null si lo supera (en bytes)", async () => {
+    expect(await leerCuerpo(con("año"), 4)).toBe("año");
+    expect(await leerCuerpo(con("año"), 3)).toBeNull();
+    expect(await leerCuerpo(new Request("https://futbol.example/", { method: "POST" }), 3)).toBe("");
   });
 });

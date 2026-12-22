@@ -13,6 +13,7 @@ import {
   ejecutarHerramienta,
   fechasDisponibles,
   limpiarHistorial,
+  memorizar,
   responder,
   type ClienteIA,
   type Contexto,
@@ -389,7 +390,39 @@ describe("limpiarHistorial", () => {
     ]);
     expect(h).toHaveLength(2);
     expect(h[0]).toEqual({ rol: "user", texto: "hola" });
-    expect(h[1]!.texto).toHaveLength(1000);
+    expect(h[1]!.texto).toHaveLength(300);
     expect(limpiarHistorial("nada")).toEqual([]);
+  });
+});
+
+describe("memorizar", () => {
+  it("no repite días de ESPN aunque se repitan herramientas y la caché no guarde nada", async () => {
+    const partidosDelDia = vi.fn(async (_d: string) => TODOS);
+    const c = memorizar(ctx({ proveedor: { partidosDelDia }, cache: { get: async () => undefined, put: async () => {} } }));
+    await ejecutarHerramienta("proximos_de_liga", { liga: "premier" }, c);
+    await ejecutarHerramienta("proximos_de_liga", { liga: "laliga" }, c);
+    const dias = partidosDelDia.mock.calls.map((l) => l[0]);
+    expect(new Set(dias).size).toBe(dias.length);
+  });
+});
+
+describe("memorizar equipos", () => {
+  it("si ESPN falla entero, no repite la carga en la misma pregunta", async () => {
+    const fetchFn = vi.fn(async () => new Response("", { status: 500 }));
+    const c = memorizar(ctx({ fetchFn: fetchFn as unknown as typeof fetch }));
+    await ejecutarHerramienta("proximos_de_equipo", { equipo: "Arsenal" }, c);
+    const primeras = fetchFn.mock.calls.length;
+    await ejecutarHerramienta("proximos_de_equipo", { equipo: "Chelsea" }, c);
+    expect(primeras).toBeGreaterThan(0);
+    expect(fetchFn).toHaveBeenCalledTimes(primeras);
+  });
+});
+
+describe("proximos_de_liga y anoche", () => {
+  it("incluye el que sigue en vivo desde ayer, no el pendiente viejo", async () => {
+    const vivo = partido("anoche", "2026-12-20T04:30:00.000Z", "eng.1", "a", "b", "STATUS_SECOND_HALF");
+    const r = await ejecutarHerramienta("proximos_de_liga", { liga: "premier" }, ctx({ proveedor: { partidosDelDia: async () => [...TODOS, vivo] } }));
+    expect(r.partidos.map((p) => p.id)).toContain("anoche");
+    expect(r.partidos.map((p) => p.id)).not.toContain("ayer");
   });
 });

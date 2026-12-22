@@ -1,15 +1,14 @@
 import type { APIRoute } from "astro";
 import { env } from "cloudflare:workers";
-import { ErrorAgente, ErrorCuota, limpiarHistorial, responder } from "../../lib/agente";
+import { ErrorAgente, ErrorCuota, limpiarHistorial, MAX_PREGUNTA, responder } from "../../lib/agente";
 import { crearCache } from "../../lib/cache";
 import { resolverZona } from "../../lib/dia";
 import { crearProveedorEspn } from "../../lib/espn";
-import { limitarPorIp, validarPeticion } from "../../lib/peticion";
+import { leerCuerpo, limitarPorIp, validarPeticion } from "../../lib/peticion";
 import { limpiarLigas } from "../../lib/preferencias";
 
 export const prerender = false;
 
-const MAX_PREGUNTA = 300;
 const MAX_CUERPO = 10_000;
 
 const json = (cuerpo: unknown, status = 200) =>
@@ -22,8 +21,8 @@ export const POST: APIRoute = async ({ request }) => {
   const rechazo = validarPeticion(request) ?? (await limitarPorIp(env.LIMITADOR, request.headers));
   if (rechazo) return json({ error: rechazo.error }, rechazo.status);
 
-  const texto = await request.text();
-  if (texto.length > MAX_CUERPO) return json({ error: "Petición demasiado grande" }, 413);
+  const texto = await leerCuerpo(request, MAX_CUERPO);
+  if (texto === null) return json({ error: "Petición demasiado grande" }, 413);
   let cuerpo: Record<string, unknown>;
   try {
     const v: unknown = JSON.parse(texto);

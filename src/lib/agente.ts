@@ -1,7 +1,7 @@
 import { CATALOGO, competicionDeSlug } from "./catalogo";
 import type { CacheTexto } from "./cache";
 import { fechaLocal, horaLocal, sumarDias } from "./dia";
-import { buscarEquipos, normalizarBusqueda, obtenerEquipos } from "./equipos";
+import { buscarEquipos, normalizarBusqueda, obtenerEquipos, type RespuestaEquipos } from "./equipos";
 import { obtenerDia } from "./servicio";
 import { ErrorProveedor, type Partido, type Proveedor } from "./tipos";
 
@@ -10,6 +10,8 @@ export const MAX_VUELTAS = 5;
 /** Llamadas a herramientas que se ejecutan por vuelta; el resto se ignora. */
 export const MAX_LLAMADAS_VUELTA = 3;
 export const MAX_TARJETAS = 10;
+/** Caracteres de la pregunta y de cada turno del historial. */
+export const MAX_PREGUNTA = 300;
 /** Días futuros que recorre `proximos_de_equipo` (obtenerDia admite ±7 días). */
 const DIAS_PROXIMOS = 7;
 
@@ -54,6 +56,8 @@ export interface Contexto {
   misLigas: string[];
   /** false si la pregunta no pide todas las ligas: «todas» se trata como «Mis ligas». */
   permitirTodas?: boolean;
+  /** Lista de equipos ya memorizada (ver `memorizar`). */
+  equipos?: () => Promise<RespuestaEquipos>;
 }
 
 /** El historial solo lleva turnos del usuario: lo que dijo el asistente no se acepta del cliente. */
@@ -250,7 +254,7 @@ async function partidosPorFecha(input: Record<string, unknown>, ctx: Contexto): 
 
 async function proximosDeEquipo(input: Record<string, unknown>, ctx: Contexto): Promise<Resultado> {
   const nombre = resolverApodo(typeof input.equipo === "string" ? input.equipo : "");
-  const { equipos } = await obtenerEquipos(ctx.fetchFn, ctx.cache);
+  const { equipos } = await (ctx.equipos?.() ?? obtenerEquipos(ctx.fetchFn, ctx.cache));
   // Un equipo aparece una vez por competición (Premier y Champions): se deduplica por id.
   const ligasDe = new Map<string, Set<string>>();
   const porId = new Map<string, (typeof equipos)[number]>();
@@ -316,10 +320,13 @@ function proximosDias(ctx: Contexto, desde = 0) {
 async function proximosDeLiga(input: Record<string, unknown>, ctx: Contexto): Promise<Resultado> {
   const comp = CATALOGO.find((c) => c.id === input.liga);
   if (!comp) return error("Liga desconocida.");
-  const dias = await proximosDias(ctx);
+  // Desde ayer: un partido que empezó anoche puede seguir en vivo.
+  const hoy = fechaLocal(ctx.ahora, ctx.zona);
+  const dias = await proximosDias(ctx, -1);
   const proximos = dias
     .flatMap((d) => d.partidos)
     .filter((p) => competicionDeSlug(p.ligaSlug)?.id === comp.id && p.estado.apartado !== "finalizado")
+    .filter((p) => p.estado.apartado === "vivo" || fechaLocal(Date.parse(p.inicio), ctx.zona) >= hoy)
     .sort((a, b) => Date.parse(a.inicio) - Date.parse(b.inicio));
   const mostrados = proximos.slice(0, MAX_TARJETAS);
   const actualizado = Math.min(...dias.map((d) => Date.parse(d.actualizado)));
@@ -358,13 +365,12 @@ export function limpiarHistorial(v: unknown): MensajeHistorial[] {
   if (!Array.isArray(v)) return [];
   const salida: MensajeHistorial[] = [];
   for (const m of v.slice(-6)) {
-    const texto = typeof m?.texto === "string" ? m.texto.trim().slice(0, 1000) : "";
+    const texto = typeof m?.texto === "string" ? m.texto.trim().slice(0, MAX_PREGUNTA) : "";
     if (m?.rol === "user" && texto) salida.push({ rol: "user", texto });
   }
   return salida;
 }
 
-/** Equipo del catálogo nombrado en la pregunta (nombre completo, el más largo), o null. */
 /** Nombre comparable: sin tildes, mayúsculas, signos ni «de», «del», «FC», «CF» o «club». */
 const limpiaNombre = (t: string) =>
   ` ${normalizarBusqueda(t).replace(/[^\p{L}\p{N}]+/gu, " ").replace(/\b(de|del|fc|cf|club)\b/g, " ").replace(/\s+/g, " ").trim()} `;
@@ -391,7 +397,7 @@ export const resolverApodo = (nombre: string): string => APODOS[limpiaNombre(nom
 /** Equipo del catálogo nombrado en la pregunta (nombre completo o apodo; gana el más largo), o null. */
 export async function equipoEnPregunta(pregunta: string, ctx: Contexto): Promise<string | null> {
   const q = limpiaNombre(pregunta);
-  const { equipos } = await obtenerEquipos(ctx.fetchFn, ctx.cache);
+  const { equipos } = await (ctx.equipos?.() ?? obtenerEquipos(ctx.fetchFn, ctx.cache));
   const existentes = new Set(equipos.map((e) => e.nombre));
   const opciones: [string, string][] = [
     ...equipos.map((e): [string, string] => [limpiaNombre(e.nombre), e.nombre]),
@@ -405,13 +411,40 @@ export async function equipoEnPregunta(pregunta: string, ctx: Contexto): Promise
   return mejor?.[1] ?? null;
 }
 
+/**
+ * Una sola consulta por día de ESPN y por clave de caché en cada pregunta, aunque el modelo repita
+ * herramientas: acota las subpeticiones (límite del plan Free: 50).
+ */
+export function memorizar(ctx: Contexto): Contexto {
+  const dias = new Map<string, Promise<Partido[]>>();
+  const claves = new Map<string, Promise<string | undefined>>();
+  const una = <T>(mapa: Map<string, Promise<T>>, k: string, f: () => Promise<T>): Promise<T> => {
+    const v = mapa.get(k) ?? f();
+    mapa.set(k, v);
+    return v;
+  };
+  let equipos: Promise<RespuestaEquipos> | undefined;
+  return {
+    ...ctx,
+    equipos: () => (equipos ??= obtenerEquipos(ctx.fetchFn, ctx.cache)),
+    proveedor: { partidosDelDia: (d) => una(dias, d, () => ctx.proveedor.partidosDelDia(d)) },
+    cache: {
+      get: (k) => una(claves, k, () => ctx.cache.get(k)),
+      put: (k, valor, ttl) => {
+        claves.set(k, Promise.resolve(valor));
+        return ctx.cache.put(k, valor, ttl);
+      },
+    },
+  };
+}
+
 export async function responder(
   pregunta: string,
   historial: MensajeHistorial[],
   ctx: Contexto,
   cliente: ClienteIA,
 ): Promise<RespuestaChat> {
-  ctx = { ...ctx, permitirTodas: /\btodas\b|todos los partidos|todo el mundo|cualquier liga/i.test(pregunta) };
+  ctx = { ...memorizar(ctx), permitirTodas: /\btodas\b|todos los partidos|todo el mundo|cualquier liga/i.test(pregunta) };
   const tools = definirHerramientas(ctx.ahora, ctx.zona);
   const mensajes: MensajeIA[] = [
     { role: "system", content: construirSystem(ctx.ahora, ctx.zona) },

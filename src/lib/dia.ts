@@ -17,6 +17,8 @@ function formateador(zona: string): Intl.DateTimeFormat {
       minute: "numeric",
       second: "numeric",
     });
+    // La zona llega del cliente y admite muchas grafías («aMerica/lima»): sin tope, el mapa crecería sin fin.
+    if (formateadores.size >= 500) formateadores.clear();
     formateadores.set(zona, f);
   }
   return f;

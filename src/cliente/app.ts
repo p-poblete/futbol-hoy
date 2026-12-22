@@ -603,7 +603,7 @@ async function abrirBuscador(): Promise<void> {
   estadoEquipos = "cargando";
   renderEquipos();
   try {
-    const r = await fetch("/api/equipos");
+    const r = await fetch("/api/equipos", { signal: AbortSignal.timeout(30_000) });
     const j = await r.json();
     if (!r.ok || !Array.isArray(j?.equipos)) throw new Error();
     listaEquipos = (j.equipos as EquipoLista[]).filter((e) => typeof e?.id === "string" && typeof e?.nombre === "string");
