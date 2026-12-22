@@ -16,13 +16,16 @@ export const prerender = true;
   <body>
     <div class="app">
       <div class="banda">
-      <header class="cab"><span class="marca" id="marca">Fútbol<i class="punto" aria-hidden="true"></i>hoy</span><button type="button" id="abrir-ajustes" class="aj" aria-expanded="false" aria-controls="ajustes" aria-haspopup="dialog"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><path d="M14 4v6M6 14v6"/></svg><span>Ajustes</span></button></header>
-      <div class="tabs" role="tablist" aria-label="Día">
-        <span class="ind" aria-hidden="true"></span>
-        <button type="button" role="tab" id="tab-ayer" data-tab="ayer" aria-controls="panel" aria-selected="false" tabindex="-1"><span class="dia">Ayer</span><small class="fecha"></small></button>
-        <button type="button" role="tab" id="tab-hoy" data-tab="hoy" aria-controls="panel" aria-selected="true"><span class="dia">Hoy</span><small class="fecha"></small></button>
-        <button type="button" role="tab" id="tab-manana" data-tab="manana" aria-controls="panel" aria-selected="false" tabindex="-1"><span class="dia">Mañana</span><small class="fecha"></small></button>
-      </div>
+      <header class="cab">
+        <span class="marca" id="marca">Fútbol<i class="punto" aria-hidden="true"></i>hoy</span>
+        <div class="tabs" role="tablist" aria-label="Día">
+          <span class="ind" aria-hidden="true"></span>
+          <button type="button" role="tab" id="tab-ayer" data-tab="ayer" aria-controls="panel" aria-selected="false" tabindex="-1"><span class="dia">Ayer</span><small class="fecha"></small></button>
+          <button type="button" role="tab" id="tab-hoy" data-tab="hoy" aria-controls="panel" aria-selected="true"><span class="dia">Hoy</span><small class="fecha"></small></button>
+          <button type="button" role="tab" id="tab-manana" data-tab="manana" aria-controls="panel" aria-selected="false" tabindex="-1"><span class="dia">Mañana</span><small class="fecha"></small></button>
+        </div>
+        <div class="cab-acc"><button type="button" id="actualizar-cab" class="aj act-cab"><span>Actualizar</span></button><button type="button" id="abrir-ajustes" class="aj" aria-expanded="false" aria-controls="ajustes" aria-haspopup="dialog"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><path d="M14 4v6M6 14v6"/></svg><span>Ajustes</span></button></div>
+      </header>
       </div>
       <p id="anuncio" class="sr" aria-live="assertive"></p>
       <main id="panel" role="tabpanel" aria-labelledby="tab-hoy" aria-busy="true" tabindex="-1"></main>
@@ -60,12 +63,14 @@ export const prerender = true;
   /* Cabecera césped: marca, Ajustes y selector de día */
   .banda{margin-inline:calc(50% - 50vw);padding-inline:calc(50vw - 50%);--fg:#f2f7f2;--fg-suave:rgb(242 247 242 / .82);--linea:rgb(242 247 242 / .14);--hueco:rgb(242 247 242 / .14);--verde:#185235;background:repeating-linear-gradient(90deg,#1c5a3b 0 28px,#185235 28px 56px);color:var(--fg);padding-bottom:14px}
   .banda :focus-visible{outline-color:var(--fg)}
-  .cab{padding:16px 16px 4px;display:flex;align-items:center;justify-content:space-between;gap:12px}
-  .marca{display:flex;align-items:center;gap:8px;font-family:var(--titulares);font-size:22px;font-weight:800;text-transform:uppercase;line-height:1}
+  .cab{display:grid;grid-template-columns:auto 1fr;grid-template-areas:"marca acc" "tabs tabs";align-items:center;column-gap:12px;padding:16px 16px 0}
+  .marca{grid-area:marca;display:flex;align-items:center;gap:8px;font-family:var(--titulares);font-size:22px;font-weight:800;text-transform:uppercase;line-height:1}
   .punto{width:10px;height:10px;border-radius:50%;background:var(--acento);flex:none}
   .aj{display:flex;align-items:center;gap:7px;font-weight:700;font-size:14px;padding:8px 12px;min-height:44px;margin-right:-12px;color:var(--fg)}
+  .cab-acc{grid-area:acc;justify-self:end;display:flex;align-items:center;gap:4px}
+  .aj.act-cab{display:none;margin-right:0}
   .aj span{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:4px}
-  .tabs{position:relative;display:flex;gap:2px;margin:12px 16px 0;padding:3px;background:var(--hueco);border-radius:999px}
+  .tabs{grid-area:tabs;position:relative;display:flex;gap:2px;margin-top:16px;padding:3px;background:var(--hueco);border-radius:999px}
   .ind{position:absolute;inset:3px;border-radius:999px;background:var(--fg);clip-path:inset(0 100% 0 0)}
   .tabs button{position:relative;z-index:1;flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.1;font-weight:700;font-size:15px;padding:5px 8px;min-height:44px;border-radius:999px;color:var(--fg)}
   .tabs .fecha{display:block;min-height:1.35em;font-size:12px;font-weight:500}
@@ -141,7 +146,6 @@ export const prerender = true;
   .mas summary::-webkit-details-marker{display:none}
   .mas summary::after{content:"";width:8px;height:8px;border:solid currentColor;border-width:0 2.5px 2.5px 0;rotate:45deg;translate:0 -2px}
   .mas[open]:not([data-cerrando]) summary::after{rotate:-135deg;translate:0 2px}
-  .mas summary:hover{color:var(--tinta)}
   .otras summary{margin-top:12px;border-top:1px solid var(--linea);padding-top:0;padding-bottom:0}
   .otras summary .res{margin-left:auto;font-size:13px;font-weight:500;color:var(--suave)}
 
@@ -149,6 +153,7 @@ export const prerender = true;
   .esq.titulo{height:28px;width:60%;margin:17px 16px 7px;border-radius:4px}
   #panel[aria-busy="true"]~.pie{display:none}
   .esq.mini{height:44px;margin-bottom:4px;border-radius:10px}
+  .esq.extra{display:none}
   .error{margin:24px 16px;font-size:18px;font-weight:700}
   .error p{margin-bottom:14px}
   .error button{background:var(--placa);color:var(--placa-tx);font-weight:700;padding:9px 20px;min-height:44px;min-width:44px;border-radius:var(--r)}
@@ -213,7 +218,6 @@ export const prerender = true;
   .filas .ln{flex:1;min-width:0;overflow-wrap:anywhere;font-weight:600;font-size:14px;line-height:1.15}
   .filas small{display:block;font-size:13px;font-weight:500;color:var(--suave)}
   .ico{display:grid;place-items:center;width:44px;height:44px;color:var(--suave)}
-  .ico:hover{color:var(--tinta);background:var(--tab)}
   .ico[data-a="mueve"]{cursor:grab;touch-action:none;margin-left:-12px;margin-right:-6px}
   .ico[data-a="quita"],.ico[data-a="eq-quita"],.ico[data-a="anade"],.ico[data-a="eq-anade"]{margin-right:-12px}
   .ico[data-a="anade"],.ico[data-a="eq-anade"]{color:var(--tinta)}
@@ -224,10 +228,59 @@ export const prerender = true;
   .ordenando,.ordenando *{cursor:grabbing!important;user-select:none}
   .acc{display:flex;flex-wrap:wrap;gap:8px;padding:12px 16px 0}
   .sec,.texto{font-weight:700;font-size:14px;color:var(--tinta);min-height:44px;min-width:44px;padding:8px 4px;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:4px}
-  .sec:hover,.texto:hover{color:var(--suave)}
   .busca{padding:4px 16px 0}
   .busca input{width:100%;min-height:48px;font:inherit;font-size:16px;font-weight:500;padding:8px 12px;border:2px solid var(--tinta);background:transparent;color:var(--tinta);border-radius:var(--r);margin-bottom:8px;caret-color:var(--tinta)}
   .busca input::placeholder{color:var(--suave)}
+
+  /* Escritorio «Escaparate» (spec-escritorio §3). --c: columnas de la zona; --s2 y --s3: las que ocupa un grupo de 2 y de 3 o más */
+  @media (min-width:1024px){
+    .app{max-width:1280px}
+    .cab{grid-template-columns:minmax(0,1fr) minmax(0,440px) minmax(0,1fr);grid-template-areas:"marca tabs acc";column-gap:16px;padding-inline:32px}
+    .tabs{margin-top:0}
+    .banda{user-select:none}
+    .aj.act-cab{display:flex}
+    #panel{padding-inline:16px}
+    .pie{padding-inline:32px}
+    .pie .act{display:none}
+    :where(#panel) section,.mas .cont{--c:2;--s2:2;--s3:2;display:grid;grid-template-columns:repeat(var(--c),minmax(0,1fr));align-content:start;align-items:start}
+    section>.capa-t,.cont>.subcapa{grid-column:1/-1}
+    /* El grupo es flex y no grid: en una rejilla, el encabezado pegado no saldría de su fila */
+    .grupo{--s:1;grid-column:span var(--s);display:flex;flex-wrap:wrap;align-content:flex-start;align-items:flex-start;min-width:0;margin-bottom:0}
+    .grupo[data-n="2"]{--s:var(--s2)}
+    .grupo[data-n="3"]{--s:var(--s3)}
+    .grupo>.liga{width:100%}
+    .grupo>.p{width:calc((100% - (var(--s) - 1) * var(--gx,0px)) / var(--s) - 32px)}
+    section[aria-labelledby="t-res"],.grupo:has(>.mini){column-gap:16px}
+    .grupo:has(>.mini){--gx:16px}
+    /* Otras ligas mezcla carteles y minis en una rejilla sin hueco: los minis tampoco lo llevan */
+    .cont>.grupo:has(>.mini){--gx:0px;column-gap:0}
+    .bajo{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:32px;align-items:start}
+    .bajo.solo{grid-template-columns:minmax(0,1fr)}
+    .bajo section[aria-labelledby]{--c:1;--s2:1;--s3:1}
+    .bajo.solo section[aria-labelledby]{--c:2;--s2:2;--s3:2}
+    .esq.extra{display:block}
+    /* Ajustes: diálogo centrado. Relleno 0 en el diálogo: el clic en él solo puede ser en el velo. Alto fijo para que no salte al cambiar de pestaña */
+    .hoja{inset:0;margin:auto;width:min(640px,100vw - 64px);max-width:none;height:min(760px,100dvh - 96px);max-height:none;border-radius:14px;clip-path:inset(0 round 14px)}
+    .hoja-in{padding-top:12px}
+    .asa{display:none}
+    .esq-fila{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+  }
+  @media (min-width:1200px){
+    section[aria-labelledby="t-vivo"],.mas .cont{--c:3;--s3:3}
+    .bajo section[aria-labelledby="t-prox"]{--c:2;--s2:2;--s3:2}
+    .bajo.solo section[aria-labelledby]{--c:3;--s2:2;--s3:3}
+  }
+
+  @media (hover:hover){
+    .aj:hover{background:var(--hueco);border-radius:var(--r)}
+    .tabs button[aria-selected="false"]:hover{background:var(--hueco)}
+    .tabs-aj button[aria-selected="false"]:hover{background:color-mix(in oklab,var(--tinta) 10%,transparent)}
+    .mas summary:hover{background:var(--tab)}
+    .ico:hover{color:var(--tinta);background:var(--tab)}
+    .sec:hover,.texto:hover,.pie .act:hover{color:var(--suave)}
+    .listo:hover{background:color-mix(in oklab,var(--placa) 82%,var(--suelo))}
+    .sw:hover::before{box-shadow:0 0 0 3px color-mix(in oklab,var(--tinta) 22%,transparent)}
+  }
 
   @media (prefers-reduced-motion:no-preference){
     .reloj{transition:transform 700ms var(--rebote,ease-out)}

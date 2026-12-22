@@ -1,6 +1,10 @@
 # Continuidad — Futbol-hoy
 
-## Estado actual (2026-12-20)
+## Estado actual (2026-12-22)
+
+- Escritorio «Escaparate» (`docs/spec-escritorio.md`, desviaciones en §11) con `/minerva`: 2 cortes en 1 iteración cada uno; 214 tests, typecheck y build pasan; censor y minos sin bloqueantes; linceo OK con partidos simulados. **En commit local, sin push** (el push a `main` publica).
+- Menores del backend: límite por IP con IPv6 por /64, cuerpo con tope de lectura, historial a 300, ESPN y equipos una vez por pregunta (`memorizar`), tope del mapa de zonas, `proximos_de_liga` ve los partidos en vivo desde ayer, tests de ruta del chat (429 y 413).
+- Comprobado: la caché sí actúa en workers.dev (`actualizado` se repite entre peticiones).
 
 - Commit `39b234f`: arreglados 4 menores del movimiento (aviso de gol bajo la cabecera, sin doble fundido reducido, AudioContext solo con sonido, suspendido no cuenta como gol) y pasada anti-slop con `impeccable` (detector limpio; plural, flecha SVG, caret/accent-color). 206 tests y typecheck OK. Sin revisión visual: el control de seguridad bloqueó el script de capturas de linceo; Piero lo revisa en el móvil.
 - Commit `206aae7` movimiento según `docs/spec-movimiento.md` con `/minerva`, 4 cortes en 1 iteración cada uno; 206 tests; typecheck y build pasan; minos SIN BLOQUEANTES; linceo: CLS 0,017, INP ~64 ms, consola limpia.
@@ -51,30 +55,24 @@
 - Logo de la app con la skill `logo-design`.
 
 - Confirmar con una llamada real el error de cuota (3036 / «daily free allocation», criterio 17) y medir Neurons.
-- cerbero (medio):
-  - El límite por IP es esquivable rotando IPv6; usar prefijo /64.
-  - Multiplicación de subpeticiones a ESPN (5 vueltas × 3 herramientas × 7 días); poner tope por petición o deduplicar.
-- cerbero (bajo):
-  - El historial admite 1000 caracteres frente a 300 de la pregunta.
-  - La clave «sin-ip» es compartida en local.
+- cerbero (medio): quien controle un /48 IPv6 aún puede agotar la cuota diaria de IA; hace falta un tope diario global.
+- cerbero (bajo): la lectura del cuerpo no tiene plazo; la clave «sin-ip» es compartida en local.
+- Escritorio: ver con datos reales y en pantalla táctil; esquinas de Ajustes con barra de desplazamiento y halo del interruptor retocados sin nueva captura; E17 cabe por 5 px; pulsar en el velo y soltar dentro cierra Ajustes.
 - minos (menor):
-  - Faltan tests de ruta para el 429 de cuota y para el 429 de límite por IP.
   - Tarjetas de varias fechas mezcladas; `juegaHoy` sin la tarjeta del finalizado.
-  - Cuerpo leído antes del tope de tamaño.
   - El markdown del modelo se muestra tal cual.
   - Tab de la portada que no cambia con «Ver los N partidos» tras preguntar por ayer o mañana.
 - censor (menor):
-  - Un partido en vivo de ayer no aparece en `proximos_de_equipo`.
   - Los errores no tipados dan un 500 genérico.
-- Menores anteriores: fetch de `/api/equipos` sin timeout; `renderAjustes` duplicado; «Sin actualizar desde» usa la hora del servidor.
+- Menores anteriores: `renderAjustes` duplicado; «Sin actualizar desde» usa la hora del servidor.
 - Antes de publicar: tope diario de tokens (el límite por IP ya está).
 - Siguen pendientes: favicon e identidad propia.
 
 ## Siguiente paso
 
 1. (Hecho) Workers Builds desplegando desde `main`.
-2. Spec del escritorio (1280 px, columna estrecha) con su propio plan, como pidió Piero. Pendientes del rediseño: escudo de «Tu equipo» pedido a 56 px y mostrado a 80 (borroso en alta densidad); el mini cartel no lleva ★ (spec §3.5); foco de «Actualizar» sin probar en navegador; `docs/diseno.md` desfasado frente a v2; copia Impeccable 4.8.0 de Codex.
-3. Caché en workers.dev: las peticiones repetidas no se aceleran (la Cache API probablemente no actúa en workers.dev, riesgo de §8). Medir y, si se confirma, usar el respaldo en memoria o un dominio propio. Cada pregunta con equipo hace ~46 subpeticiones (límite Free: 50).
+2. Escritorio hecho: revisarlo Piero y hacer push. Pendientes del rediseño: escudo de «Tu equipo» pedido a 56 px y mostrado a 80 (borroso en alta densidad); el mini cartel no lleva ★ (spec §3.5); foco de «Actualizar» sin probar en navegador; `docs/diseno.md` desfasado frente a v2; copia Impeccable 4.8.0 de Codex.
+3. (Hecho) Caché en workers.dev comprobada. Sin medir tras `memorizar`: Cada pregunta con equipo hace ~46 subpeticiones (límite Free: 50).
 4. Calidad del modelo: «¿qué partidos hay hoy?» llegó a decir «4 pendientes» con todos finalizados; los modelos mejores (gpt-oss-120b, deepseek) no están en el plan Free. Medirlo en el corte 5.
 5. Pendiente menor: tarjetas de equipo y de fecha mezcladas si el modelo consulta ambas; error de cuota 3036 sin confirmar en real.
 6. Corte 4 (`partido_en_vivo` y `tabla_posiciones`) con `/minerva`.

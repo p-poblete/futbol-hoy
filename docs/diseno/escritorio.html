@@ -1,0 +1,440 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Futbol-hoy · Escritorio: valoración y disposiciones</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Schibsted+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+/* ===== CSS real de src/pages/index.astro (copiado al generar) ===== */
+
+  *{box-sizing:border-box;margin:0;padding:0}
+  :root{color-scheme:light dark;--suelo:#ffffff;--tinta:#111111;--suave:#5e5e5e;--linea:#e6e6e6;--tab:#f3f3f3;--filo:rgb(0 0 0 / .08);--placa:#111111;--placa-tx:#efefea;--acento:#d41d18;--r:10px;--titulares:"Barlow Condensed",system-ui,sans-serif}
+  @media (prefers-color-scheme:dark){
+    :root{--suelo:#0f0f0e;--tinta:#efefea;--suave:#a3a39b;--linea:#262624;--tab:#262624;--filo:transparent;--placa:#efefea;--placa-tx:#111111}
+  }
+  html{overscroll-behavior-y:none}
+  body::before{content:"";position:fixed;inset:0 0 auto 0;height:140px;background:repeating-linear-gradient(90deg,#1c5a3b 0 28px,#185235 28px 56px);opacity:0;pointer-events:none;z-index:-1}
+  body.tirando::before{opacity:1}
+  .ptr{position:fixed;left:50%;top:0;z-index:5;color:#f2f7f2;opacity:0;pointer-events:none;transform:translate(-50%,-50px)}
+  .ptr svg{position:relative;width:40px;height:40px}
+  .ptr .estela{left:20px;top:20px}
+  body{font:16px/1.5 "Schibsted Grotesk",system-ui,sans-serif;font-variant-numeric:tabular-nums;background:var(--suelo);color:var(--tinta);min-height:100vh;-webkit-tap-highlight-color:transparent;overflow-x:clip}
+  ::selection{background:var(--placa);color:var(--placa-tx)}
+  :root{accent-color:var(--tinta);caret-color:var(--acento)}
+  .app{max-width:480px;margin:0 auto;padding-bottom:40px}
+  img{display:block;object-fit:contain}
+  svg{display:block;flex:none}
+  button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+  :focus-visible{outline:3px solid var(--tinta);outline-offset:2px}
+  .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+
+  /* Cabecera césped: marca, Ajustes y selector de día */
+  .banda{margin-inline:calc(50% - 50vw);padding-inline:calc(50vw - 50%);--fg:#f2f7f2;--fg-suave:rgb(242 247 242 / .82);--linea:rgb(242 247 242 / .14);--hueco:rgb(242 247 242 / .14);--verde:#185235;background:repeating-linear-gradient(90deg,#1c5a3b 0 28px,#185235 28px 56px);color:var(--fg);padding-bottom:14px}
+  .banda :focus-visible{outline-color:var(--fg)}
+  .cab{padding:16px 16px 4px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+  .marca{display:flex;align-items:center;gap:8px;font-family:var(--titulares);font-size:22px;font-weight:800;text-transform:uppercase;line-height:1}
+  .punto{width:10px;height:10px;border-radius:50%;background:var(--acento);flex:none}
+  .aj{display:flex;align-items:center;gap:7px;font-weight:700;font-size:14px;padding:8px 12px;min-height:44px;margin-right:-12px;color:var(--fg)}
+  .aj span{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:4px}
+  .tabs{position:relative;display:flex;gap:2px;margin:12px 16px 0;padding:3px;background:var(--hueco);border-radius:999px}
+  .ind{position:absolute;inset:3px;border-radius:999px;background:var(--fg);clip-path:inset(0 100% 0 0)}
+  .tabs button{position:relative;z-index:1;flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.1;font-weight:700;font-size:15px;padding:5px 8px;min-height:44px;border-radius:999px;color:var(--fg)}
+  .tabs .fecha{display:block;min-height:1.35em;font-size:12px;font-weight:500}
+  .tabs button[aria-selected="true"]{color:var(--verde)}
+  #panel:focus{outline:none}
+
+  /* Jerarquía: título de capa (28/800) > nombre de equipo (15,5/700) > liga y apoyo (13/500–700) */
+  .apartado{font-family:var(--titulares);font-size:28px;font-weight:800;text-transform:uppercase;line-height:1;padding:17px 16px 7px}
+  .apartado:focus{outline:none}
+  .apartado .punto{display:inline-block;margin-right:8px;vertical-align:middle;translate:0 -2px}
+  .capa-t{display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding-right:16px}
+  .cuenta{font-size:13px;font-weight:500;color:var(--suave);text-align:right}
+  .mensaje{padding:17px 16px 12px;font-size:16px;font-weight:700}
+  .vacio{padding-top:17px}
+  .subcapa{padding:14px 16px 4px;font-size:15px;font-weight:700;color:var(--tinta)}
+  .aviso{padding:0 16px 12px;font-size:13px;font-weight:500;color:var(--suave)}
+  .grupo{margin-bottom:4px}
+  .nota{display:block;padding-bottom:4px;font-size:13px;font-weight:500;color:var(--suave)}
+  .liga{position:sticky;top:0;z-index:1;display:flex;align-items:center;gap:8px;padding:6px 16px;font-size:13px;font-weight:700;line-height:1.2;background:var(--suelo);border-bottom:1px solid var(--linea);margin-bottom:6px}
+  .lg{flex:none;display:block}
+  .lg img,img.lg{width:100%;height:100%}
+  .liga .lg{width:20px;height:20px}
+  .lg.roto{visibility:hidden}
+  .liga .lg.roto{display:none}
+
+  /* Cartel */
+  .p{position:relative;margin:0 16px 8px;border-radius:var(--r);overflow:hidden;outline:1px solid var(--filo);outline-offset:-1px}
+  .caja{position:relative;display:grid;grid-template-columns:minmax(0,1fr) 104px minmax(0,1fr);gap:3px}
+  .eq{position:relative;display:flex;flex-direction:column;align-items:center;gap:8px;padding:14px 6px 12px}
+  .eq.l{background:var(--cl);color:var(--tl)}
+  .eq.v{background:var(--cv);color:var(--tv)}
+  .esc{width:56px;height:56px;flex:none}
+  .ctn-b{filter:drop-shadow(1px 0 0 #fff) drop-shadow(-1px 0 0 #fff) drop-shadow(0 1px 0 #fff) drop-shadow(0 -1px 0 #fff)}
+  .ctn-n{filter:drop-shadow(1px 0 0 #111) drop-shadow(-1px 0 0 #111) drop-shadow(0 1px 0 #111) drop-shadow(0 -1px 0 #111)}
+  .siglas{display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:700;text-transform:uppercase}
+  .nom{min-width:0;overflow-wrap:anywhere;font-size:15.5px;font-weight:700;line-height:1.1;text-align:center;text-wrap:balance}
+  .nom .fav{color:currentColor;display:inline-block;width:.85em;height:.85em;margin-left:4px;vertical-align:-.05em}
+  .centro{background:var(--placa);color:var(--placa-tx);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:0 4px;text-align:center}
+  .hora{font-family:var(--titulares);font-size:36px;font-weight:800;line-height:1}
+  .hora.texto-placa{font-size:22px;line-height:1.05;text-wrap:balance}
+  .marcador{font-family:var(--titulares);font-size:36px;font-weight:800;line-height:1}
+  .falta{font-size:12px;font-weight:700;text-transform:uppercase}
+  .vivo-tag{background:var(--acento);color:#fff;padding:1px 7px;border-radius:4px;font-weight:700;text-transform:uppercase;font-size:12px;white-space:nowrap}
+  .vivo-tag::before{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:#fff;margin-right:5px;vertical-align:1px}
+  /* Tu equipo: cartel grande */
+  .grande .esc{width:80px;height:80px}
+  .grande .siglas{font-size:30px}
+  .grande .nom{font-size:19px}
+  .grande .marcador,.grande .hora{font-size:44px}
+  .grande .hora.texto-placa{font-size:24px}
+  .apoyo{padding:6px 12px;font-size:13px;font-weight:600;color:var(--suave);background:var(--suelo)}
+  /* Resultado: mini cartel de 44 px */
+  .mini{margin-bottom:4px;border-radius:10px}
+  .mini .caja{grid-template-columns:minmax(0,1fr) 56px minmax(0,1fr);gap:2px;height:44px}
+  .mini .eq{flex-direction:row;gap:6px;padding:0 8px;min-width:0}
+  .mini .eq.l{justify-content:flex-start}
+  .mini .eq.v{flex-direction:row-reverse;justify-content:flex-start}
+  .mini .esc{width:24px;height:24px}
+  .mini .siglas{font-size:11px}
+  .mini .nom{flex:1;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;overflow-wrap:normal;font-size:14px;font-weight:600;line-height:1.2;text-align:start;text-wrap:nowrap}
+  .mini .eq.v .nom{text-align:end}
+  .mini .gan .nom{font-weight:700}
+  .mini.gana-l,.mini.gana-v{position:relative;overflow:visible}
+  .mini.gana-l .caja,.mini.gana-v .caja{border-radius:10px;overflow:hidden}
+  .mini.gana-l::before,.mini.gana-v::before{content:"";position:absolute;top:6px;bottom:6px;width:4px;border-radius:2px;background:#1f9d55}
+  .mini.gana-l::before{left:-8px}
+  .mini.gana-v::before{right:-8px}
+  .mini .marcador{font-size:20px}
+  .mini .falta{font-size:11px;line-height:1.1}
+  .mini .nom .fav,.mini .nom svg{display:none}
+
+  .mas summary{display:flex;align-items:center;gap:6px;min-height:44px;font-size:15px;color:var(--tinta);padding:0 16px 12px;font-weight:700;cursor:pointer;list-style:none}
+  .mas summary::-webkit-details-marker{display:none}
+  .mas summary::after{content:"";width:8px;height:8px;border:solid currentColor;border-width:0 2.5px 2.5px 0;rotate:45deg;translate:0 -2px}
+  .mas[open]:not([data-cerrando]) summary::after{rotate:-135deg;translate:0 2px}
+  .mas summary:hover{color:var(--tinta)}
+  .otras summary{margin-top:12px;border-top:1px solid var(--linea);padding-top:0;padding-bottom:0}
+  .otras summary .res{margin-left:auto;font-size:13px;font-weight:500;color:var(--suave)}
+
+  .esq{height:107px;background:var(--tab);margin:0 16px 8px;border-radius:var(--r)}
+  .esq.titulo{height:28px;width:60%;margin:17px 16px 7px;border-radius:4px}
+  #panel[aria-busy="true"]~.pie{display:none}
+  .esq.mini{height:44px;margin-bottom:4px;border-radius:10px}
+  .error{margin:24px 16px;font-size:18px;font-weight:700}
+  .error p{margin-bottom:14px}
+  .error button{background:var(--placa);color:var(--placa-tx);font-weight:700;padding:9px 20px;min-height:44px;min-width:44px;border-radius:var(--r)}
+  .pie{display:flex;flex-wrap:wrap;align-items:center;gap:2px 12px;padding:8px 16px;font-size:13px;font-weight:500;color:var(--suave)}
+  .pie .act{margin-left:auto;min-height:44px;min-width:44px;padding:0 4px;font-weight:700;font-size:14px;color:var(--tinta);text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:4px}
+
+  /* Ajustes: hoja inferior modal */
+  body:has(.hoja[open]){overflow:hidden}
+  .hoja{position:fixed;inset:96px 0 auto 0;margin:0 auto;width:100%;max-width:480px;height:calc(100dvh - 96px);max-height:calc(100dvh - 96px);overflow:auto;overscroll-behavior:contain;border:0;padding:0;background:var(--suelo);color:var(--tinta);border-radius:14px 14px 0 0}
+  .hoja::backdrop{background:rgb(10 10 10 / .45)}
+  .hoja-in{min-height:100%;padding-bottom:24px}
+  .asa{width:40px;height:5px;margin:8px auto 0;border-radius:3px;background:var(--linea)}
+  .cab-aj{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:6px 16px 0}
+  .cab-aj h2{font-family:var(--titulares);font-size:28px;font-weight:800;line-height:1}
+  .cab-aj h2:focus{outline:none}
+  .listo{background:var(--placa);color:var(--placa-tx);font-weight:700;padding:9px 20px;min-height:44px;min-width:44px;border-radius:var(--r)}
+  .tabs-aj{position:relative;display:flex;gap:2px;margin:12px 16px 0;padding:3px;background:var(--tab);border-radius:999px}
+  .tabs-aj .ind{background:var(--placa)}
+  .tabs-aj button{position:relative;z-index:1;flex:1;font-weight:700;font-size:15px;min-height:44px;border-radius:999px}
+  .tabs-aj button[aria-selected="true"]{color:var(--placa-tx)}
+  .est{position:relative;display:grid;place-items:center;flex:none;width:20px;height:20px;margin-left:-2px}
+  .chispa{position:absolute;left:50%;top:50%;width:6px;height:6px;margin:-3px;border-radius:50%;background:var(--acento);pointer-events:none}
+  .g{display:inline-block;vertical-align:top;height:1em}
+  .destello{position:absolute;inset:0;background:currentColor;opacity:0;pointer-events:none}
+  .gol-banda{position:absolute;inset:0;z-index:3;display:grid;place-items:center;font-family:var(--titulares);font-size:46px;font-weight:800;font-style:italic;text-transform:uppercase;letter-spacing:.02em;pointer-events:none}
+  .gol-txt{position:relative;z-index:1;-webkit-text-stroke:7px var(--fondo);paint-order:stroke fill}
+  .balon{position:absolute;left:0;top:0;z-index:0;width:48px;height:48px;color:color-mix(in oklab,currentColor 45%,var(--fondo))}
+  .balon svg{position:relative;width:48px;height:48px}
+  .estela{position:absolute;left:24px;top:24px;transform-origin:0 0}
+  .estela i{position:absolute;right:18px;height:4px;border-radius:2px;background:linear-gradient(to left,currentColor,transparent)}
+  .golpe{position:absolute;width:14px;height:3px;margin-top:-1.5px;border-radius:2px;background:currentColor;transform-origin:0 50%;pointer-events:none}
+  .silbato{overflow:visible}
+  .balon.silbato-vuela,.silbato-vuela svg{width:104px;height:67px}
+  .ondas{transform-box:fill-box;transform-origin:left center;opacity:0}
+  .sw{position:relative;flex:none;width:52px;min-height:44px;border-radius:999px}
+  .sw::before{content:"";position:absolute;inset:9px 0;border-radius:999px;background:color-mix(in oklab,var(--suave) 55%,var(--suelo))}
+  .sw[aria-checked="true"]::before{background:var(--placa)}
+  .sw::after{content:"";position:absolute;top:12px;left:3px;width:20px;height:20px;border-radius:50%;background:var(--suelo);transition:transform .2s cubic-bezier(.2,0,0,1)}
+  .sw[aria-checked="true"]::after{transform:translateX(26px)}
+  @media (prefers-reduced-motion:reduce){.sw::after{transition:none}}
+  .confeti{position:fixed;inset:0;z-index:16;pointer-events:none;overflow:hidden}
+  .confeti i{position:absolute;border-radius:2px;box-shadow:0 0 0 1px rgb(0 0 0 / .1)}
+  .aviso-gol{position:fixed;top:14px;left:50%;transform:translateX(-50%);z-index:15;display:flex;align-items:center;gap:8px;white-space:nowrap;max-width:calc(100vw - 24px);padding:8px 14px 8px 8px;border-radius:999px;background:var(--placa);color:var(--placa-tx);font-weight:700;font-size:14px;box-shadow:0 8px 24px -8px rgb(0 0 0 / .5)}
+  .aviso-gol span:nth-child(2){min-width:0;overflow:hidden;text-overflow:ellipsis}
+  .aviso-gol .mini-balon svg{display:block;width:22px;height:22px}
+  .aviso-gol b svg{display:block}
+  .aviso-gol b.abajo svg{transform:rotate(180deg)}
+  .ventana{display:inline-block;height:1em;overflow:hidden;vertical-align:top}
+  .rueda{display:flex;flex-direction:column}
+  .rueda>span{display:block;height:1em;line-height:1}
+  .reloj{position:absolute;left:0;right:0;bottom:0;height:3px;background:var(--acento);transform-origin:left;transform:scaleX(var(--min,0));box-shadow:0 0 0 1px rgb(255 255 255 / .35);pointer-events:none}
+  .bloque{padding:16px 16px 2px;font-family:var(--titulares);font-size:22px;font-weight:800;line-height:1.1}
+  .ayuda{color:var(--suave)}
+  .ayuda{display:block;padding:2px 16px 10px;font-size:13px;font-weight:500;text-wrap:pretty}
+  .ayuda svg,.ico-inline svg{display:inline-block;width:14px;height:14px;vertical-align:-2px}
+  .sub{padding:16px 16px 4px;font-size:13px;font-weight:700;color:var(--suave)}
+  .filas{list-style:none;padding:0 16px}
+  .filas li{display:flex;align-items:center;gap:10px;min-height:52px;border-bottom:1px solid var(--linea);background:var(--suelo)}
+  .filas .lg{width:28px;height:28px;padding:3px;background:#f6f6f6;border-radius:4px;box-shadow:0 0 0 1px var(--linea)}
+  .filas .lg.roto{visibility:visible}
+  .filas .lg.roto img{visibility:hidden}
+  .filas .ln{flex:1;min-width:0;overflow-wrap:anywhere;font-weight:600;font-size:14px;line-height:1.15}
+  .filas small{display:block;font-size:13px;font-weight:500;color:var(--suave)}
+  .ico{display:grid;place-items:center;width:44px;height:44px;color:var(--suave)}
+  .ico:hover{color:var(--tinta);background:var(--tab)}
+  .ico[data-a="mueve"]{cursor:grab;touch-action:none;margin-left:-12px;margin-right:-6px}
+  .ico[data-a="quita"],.ico[data-a="eq-quita"],.ico[data-a="anade"],.ico[data-a="eq-anade"]{margin-right:-12px}
+  .ico[data-a="anade"],.ico[data-a="eq-anade"]{color:var(--tinta)}
+  .orden li{position:relative}
+  .orden li[data-tomada],.orden li[data-arrastre]{background:var(--tab);z-index:2}
+  .orden li[data-tomada] .ico[data-a="mueve"],.orden li[data-arrastre] .ico[data-a="mueve"]{color:var(--tinta)}
+  .orden li[data-arrastre]{box-shadow:0 10px 24px -8px rgb(0 0 0 / .45)}
+  .ordenando,.ordenando *{cursor:grabbing!important;user-select:none}
+  .acc{display:flex;flex-wrap:wrap;gap:8px;padding:12px 16px 0}
+  .sec,.texto{font-weight:700;font-size:14px;color:var(--tinta);min-height:44px;min-width:44px;padding:8px 4px;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:4px}
+  .sec:hover,.texto:hover{color:var(--suave)}
+  .busca{padding:4px 16px 0}
+  .busca input{width:100%;min-height:48px;font:inherit;font-size:16px;font-weight:500;padding:8px 12px;border:2px solid var(--tinta);background:transparent;color:var(--tinta);border-radius:var(--r);margin-bottom:8px;caret-color:var(--tinta)}
+  .busca input::placeholder{color:var(--suave)}
+
+  @media (prefers-reduced-motion:no-preference){
+    .reloj{transition:transform 700ms var(--rebote,ease-out)}
+    .reloj.ht{animation:late 2.4s ease-in-out infinite}
+    .vivo-tag::before,.marca.hay-vivo .punto{animation:late 2s ease-in-out infinite}
+    .ordenando .orden li:not([data-arrastre]){transition:translate 180ms cubic-bezier(.2,.8,.2,1)}
+    .mas summary::after{transition:rotate 600ms var(--rebote,ease-out),translate 600ms var(--rebote,ease-out)}
+    /* Al tocar: se hunden y vuelven con rebote */
+    :is(.tabs button,.tabs-aj button,.aj,.ico,.listo,.mas summary,.act,.sec,.texto,.error button,.p){transition:scale 500ms var(--rebote,ease-out)}
+    .tabs button,.tabs-aj button{transition:color 200ms linear,scale 500ms var(--rebote,ease-out)}
+    :is(.tabs button,.tabs-aj button,.aj,.ico,.listo,.mas summary,.act,.sec,.texto,.error button):active{scale:.92;transition-duration:80ms}
+    .p:active{scale:.97;transition-duration:80ms}
+  }
+  @keyframes late{50%{opacity:.25}}
+  @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* ===== Documento ===== */
+.doc{max-width:1280px;margin:0 auto;padding:28px 32px 8px}
+.doc h1{font-family:var(--titulares);font-size:40px;font-weight:800;text-transform:uppercase;line-height:1}
+.doc p{max-width:75ch;margin-top:8px;color:var(--suave)}
+.doc p b,.doc td b{color:var(--tinta)}
+.doc details{margin-top:16px;border-top:1px solid var(--linea)}
+.doc summary{cursor:pointer;font-weight:700;padding:10px 0}
+.doc table{border-collapse:collapse;width:100%;font-size:14px;margin-bottom:12px}
+.doc th,.doc td{text-align:left;vertical-align:top;padding:8px 12px 8px 0;border-bottom:1px solid var(--linea)}
+.doc th{font-size:12px;text-transform:uppercase;color:var(--suave)}
+.doc td:first-child{font-weight:700;white-space:nowrap}
+.porque{max-width:1280px;margin:0 auto;padding:10px 32px 14px;font-size:15px;min-height:4.6em}
+.porque b{font-weight:700}
+.porque span{display:block;color:var(--suave);font-size:14px;margin-top:2px}
+.mando{position:fixed;right:16px;bottom:16px;z-index:50;display:flex;flex-direction:column;gap:6px;align-items:flex-end}
+.mando div{display:flex;gap:4px;padding:4px;border-radius:999px;background:var(--placa);box-shadow:0 8px 24px -8px rgb(0 0 0 / .5)}
+.mando button{color:var(--placa-tx);font-weight:700;font-size:13px;padding:7px 12px;border-radius:999px}
+.mando button[aria-pressed="true"]{background:var(--placa-tx);color:var(--placa)}
+.marco{border-top:6px solid var(--placa)}
+
+/* ===== Común ===== */
+.app{max-width:1280px}
+.cab{padding:14px 32px}
+.cab .tabs{margin:0;flex:0 1 440px}
+#panel{padding:0 16px 24px}
+#panel section,#panel .col{min-width:0}
+.pie{padding:8px 32px}
+.rejilla{display:grid;grid-template-columns:repeat(auto-fill,minmax(var(--min,340px),1fr))}
+.rejilla>.liga{grid-column:1/-1}
+.rejilla.minis{column-gap:16px;padding-inline:16px}
+.rejilla.minis>.mini{margin-inline:0}
+.rejilla.minis>.liga{margin-inline:-16px}
+.vacio-ahora{margin:8px 16px;padding:14px 16px;border:1px dashed var(--linea);border-radius:var(--r);color:var(--suave);font-size:14px}
+
+/* 1 · Ahora fijo + agenda */
+.o1 #panel{display:grid;grid-template-columns:minmax(360px,5fr) 8fr;gap:0 24px;align-items:start}
+.o1 .ahora{position:sticky;top:0;max-height:100dvh;overflow:auto;scrollbar-width:thin;padding-bottom:12px;border-right:1px solid var(--linea);margin-right:-12px;padding-right:11px}
+.o1 .agenda .otras{margin-top:8px}
+
+/* 2 · Río del día: pasado | ahora | después */
+.o2 #panel{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,5fr) minmax(0,4fr);gap:0 20px;align-items:start}
+.o2 .col.pasado{order:1}.o2 .col.ahora{order:2}.o2 .col.despues{order:3}
+.o2 .otras{grid-column:1/-1;order:4}
+.o2 .col.pasado .grupo,.o2 .col.despues .grupo{--min:0px}
+
+/* 3 · Tablero por liga */
+.o3 .tu .lista{display:grid;grid-template-columns:repeat(auto-fill,minmax(420px,1fr))}
+.o3 .tablero{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(330px,1fr);gap:0 20px;overflow-x:auto;padding-bottom:8px;align-items:start;scrollbar-width:thin}
+.o3 .tablero .colliga{min-width:0;padding-top:8px}
+.o3 .tablero .colliga>h2{font-family:var(--titulares);font-size:24px;font-weight:800;text-transform:uppercase;line-height:1;padding:12px 16px 8px}
+.o3 .tablero .colliga .liga{display:none}
+.o3 .estado{padding:10px 16px 4px;font-size:13px;font-weight:700;color:var(--suave)}
+
+/* 4 · Escaparate + agenda en dos columnas */
+.o4 .ahora .lista{display:grid;grid-template-columns:repeat(auto-fill,minmax(380px,1fr))}
+.o4 .ahora .lista>.liga{grid-column:1/-1}
+.o4 .bajo{display:grid;grid-template-columns:3fr 2fr;gap:0 32px;align-items:start}
+</style>
+</head>
+<body>
+<div class="doc">
+  <h1>Escritorio · valoración y disposiciones</h1>
+  <p>Cuatro disposiciones a <b>≥ 1024 px</b> con el CSS de la app y partidos reales del 20-12-2026 (tu equipo: Arsenal; tus ligas: Premier, LaLiga, Bundesliga, Serie A). Abajo a la derecha cambias de opción y de día: <b>real</b> (12 partidos), <b>sin en vivo</b> (mañana temprano) y <b>cargado</b> (sábado de muchas ligas, datos repetidos). Míralo también en tema oscuro y con la ventana estrecha.</p>
+  <details open><summary>Valoración de componentes</summary>
+  <table>
+    <thead><tr><th>Componente</th><th>Qué hace la persona en escritorio</th><th>Cambia</th><th>Volumen</th><th>Peso y sitio idóneo</th></tr></thead>
+    <tbody>
+      <tr><td>Tu equipo</td><td>Lo busca primero; si juega, vuelve a mirarlo mientras trabaja</td><td>Cada minuto si juega</td><td>0–2</td><td><b>Máximo.</b> Arriba a la izquierda (primera lectura) y siempre a la vista</td></tr>
+      <tr><td>En vivo</td><td>Vistazos de reojo con la pestaña abierta en segundo plano</td><td>Cada minuto</td><td>0–12</td><td><b>Alto.</b> Visible sin desplazarse; no debe moverse al hacer scroll por el resto</td></tr>
+      <tr><td>Próximos</td><td>Planifica: «¿a qué hora juega…?». Lee por hora</td><td>Solo la cuenta atrás</td><td>0–30</td><td><b>Medio.</b> Zona amplia, en rejilla, ordenada por hora</td></tr>
+      <tr><td>Resultados</td><td>Repasa una vez lo que se perdió</td><td>Nunca</td><td>0–30</td><td><b>Bajo.</b> Denso (mini cartel), en 2 columnas</td></tr>
+      <tr><td>Otras ligas</td><td>Curiosidad ocasional</td><td>—</td><td>0–100</td><td><b>Mínimo.</b> Plegado al final</td></tr>
+      <tr><td>Cabecera (día, Ajustes)</td><td>Cambia de día pocas veces</td><td>—</td><td>—</td><td>Una sola fila; el selector de día centrado y estrecho</td></tr>
+      <tr><td>Pie</td><td>Fuente y «Actualizar» (en escritorio no hay tirar para actualizar)</td><td>—</td><td>—</td><td>Discreto; «Actualizar» debería subir a la cabecera</td></tr>
+      <tr><td>Aviso de gol</td><td>Le avisa de un gol fuera de la vista</td><td>Evento</td><td>1</td><td>Si «En vivo» queda siempre a la vista, casi sobra en escritorio</td></tr>
+    </tbody>
+  </table>
+  <p><b>Conclusión:</b> el escritorio cambia el uso de «consultar y cerrar» a «tener abierta y echar vistazos». Lo que cambia (Tu equipo, En vivo) debe quedar fijo a la vista; lo que se lee una vez (Próximos, Resultados) puede ocupar el resto y desplazarse. Esa es la <b>opción 1</b>, la recomendada. Riesgo: un día con 8 o más partidos en vivo, la columna fija no cabe y se desplaza por dentro.</p>
+  </details>
+</div>
+<p class="porque" id="porque"></p>
+<div class="marco">
+<div class="app" id="app">
+  <div class="banda"><header class="cab"><span class="marca" id="marca">Fútbol<i class="punto" aria-hidden="true"></i>hoy</span><div class="tabs" role="tablist" aria-label="Día">
+        <span class="ind" aria-hidden="true"></span>
+        <button type="button" role="tab" id="tab-ayer" data-tab="ayer" aria-controls="panel" aria-selected="false" tabindex="-1"><span class="dia">Ayer</span><small class="fecha"></small></button>
+        <button type="button" role="tab" id="tab-hoy" data-tab="hoy" aria-controls="panel" aria-selected="true"><span class="dia">Hoy</span><small class="fecha"></small></button>
+        <button type="button" role="tab" id="tab-manana" data-tab="manana" aria-controls="panel" aria-selected="false" tabindex="-1"><span class="dia">Mañana</span><small class="fecha"></small></button>
+      </div><button type="button" id="abrir-ajustes" class="aj" aria-expanded="false" aria-controls="ajustes" aria-haspopup="dialog"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><path d="M14 4v6M6 14v6"/></svg><span>Ajustes</span></button></header></div>
+  <main id="panel"></main>
+  <footer class="pie">ESPN · actualizado 11:52<button type="button" class="act">Actualizar</button></footer>
+</div>
+</div>
+<div class="mando">
+  <div role="group" aria-label="Día de prueba" id="m-dia">
+    <button type="button" data-dia="real">Real</button><button type="button" data-dia="sinvivo">Sin en vivo</button><button type="button" data-dia="cargado">Cargado</button>
+  </div>
+  <div role="group" aria-label="Disposición" id="m-op">
+    <button type="button" data-op="1">1 · Ahora fijo</button><button type="button" data-op="2">2 · Río del día</button><button type="button" data-op="3">3 · Por liga</button><button type="button" data-op="4">4 · Escaparate</button>
+  </div>
+</div>
+<script>
+const BASE = [{"liga":"Premier League","hora":"09:00","estado":"post","min":"90'+5'","det":"FT","l":{"n":"Brighton","c":"BHA","col":"#0606fa","alt":"#005F60","logo":"https://a.espncdn.com/i/teamlogos/soccer/500/331.png","g":"4"},"v":{"n":"Ipswich","c":"IPS","col":"#0000fa","alt":"#F5F2DC","logo":"https://a.espncdn.com/i/teamlogos/soccer/500/373.png","g":"0"}},{"liga":"Premier League","hora":"11:30","estado":"in","min":"45'+5'","det":"HT","l":{"n":"Arsenal","c":"ARS","col":"#e20520","alt":"#003399","logo":"https://a.espncdn.com/i/teamlogos/soccer/500/359.png","g":"2"},"v":{"n":"Man Utd","c":"MAN","col":"#da020e","alt":"#4169E1","logo":"https://a.espncdn.com/i/teamlogos/soccer/500/360.png","g":"1"}},{"liga":"LaLiga","hora":"10:15","estado":"post","min":"90'+3'","det":"FT","l":{"n":"Celta Vigo","c":"CEL","col":"#6cace4","alt":"#004996","logo":"https://a.espncdn.com/i/teamlogos/soccer/500/85.png","g":"0"},"v":{"n":"Atlético","c":"ATM","col":"#ca3624","alt":"#000000","logo":"https://a.espncdn.com/i/teamlogos/soccer/500/1068.png","g":"2"}},{"liga":"LaLiga","hora":"12:30","estado":"pre","min":"0'","det":"Scheduled","l":{"n":"Alavés","c":"ALA","col":"#0000ff","alt":"#FFC0CB","logo":"https://a.espncdn.com/i/teamlogos/soccer/500/96.png","g":"0"},"v":{"n":"Elche","c":"ELC","col":"#288A00","alt":"#4B2B67","logo":"https://a.espncdn.com/i/teamlogos/soccer/500/3751.png","g":"0"}},{"liga":"LaLiga","hora":"12:30","estado":"pre","min":"0'","det":"Scheduled","l":{"n":"Getafe","c":"GET","col":"#0000ff","alt":"#7F1734","logo":"https://a.espncdn.com/i/teamlogos/soccer/500/2922.png","g":"0"},"v":{"n":"Levante","c":"LEV","col":"#C8142F","alt":"#000000","logo":"https://a.espncdn.com/i/teamlogos/soccer/500/1538.png","g":"0"}},{"liga":"LaLiga","hora":"15:00","estado":"pre","min":"0'","det":"Scheduled","l":{"n":"Deportivo","c":"DEP","col":"#3366CC","alt":"#000000","logo":"https://a.espncdn.com/i/teamlogos/soccer/500/90.png","g":"0"},"v":{"n":"Real Madrid","c":"RMA","col":"#ffffff","alt":"#1B4D3E","logo":"https://a.espncdn.com/i/teamlogos/soccer/500/86.png","g":"0"}},{"liga":"Bundesliga","hora":"09:30","estado":"post","min":"90'+6'","det":"FT","l":{"n":"Freiburg","c":"SCF","col":"#DA0308","alt":"#ffffff","logo":"https://a.espncdn.com/i/teamlogos/soccer/500/126.png","g":"2"},"v":{"n":"Stuttgart","c":"VFB","col":"#ffffff","alt":"#DA0308","logo":"https://a.espncdn.com/i/teamlogos/soccer/500/134.png","g":"1"}},{"liga":"Bundesliga","hora":"11:30","estado":"in","min":"45'+3'","det":"HT","l":{"n":"Union Berlin","c":"FCU","col":"#DA0308","alt":"#d4d4d4","logo":"https://a.espncdn.com/i/teamlogos/soccer/500/598.png","g":"0"},"v":{"n":"Hoffenheim","c":"TSG","col":"#003399","alt":"#000055","logo":"https://a.espncdn.com/i/teamlogos/soccer/500/7911.png","g":"3"}},{"liga":"Bundesliga","hora":"13:30","estado":"pre","min":"0'","det":"Scheduled","l":{"n":"Schalke","c":"S04","col":"#0000dd","alt":"#ffffff","logo":"https://a.espncdn.com/i/teamlogos/soccer/500/133.png","g":"0"},"v":{"n":"Gladbach","c":"BMG","col":"#ffffff","alt":"#03915c","logo":"https://a.espncdn.com/i/teamlogos/soccer/500/268.png","g":"0"}},{"liga":"Serie A","hora":"12:00","estado":"in","min":"27'","det":"27'","l":{"n":"Genoa","c":"GEN","col":"#08305d","alt":"#ffffff","logo":"https://a.espncdn.com/i/teamlogos/soccer/500/3263.png","g":"0"},"v":{"n":"Udinese","c":"UDI","col":"#19161D","alt":"#0F1C3F","logo":"https://a.espncdn.com/i/teamlogos/soccer/500/118.png","g":"0"}},{"liga":"Serie A","hora":"14:45","estado":"pre","min":"0'","det":"Scheduled","l":{"n":"Atalanta","c":"ATA","col":"#1157bf","alt":"#ffffff","logo":"https://a.espncdn.com/i/teamlogos/soccer/500/105.png","g":"0"},"v":{"n":"Napoli","c":"NAP","col":"#0677d2","alt":"#ffffff","logo":"https://a.espncdn.com/i/teamlogos/soccer/500/114.png","g":"0"}},{"liga":"Eredivisie","hora":"10:45","estado":"in","min":"84'","det":"84'","l":{"n":"Go Ahead Eagles","c":"GAE","col":"#F80017","alt":"#8f0058","logo":"https://a.espncdn.com/i/teamlogos/soccer/500/3706.png","g":"0"},"v":{"n":"Ajax","c":"AJA","col":"#DF1B27","alt":"#4d6286","logo":"https://a.espncdn.com/i/teamlogos/soccer/500/139.png","g":"0"}}].map((p, i) => ({ ...p, i }));
+const COL = {"#111111":[{"l":"#2a2ad6","v":"#f5f2dc","tl":"#fff","tv":"#111"},{"l":"#e20520","v":"#4169e1","tl":"#fff","tv":"#fff"},{"l":"#6cace4","v":"#ca3624","tl":"#111","tv":"#fff"},{"l":"#2929d6","v":"#288a00","tl":"#fff","tv":"#000"},{"l":"#2929d6","v":"#c8142f","tl":"#fff","tv":"#fff"},{"l":"#3366cc","v":"#1b4d3e","tl":"#fff","tv":"#fff"},{"l":"#da0308","v":"#f2f2f2","tl":"#fff","tv":"#111"},{"l":"#da0308","v":"#183b81","tl":"#fff","tv":"#fff"},{"l":"#2323ba","v":"#03915c","tl":"#fff","tv":"#111"},{"l":"#1d3d63","v":"#f2f2f2","tl":"#fff","tv":"#111"},{"l":"#215aaf","v":"#55a2e7","tl":"#fff","tv":"#111"},{"l":"#f80017","v":"#4d6286","tl":"#000","tv":"#fff"}],"#efefea":[{"l":"#2a2ad6","v":"#b4b19c","tl":"#fff","tv":"#111"},{"l":"#e20520","v":"#4169e1","tl":"#fff","tv":"#fff"},{"l":"#6cace4","v":"#ca3624","tl":"#111","tv":"#fff"},{"l":"#2929d6","v":"#288a00","tl":"#fff","tv":"#000"},{"l":"#2929d6","v":"#c8142f","tl":"#fff","tv":"#fff"},{"l":"#3366cc","v":"#1b4d3e","tl":"#fff","tv":"#fff"},{"l":"#da0308","v":"#740000","tl":"#fff","tv":"#fff"},{"l":"#da0308","v":"#183b81","tl":"#fff","tv":"#fff"},{"l":"#2323ba","v":"#03915c","tl":"#fff","tv":"#111"},{"l":"#103055","v":"#000018","tl":"#fff","tv":"#fff"},{"l":"#215aaf","v":"#55a2e7","tl":"#fff","tv":"#111"},{"l":"#f80017","v":"#4d6286","tl":"#000","tv":"#fff"}]};
+const MIAS = ["Premier League", "LaLiga", "Bundesliga", "Serie A"];
+const POR_QUE = {
+  1: ["1 · Ahora fijo + agenda (recomendada)", "Columna izquierda fija con Tu equipo y En vivo: se quedan a la vista al desplazar. A la derecha, la agenda: Próximos en rejilla por hora y Resultados en mini, en 2 columnas. Sin nada en vivo, la columna fija muestra «Lo próximo»."],
+  2: ["2 · Río del día", "El tiempo se lee de izquierda a derecha: Resultados | Ahora | Próximos. La columna central es más ancha. Se entiende al instante, pero las tres columnas crecen de forma desigual y el centro cambia de tamaño a lo largo del día."],
+  3: ["3 · Tablero por liga", "Tu equipo arriba y una columna por cada una de tus ligas, en tu orden, con sus partidos por hora (vivo, próximo y resultado mezclados). Pensada para quien sigue ligas; rompe las capas por estado de la versión móvil y necesita desplazamiento horizontal con más de 4 ligas."],
+  4: ["4 · Escaparate + agenda", "Arriba, a todo el ancho, «Ahora»: Tu equipo y En vivo en carteles grandes en rejilla. Debajo, Próximos (3/5) y Resultados (2/5) en paralelo. Jerarquía clara, pero lo que está en vivo se va de la vista al bajar."],
+};
+const oscuro = matchMedia("(prefers-color-scheme: dark)");
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+const ESTRELLA = '<svg class="fav" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2.5 2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.3 1.3-6.6-4.9-4.6 6.6-.8z" fill="currentColor"/></svg>';
+const logo = (u) => u.replace(/^https:\/\/a\.espncdn\.com(\/i\/[^?]+\.png)$/, (_, r) => "https://a.espncdn.com/combiner/i?img=" + r + "&w=112&h=112");
+const col = (p) => COL[oscuro.matches ? "#efefea" : "#111111"][p.i];
+const estilo = (k) => "--cl:" + k.l + ";--cv:" + k.v + ";--tl:" + k.tl + ";--tv:" + k.tv;
+const fav = (e) => e.n === "Arsenal";
+const mitad = (e, lado, clase = "", mini = false) => '<div class="eq ' + lado + clase + '"><img class="esc" width="56" height="56" src="' + logo(e.logo) + '" alt=""><span class="nom">' + esc(e.n) + (fav(e) && !mini ? ESTRELLA : "") + "</span></div>";
+const etiqueta = (p) => (p.det === "HT" ? "Descanso" : p.min);
+const reloj = (p) => { const m = parseInt(p.min) || 0; return '<i class="reloj" style="--min:' + Math.min(m / 90, 1).toFixed(3) + '" aria-hidden="true"></i>'; };
+
+function dia(nombre) {
+  if (nombre === "sinvivo") return BASE.map((p) => (p.estado === "in" ? { ...p, estado: "pre", hora: p.hora < "12:00" ? "13:30" : "16:00" } : p));
+  if (nombre === "cargado") {
+    const extra = BASE.map((p, k) => ({ ...p, estado: ["in", "pre", "post"][k % 3], hora: ["13:00", "14:30", "16:00", "17:30"][k % 4], min: (20 + k * 6) + "'", det: "", l: { ...p.l, g: String(k % 3) }, v: { ...p.v, g: String((k + 1) % 2) } }));
+    return [...BASE, ...extra, ...extra.map((p) => ({ ...p, estado: p.estado === "in" ? "post" : p.estado, hora: "19:" + (p.i % 6) + "0" }))];
+  }
+  return BASE;
+}
+function cartel(p, grande) {
+  const centro = p.estado === "in"
+    ? '<span class="marcador">' + p.l.g + "–" + p.v.g + '</span><span class="vivo-tag">' + esc(etiqueta(p)) + "</span>"
+    : '<span class="hora">' + p.hora + "</span>";
+  const apoyo = grande ? '<p class="apoyo">' + esc(p.liga) + " · " + esc(p.estado === "in" ? etiqueta(p) : p.estado === "post" ? "Final" : p.hora) + "</p>" : "";
+  return '<article class="p' + (grande ? " grande" : "") + '" style="' + estilo(col(p)) + '"><div class="caja">' + mitad(p.l, "l") + '<div class="centro">' + centro + "</div>" + mitad(p.v, "v") + "</div>" + (p.estado === "in" ? reloj(p) : "") + apoyo + "</article>";
+}
+function mini(p) {
+  const a = +p.l.g, b = +p.v.g, g = a > b ? "l" : b > a ? "v" : "e";
+  const cl = (x) => (g === x ? " gan" : "");
+  return '<article class="p mini' + (g !== "e" ? " gana-" + g : "") + '" style="' + estilo(col(p)) + '"><div class="caja">' + mitad(p.l, "l", cl("l"), true) + '<div class="centro"><span class="marcador">' + a + "–" + b + "</span></div>" + mitad(p.v, "v", cl("v"), true) + "</div></article>";
+}
+const una = (p, grande) => (p.estado === "post" && !grande ? mini(p) : cartel(p, grande));
+/** Un encabezado por liga; con «rejilla», los carteles de cada liga se reparten en columnas. */
+function grupos(lista, { rejilla = false, minis = false } = {}) {
+  const t = [];
+  for (const p of lista) (t.at(-1)?.[0].liga === p.liga ? t.at(-1) : t[t.push([]) - 1]).push(p);
+  return t.map((g) => '<div class="grupo' + (rejilla ? " rejilla" : "") + (rejilla && minis ? " minis" : "") + '"><h3 class="liga">' + esc(g[0].liga) + "</h3>" + g.map((p) => una(p)).join("") + "</div>").join("");
+}
+const n = (k) => k + (k === 1 ? " partido" : " partidos");
+const tit = (id, titulo, k, punto) => '<div class="capa-t"><h2 class="apartado" id="t-' + id + '">' + (punto ? '<i class="punto" aria-hidden="true"></i>' : "") + titulo + "</h2>" + (k ? '<span class="cuenta">' + n(k) + "</span>" : "") + "</div>";
+function capa(id, titulo, lista, op = {}) {
+  if (!lista.length) return "";
+  return '<section aria-labelledby="t-' + id + '">' + tit(id, titulo, lista.length, op.punto) + grupos(lista, op) + "</section>";
+}
+const porHora = (a, b) => a.hora.localeCompare(b.hora);
+
+function pintar() {
+  const todos = dia(estado.dia);
+  const mias = todos.filter((p) => MIAS.includes(p.liga));
+  const tu = mias.filter((p) => fav(p.l) || fav(p.v));
+  const resto = mias.filter((p) => !tu.includes(p));
+  const vivo = resto.filter((p) => p.estado === "in");
+  let prox = resto.filter((p) => p.estado === "pre").sort(porHora);
+  const res = resto.filter((p) => p.estado === "post");
+  const otras = todos.filter((p) => !MIAS.includes(p.liga));
+  const tuH = tu.length ? '<section class="tu" aria-labelledby="t-tu">' + tit("tu", "Tu equipo") + '<div class="lista">' + tu.map((p) => cartel(p, true)).join("") + "</div></section>" : "";
+  const otrasH = '<details class="mas otras"><summary><span>Otras ligas</span><span class="res">' + n(otras.length) + '</span></summary><div class="cont">' + grupos(otras) + "</div></details>";
+  const op = estado.op;
+  let h = "";
+  if (op === "1" || op === "2") {
+    // Sin nada en vivo ni tu equipo jugando, «Ahora» muestra lo siguiente en empezar.
+    let ahora = tuH + capa("vivo", "En vivo", vivo, { punto: true });
+    if (!vivo.length && !tu.some((p) => p.estado === "in")) {
+      const sig = prox.filter((p) => p.hora === prox[0]?.hora);
+      prox = prox.filter((p) => !sig.includes(p));
+      if (sig.length) ahora += '<section aria-labelledby="t-sig">' + tit("sig", "Lo próximo") + grupos(sig) + "</section>";
+    }
+    if (!ahora) ahora = '<p class="vacio-ahora">Nada en juego ahora.</p>';
+    if (op === "1") h = '<div class="col ahora">' + ahora + '</div><div class="col agenda">' + capa("prox", "Próximos", prox, { rejilla: true }) + capa("res", "Resultados", res, { rejilla: true, minis: true }) + otrasH + "</div>";
+    else h = '<div class="col pasado">' + (capa("res", "Resultados", res) || '<p class="vacio-ahora">Aún no ha terminado ningún partido.</p>') + '</div><div class="col ahora">' + ahora + '</div><div class="col despues">' + (capa("prox", "Próximos", prox) || '<p class="vacio-ahora">No quedan partidos por empezar.</p>') + "</div>" + otrasH;
+  } else if (op === "3") {
+    const cols = MIAS.map((l) => {
+      const ps = resto.filter((p) => p.liga === l);
+      if (!ps.length) return "";
+      const bloque = (t, xs) => (xs.length ? '<p class="estado">' + t + "</p>" + xs.map((p) => una(p)).join("") : "");
+      return '<section class="colliga" aria-label="' + esc(l) + '"><h2>' + esc(l) + "</h2>" + bloque("En vivo", ps.filter((p) => p.estado === "in")) + bloque("Próximos", ps.filter((p) => p.estado === "pre").sort(porHora)) + bloque("Resultados", ps.filter((p) => p.estado === "post")) + "</section>";
+    }).join("");
+    h = tuH + '<div class="tablero">' + cols + "</div>" + otrasH;
+  } else {
+    const ahora = tu.map((p) => cartel(p, true)).join("") + vivo.map((p) => cartel(p, true)).join("");
+    h = (ahora ? '<section class="ahora" aria-labelledby="t-ahora">' + tit("ahora", "Ahora", tu.length + vivo.length, true) + '<div class="lista">' + ahora + "</div></section>" : "") + '<div class="bajo"><div>' + capa("prox", "Próximos", prox, { rejilla: true, }) + "</div><div>" + capa("res", "Resultados", res) + "</div></div>" + otrasH;
+  }
+  document.getElementById("panel").innerHTML = h;
+  document.getElementById("app").className = "app o" + op;
+  const [t, d] = POR_QUE[op];
+  document.getElementById("porque").innerHTML = "<b>" + t + "</b><span>" + d + "</span>";
+  for (const b of document.querySelectorAll("#m-op button")) b.setAttribute("aria-pressed", String(b.dataset.op === op));
+  for (const b of document.querySelectorAll("#m-dia button")) b.setAttribute("aria-pressed", String(b.dataset.dia === estado.dia));
+  history.replaceState(null, "", "#" + op + "-" + estado.dia);
+}
+const [h1, h2] = location.hash.slice(1).split("-");
+const estado = { op: POR_QUE[h1] ? h1 : "1", dia: ["real", "sinvivo", "cargado"].includes(h2) ? h2 : "real" };
+document.querySelector(".mando").addEventListener("click", (e) => {
+  const b = e.target.closest("button");
+  if (!b) return;
+  if (b.dataset.op) estado.op = b.dataset.op;
+  if (b.dataset.dia) estado.dia = b.dataset.dia;
+  pintar();
+});
+oscuro.addEventListener("change", pintar);
+document.querySelector('[data-tab="hoy"] .fecha').textContent = "dom 20";
+document.querySelector('[data-tab="ayer"] .fecha').textContent = "sáb 19";
+document.querySelector('[data-tab="manana"] .fecha').textContent = "lun 21";
+document.querySelector(".ind").style.clipPath = "inset(0 33.4% 0 33.4% round 999px)";
+pintar();
+</script>
+</body>
+</html>

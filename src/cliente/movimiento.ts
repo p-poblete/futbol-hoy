@@ -171,6 +171,9 @@ export function aplicarCambios(panel: HTMLElement, antes: Instantanea, celebrado
   }
 }
 
+/** Disposición de escritorio; el corte coincide con el del CSS de `index.astro`. */
+const escritorio = () => matchMedia("(min-width: 1024px)").matches;
+
 /** Lo que cambió de sitio viaja desde su posición vieja (SUAVE); lo nuevo se funde en 220 ms. */
 function flip(panel: HTMLElement, antes: Map<string, DOMRect>, protagonista?: string): void {
   if (!antes.size) return;
@@ -191,9 +194,11 @@ function flip(panel: HTMLElement, antes: Map<string, DOMRect>, protagonista?: st
       continue;
     }
     const arriba = !!protagonista && el.dataset.id === protagonista;
-    if (arriba) el.style.zIndex = "5";
+    // Al cambiar de columna cruza encabezados de liga pegados (z-index 1): viaja por encima.
+    const cruza = !!el.dataset.id && Math.abs(dx) >= 1;
+    if (arriba || cruza) el.style.zIndex = arriba ? "5" : "2";
     const a = an(el, [{ transform: `translate(${dx}px,${dy}px)` }, { transform: "none" }], SUAVE.ms, SUAVE.easing);
-    if (arriba) void fin(a).then(() => (el.style.zIndex = ""));
+    if (arriba || cruza) void fin(a).then(() => (el.style.zIndex = ""));
   }
 }
 
@@ -315,17 +320,20 @@ export function subirHoja(hoja: HTMLDialogElement): void {
     velo(hoja, FADE, 100);
     return;
   }
-  an(hoja, [{ transform: "translateY(100%)" }, { transform: "none" }], SUAVE.ms * 1.1, SUAVE.easing);
+  if (escritorio()) an(hoja, [{ opacity: 0, transform: "translateY(24px)" }, { opacity: 1, transform: "none" }], SUAVE.ms, SUAVE.easing);
+  else an(hoja, [{ transform: "translateY(100%)" }, { transform: "none" }], SUAVE.ms * 1.1, SUAVE.easing);
   velo(hoja, FADE, 250);
 }
 
-/** Toma impulso 14 px hacia arriba y cae en 360 ms; la animación se queda hasta que `close` la limpie. */
+/** Toma impulso 14 px hacia arriba y cae en 360 ms (en escritorio, se funde bajando 16 px); la animación se queda hasta que `close` la limpie. */
 export async function bajarHoja(hoja: HTMLDialogElement): Promise<void> {
   const f = { fill: "forwards" as FillMode };
   const ps = reducido()
     ? [an(hoja, FADE_OUT, 100, STD, f), velo(hoja, FADE_OUT, 100, f)]
     : [
-        an(hoja, [{ transform: "none" }, { transform: "translateY(-14px)", offset: 0.3, easing: ACC }, { transform: "translateY(100%)" }], 360, "cubic-bezier(.4,0,1,1)", f),
+        escritorio()
+          ? an(hoja, [{ opacity: 1, transform: "none" }, { opacity: 0, transform: "translateY(16px)" }], 160, ACC, f)
+          : an(hoja, [{ transform: "none" }, { transform: "translateY(-14px)", offset: 0.3, easing: ACC }, { transform: "translateY(100%)" }], 360, "cubic-bezier(.4,0,1,1)", f),
         velo(hoja, FADE_OUT, 300, f),
       ];
   await Promise.all(ps.map(fin));
@@ -563,8 +571,10 @@ export function avisoGol(texto: string, arriba: boolean, alTocar: () => void): v
   el.append(ico, Object.assign(document.createElement("span"), { textContent: texto }), Object.assign(document.createElement("b"), { innerHTML: FLECHA }));
   if (!arriba) el.lastElementChild!.classList.add("abajo");
   // Arriba de todo tapa el logo y «Ajustes»: si la cabecera se ve, baja bajo ella.
-  const cab = document.querySelector(".cab")?.getBoundingClientRect().bottom ?? 0;
-  if (cab > 0) el.style.top = `${cab + 8}px`;
+  // En móvil solo cuenta la fila de la marca: el selector de día va debajo, dentro de `.cab`.
+  const ancho = escritorio();
+  const cab = document.querySelector(ancho ? ".cab" : ".cab-acc")?.getBoundingClientRect().bottom ?? 0;
+  if (cab > 0) el.style.top = `${cab + (ancho ? 8 : 12)}px`;
   document.body.append(el);
   if (reducido()) fundido(el, 120);
   else an(el, [{ transform: "translate(-50%,-90px)" }, { transform: "translate(-50%,0)" }], SUAVE.ms, SUAVE.easing);
@@ -717,6 +727,8 @@ export function tiron(alActualizar: () => void): void {
 
   banda.addEventListener("pointerdown", (e) => {
     if (e.pointerType !== "mouse" || e.button !== 0 || (e.target as HTMLElement).closest("button")) return;
+    // En escritorio «Actualizar» está en la cabecera: con ratón no se tira (spec-escritorio §3.6).
+    if (escritorio()) return;
     empezar(e.clientX, e.clientY);
     if (!g) return;
     e.preventDefault(); // Sin selección de texto al arrastrar con el ratón.

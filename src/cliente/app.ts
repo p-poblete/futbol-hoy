@@ -306,7 +306,7 @@ function carteles(lista: Item[], ahora: number, mini = false): string {
   return tramos
     .map((t) => {
       const p = t[0]!.partido;
-      return `<div class="grupo"><h3 class="liga">${logoDeLiga(p.ligaSlug, 20)}${esc(p.ligaNombre)}</h3>${t.map((i) => (mini ? miniCartel(i) : cartel(i, ahora))).join("")}</div>`;
+      return `<div class="grupo" data-n="${Math.min(t.length, 3)}"><h3 class="liga">${logoDeLiga(p.ligaSlug, 20)}${esc(p.ligaNombre)}</h3>${t.map((i) => (mini ? miniCartel(i) : cartel(i, ahora))).join("")}</div>`;
     })
     .join("");
 }
@@ -330,10 +330,11 @@ function capas(c: Capas, fecha: string, ahora: number, tu: TuEquipo | null = nul
     vacioAbierto.add(fecha);
     abiertos.add(clave);
   }
-  const arriba =
-    (c.mensaje !== null ? `<p class="mensaje">${esc(c.mensaje)}</p>` : "") + capa("vivo", c.enVivo, ahora, { punto: true }) + capa("prox", c.proximos, ahora);
+  const arriba = (c.mensaje !== null ? `<p class="mensaje">${esc(c.mensaje)}</p>` : "") + capa("vivo", c.enVivo, ahora, { punto: true });
+  const bajo = capa("prox", c.proximos, ahora) + capa("res", c.resultados, ahora, { mini: true });
+  const solo = c.proximos && c.resultados ? "" : " solo";
   const vacio = c.vacio ? `<p class="aviso vacio">No hay partidos de tus ligas este día.</p>` : "";
-  return tuEquipo(tu, ahora) + arriba + vacio + capa("res", c.resultados, ahora, { mini: true }) + otras(c.otras, clave, abiertos.has(clave), ahora);
+  return tuEquipo(tu, ahora) + arriba + vacio + (bajo && `<div class="bajo${solo}">${bajo}</div>`) + otras(c.otras, clave, abiertos.has(clave), ahora);
 }
 
 function vistaHoy(ahora: number): string {
@@ -348,7 +349,8 @@ function vistaOtroDia(ahora: number): string {
   return `<h2 class="sr">${pestana === "ayer" ? "Ayer" : "Mañana"}</h2>${capas(repartirDia(s, pestana === "manana" ? "mañana" : ""), fecha, ahora)}`;
 }
 
-const esqueleto = `<div class="esq titulo"></div>${'<div class="esq"></div>'.repeat(2)}${'<div class="esq mini"></div>'.repeat(3)}`;
+// Los `.extra` solo se ven en escritorio; en móvil quedan título, 2 carteles y 3 minis.
+const esqueleto = `<div class="esq titulo"></div><div class="esq-fila">${'<div class="esq"></div>'.repeat(2)}<div class="esq extra"></div></div><div class="bajo"><div>${'<div class="esq extra"></div>'.repeat(2)}</div><div>${'<div class="esq mini"></div>'.repeat(3)}</div></div>`;
 
 let primeraCarga = true;
 /** Mientras el contenido sale por un cambio de día, `render()` no toca el panel. */
@@ -812,8 +814,15 @@ ajustes.addEventListener("input", (e) => {
 
 const selMover = (id: string) => `button[data-a="mueve"][data-id="${id}"]`;
 
+// Seleccionar texto dentro y soltar en el velo da un clic cuyo destino es el diálogo: no debe cerrarlo.
+let pulsadoVelo = false;
+ajustes.addEventListener("pointerdown", (e) => {
+  pulsadoVelo = e.target === ajustes;
+});
+
 ajustes.addEventListener("click", (e) => {
   if (e.target === ajustes) {
+    if (!pulsadoVelo) return;
     void cerrarHoja();
     return;
   }
@@ -1027,6 +1036,8 @@ async function seleccionar(p: Pestana, enfocar = false): Promise<void> {
 }
 
 tiron(() => void pedir(true));
+
+document.getElementById("actualizar-cab")!.addEventListener("click", () => void pedir(true));
 
 pie.addEventListener("click", (e) => {
   if ((e.target as HTMLElement).closest("#actualizar")) void pedir(true);
