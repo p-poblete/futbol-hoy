@@ -19,7 +19,7 @@ Sigue `prefers-color-scheme`. Mismas formas en los dos modos; cambian solo el su
 | `--suelo` | `#efefea` | `#0f0f0e` | Fondo de la página |
 | `--tinta` | `#111111` | `#efefea` | Texto principal y títulos |
 | `--suave` | `#5d5d57` | `#a3a39b` | Liga, notas, «Ver más» |
-| `--placa` | `#111111` | `#efefea` | Placa central del cartel, pestaña activa, «hoy» del logotipo |
+| `--placa` | `#111111` | `#efefea` | Placa central del cartel, pestaña activa |
 | `--placa-tx` | `#efefea` | `#111111` | Texto sobre la placa |
 | `--tab` | `#dcdcd5` | `#262624` | Pestañas inactivas |
 | `--vivo` | `#ff2d2d` | `#ff2d2d` | Etiqueta «En vivo» / «Descanso» (texto blanco) |
@@ -50,7 +50,7 @@ Luminancia: `(0,299 R + 0,587 G + 0,114 B) / 255`. La regla 3 necesita leer los 
 
 | Rol | Tamaño | Peso | Notas |
 |---|---|---|---|
-| Logotipo | 30px | 900 | interlineado 1 |
+| Logotipo | 23px de altura de mayúsculas | — | SVG en trazados |
 | Título de apartado | 34px | 900 | interlineado 1, `letter-spacing: -.01em` |
 | Hora / marcador en la placa | 38 / 40px | 900 | interlineado 1 |
 | Marcador de finalizado | 28px | 900 | |
@@ -68,7 +68,7 @@ Luminancia: `(0,299 R + 0,587 G + 0,114 B) / 255`. La regla 3 necesita leer los 
 ## 6. Componentes
 
 ### Logotipo
-«FUTBOL» en `--tinta` y «HOY» sobre una placa `--placa` (padding 0 6px). Es provisional hasta diseñar la identidad.
+Definitivo desde el 2026-12-22: FÚTBOL HOY con la O como balón; paneles verdes, rojos si hay partidos en vivo. Archivos y reglas en `docs/marca/guia.md`.
 
 ### Pestañas Ayer / Hoy / Mañana
 Ocupan todo el ancho en tres partes iguales (separación 6px), fondo `--tab`, la activa en `--placa`. Son `<a>` o `<button>` con `aria-current` o `aria-selected`.
@@ -103,5 +103,4 @@ Mínimo. Transición de opacidad de 150ms al cambiar de pestaña. La etiqueta «
 
 ## 8. Pendiente
 
-- Identidad propia: wordmark definitivo y favicon.
 - Selector de «Mis ligas» y «Mis equipos» (corte 2) y el chat (corte 3): se diseñan con estos tokens cuando lleguen.

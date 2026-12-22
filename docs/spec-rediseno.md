@@ -33,6 +33,7 @@ Decisiones de Piero (maquetas `docs/diseno/opciones-v2.html` y configurador `doc
 - **Nombre:** «Fútbol hoy», con tilde, en `<title>` y en la marca.
 - **Marca** «FÚTBOL ● HOY»:
   - Mayúsculas, fuente de titulares, 22 px y peso 800.
+  - > Marca, punto y favicon sustituidos el 2026-12-22 (también en C1): ver `docs/marca/guia.md`.
   - Entre las dos palabras va un punto circular de 10 px en `--acento`.
   - El punto late (opacidad 1 → 0,25 → 1, 2 s) solo si hay algún partido en vivo en los datos cargados, salvo con `prefers-reduced-motion: reduce`, que lo deja fijo.
   - Favicon SVG: el mismo punto rojo sobre un cuadrado `#185235` con esquinas de 10 px.

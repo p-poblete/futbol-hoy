@@ -2,7 +2,8 @@
 
 ## Estado actual (2026-12-22)
 
-- Escritorio «Escaparate» (`docs/spec-escritorio.md`, desviaciones en §11) con `/minerva`: 2 cortes en 1 iteración cada uno; 214 tests, typecheck y build pasan; censor y minos sin bloqueantes; linceo OK con partidos simulados. **En commit local, sin push** (el push a `main` publica).
+- Logo definitivo (2026-12-22): FÚTBOL HOY con la O como balón; paneles verdes, rojos y con latido si hay partidos en vivo. Guía y maestros en `docs/marca/`; favicon, iconos y manifest (`standalone`) en `public/`. 214 tests, typecheck y linceo y build OK. Estado en vivo probado forzando la clase, no con un partido real.
+- Escritorio «Escaparate» (`docs/spec-escritorio.md`, desviaciones en §11) con `/minerva`: 2 cortes en 1 iteración cada uno; 214 tests, typecheck y build pasan; censor y minos sin bloqueantes; linceo OK con partidos simulados. Publicado el 2026-12-22 (`25d5cc1`).
 - Menores del backend: límite por IP con IPv6 por /64, cuerpo con tope de lectura, historial a 300, ESPN y equipos una vez por pregunta (`memorizar`), tope del mapa de zonas, `proximos_de_liga` ve los partidos en vivo desde ayer, tests de ruta del chat (429 y 413).
 - Comprobado: la caché sí actúa en workers.dev (`actualizado` se repite entre peticiones).
 
@@ -52,7 +53,6 @@
 ## Pendientes
 
 - Movimiento (pendientes menores de minos y de prueba real, ver Estado actual): el giro de la placa solo hace la entrada (−90°→0); desmarcar favorito sin rebote; píldora ausente hasta cargar el JS; pérdida de celebración si `pedir` falla al volver de segundo plano; primer pitido tras el primer gesto; CLS 0,071 del pie al crecer «Resultados» (ya existía); M3/M7 sin probar con partidos reales.
-- Logo de la app con la skill `logo-design`.
 
 - Confirmar con una llamada real el error de cuota (3036 / «daily free allocation», criterio 17) y medir Neurons.
 - cerbero (medio): quien controle un /48 IPv6 aún puede agotar la cuota diaria de IA; hace falta un tope diario global.
@@ -71,7 +71,7 @@
 ## Siguiente paso
 
 1. (Hecho) Workers Builds desplegando desde `main`.
-2. Escritorio hecho: revisarlo Piero y hacer push. Pendientes del rediseño: escudo de «Tu equipo» pedido a 56 px y mostrado a 80 (borroso en alta densidad); el mini cartel no lleva ★ (spec §3.5); foco de «Actualizar» sin probar en navegador; `docs/diseno.md` desfasado frente a v2; copia Impeccable 4.8.0 de Codex.
+2. Escritorio publicado: falta que Piero lo revise con datos reales. Pendientes del rediseño: escudo de «Tu equipo» pedido a 56 px y mostrado a 80 (borroso en alta densidad); el mini cartel no lleva ★ (spec §3.5); foco de «Actualizar» sin probar en navegador; `docs/diseno.md` desfasado frente a v2; copia Impeccable 4.8.0 de Codex.
 3. (Hecho) Caché en workers.dev comprobada. Sin medir tras `memorizar`: Cada pregunta con equipo hace ~46 subpeticiones (límite Free: 50).
 4. Calidad del modelo: «¿qué partidos hay hoy?» llegó a decir «4 pendientes» con todos finalizados; los modelos mejores (gpt-oss-120b, deepseek) no están en el plan Free. Medirlo en el corte 5.
 5. Pendiente menor: tarjetas de equipo y de fecha mezcladas si el modelo consulta ambas; error de cuota 3036 sin confirmar en real.

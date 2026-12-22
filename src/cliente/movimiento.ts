@@ -92,9 +92,9 @@ export function entradaInicial(panel: HTMLElement): void {
   });
 }
 
-/** El punto de la marca como balón: «cae» al cargar, «salta» con cada gol. */
+/** El balón de la marca (la O de «hoy»): «cae» al cargar, «salta» con cada gol. */
 export function botaPunto(tipo: "cae" | "salta"): void {
-  const punto = document.querySelector(".marca .punto");
+  const punto = document.querySelector(".marca .balon-o");
   if (!punto || reducido()) return;
   const kf: Keyframe[] =
     tipo === "cae"
