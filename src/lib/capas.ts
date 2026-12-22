@@ -1,3 +1,4 @@
+import { bloqueDeSlug, type Bloque } from "./catalogo";
 import { fechaLocal, horaLocal } from "./dia";
 import type { Item, Portada, Seccion } from "./portada";
 
@@ -33,6 +34,23 @@ export interface OpcionesCapas {
   excluir?: ReadonlySet<string>;
   /** Hay cartel en «Tu equipo»: el día no está vacío (corte 4). */
   hayTuEquipo?: boolean;
+}
+
+/**
+ * Separa una capa en Ligas, Copas y Selecciones sin cambiar el orden dentro de cada una. Va primero el bloque
+ * del partido más relevante (lo que se juega antes sigue arriba); «Resto del mundo», siempre al final.
+ */
+export function separarPorBloque(lista: Item[]): { bloque: Bloque; items: Item[] }[] {
+  const m = new Map<Bloque, Item[]>();
+  for (const i of lista) {
+    const b = bloqueDeSlug(i.partido.ligaSlug);
+    const previos = m.get(b);
+    if (previos) previos.push(i);
+    else m.set(b, [i]);
+  }
+  return [...m]
+    .map(([bloque, items]) => ({ bloque, items }))
+    .sort((a, b) => Number(a.bloque === "Resto del mundo") - Number(b.bloque === "Resto del mundo"));
 }
 
 const partidos = (n: number) => `${n} partido${n === 1 ? "" : "s"}`;

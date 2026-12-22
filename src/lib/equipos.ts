@@ -42,8 +42,6 @@ export function parsearEquipos(json: unknown, liga: string): EquipoLista[] {
   return salida;
 }
 
-const continental = (slug: string) => slug.startsWith("uefa.") || slug.startsWith("conmebol.");
-
 export async function obtenerEquipos(fetchFn: typeof fetch, cache: CacheTexto): Promise<RespuestaEquipos> {
   const clave = "equipos/v1";
   const guardado = await cache.get(clave);
@@ -64,12 +62,13 @@ export async function obtenerEquipos(fetchFn: typeof fetch, cache: CacheTexto): 
       return null;
     }
   };
+  // Las copas nacionales no se piden: sus equipos ya salen de las ligas y Workers limita las subpeticiones.
   // Todos los slugs de cada competición; solo falla si fallan todos («Selecciones» agrupa varios torneos).
   const resultados = await Promise.all(
-    CATALOGO.map(async (c) => {
+    CATALOGO.filter((c) => c.grupo !== "Copas nacionales").map(async (c) => {
       const listas = (await Promise.all(c.slugs.map(pedir))).filter((l) => l !== null);
       const equipos = listas.length ? listas.flat().map((e) => ({ ...e, liga: c.nombre })) : null;
-      return { c, slug: c.slugs[0]!, equipos };
+      return { c, equipos };
     }),
   );
   const mapa = new Map<string, { e: EquipoLista; continental: boolean }>();
@@ -79,7 +78,7 @@ export async function obtenerEquipos(fetchFn: typeof fetch, cache: CacheTexto): 
       ligasFallidas.push(r.c.nombre);
       continue;
     }
-    const esCont = continental(r.slug);
+    const esCont = r.c.grupo === "Copas internacionales";
     for (const e of r.equipos) {
       const previo = mapa.get(e.id);
       // Un equipo en varias competiciones se etiqueta con la doméstica, no la continental.

@@ -1,24 +1,27 @@
-/** Competición del catálogo; puede agrupar varios slugs de ESPN (spec §3). */
-export type Region = "Europa" | "Sudamérica" | "Norteamérica" | "Selecciones";
-export const REGIONES: Region[] = ["Europa", "Sudamérica", "Norteamérica", "Selecciones"];
+/** Grupos de competiciones, en el orden en que se muestran: primero las grandes ligas (como FotMob y ESPN). */
+export type GrupoComp = "Grandes ligas" | "Copas internacionales" | "Copas nacionales" | "Selecciones" | "Más ligas";
+export const GRUPOS: GrupoComp[] = ["Grandes ligas", "Copas internacionales", "Copas nacionales", "Selecciones", "Más ligas"];
 
+/** Competición del catálogo; puede agrupar varios slugs de ESPN (spec §3). */
 export interface Competicion {
   id: string;
   nombre: string;
   slugs: string[];
-  region: Region;
+  grupo: GrupoComp;
+  /** País o confederación: distingue «Serie A» o «Primeira Liga» en las listas. */
+  ambito: string;
 }
 
 /** El orden de esta tabla es el «orden del catálogo» (desempate del respaldo 2). */
 export const CATALOGO: Competicion[] = [
-  { id: "champions", nombre: "Champions League", slugs: ["uefa.champions"], region: "Europa" },
-  { id: "premier", nombre: "Premier League", slugs: ["eng.1"], region: "Europa" },
-  { id: "laliga", nombre: "LaLiga", slugs: ["esp.1"], region: "Europa" },
-  { id: "serie-a", nombre: "Serie A", slugs: ["ita.1"], region: "Europa" },
-  { id: "bundesliga", nombre: "Bundesliga", slugs: ["ger.1"], region: "Europa" },
-  { id: "ligue-1", nombre: "Ligue 1", slugs: ["fra.1"], region: "Europa" },
-  { id: "europa", nombre: "Europa League", slugs: ["uefa.europa"], region: "Europa" },
-  { id: "libertadores", nombre: "Copa Libertadores", slugs: ["conmebol.libertadores"], region: "Sudamérica" },
+  { id: "champions", nombre: "Champions League", slugs: ["uefa.champions"], grupo: "Copas internacionales", ambito: "Europa" },
+  { id: "premier", nombre: "Premier League", slugs: ["eng.1"], grupo: "Grandes ligas", ambito: "Inglaterra" },
+  { id: "laliga", nombre: "LaLiga", slugs: ["esp.1"], grupo: "Grandes ligas", ambito: "España" },
+  { id: "serie-a", nombre: "Serie A", slugs: ["ita.1"], grupo: "Grandes ligas", ambito: "Italia" },
+  { id: "bundesliga", nombre: "Bundesliga", slugs: ["ger.1"], grupo: "Grandes ligas", ambito: "Alemania" },
+  { id: "ligue-1", nombre: "Ligue 1", slugs: ["fra.1"], grupo: "Grandes ligas", ambito: "Francia" },
+  { id: "europa", nombre: "Europa League", slugs: ["uefa.europa"], grupo: "Copas internacionales", ambito: "Europa" },
+  { id: "libertadores", nombre: "Copa Libertadores", slugs: ["conmebol.libertadores"], grupo: "Copas internacionales", ambito: "Sudamérica" },
   {
     id: "selecciones",
     nombre: "Selecciones",
@@ -35,20 +38,31 @@ export const CATALOGO: Competicion[] = [
       "uefa.nations",
       "fifa.friendly",
     ],
-    region: "Selecciones",
+    grupo: "Selecciones",
+    ambito: "Mundial, Eurocopa, Copa América y más",
   },
-  { id: "liga-1-peru", nombre: "Liga 1 Perú", slugs: ["per.1"], region: "Sudamérica" },
-  { id: "brasileirao", nombre: "Brasileirão", slugs: ["bra.1"], region: "Sudamérica" },
-  { id: "liga-argentina", nombre: "Liga Profesional Argentina", slugs: ["arg.1"], region: "Sudamérica" },
-  { id: "sudamericana", nombre: "Copa Sudamericana", slugs: ["conmebol.sudamericana"], region: "Sudamérica" },
-  { id: "mls", nombre: "MLS", slugs: ["usa.1"], region: "Norteamérica" },
-  { id: "eredivisie", nombre: "Eredivisie", slugs: ["ned.1"], region: "Europa" },
-  { id: "primeira", nombre: "Primeira Liga", slugs: ["por.1"], region: "Europa" },
-  { id: "liga-mx", nombre: "Liga MX", slugs: ["mex.1"], region: "Norteamérica" },
-  { id: "championship", nombre: "Championship", slugs: ["eng.2"], region: "Europa" },
+  { id: "mundial-clubes", nombre: "Mundial de Clubes", slugs: ["fifa.cwc"], grupo: "Copas internacionales", ambito: "Mundo" },
+  { id: "conference", nombre: "Conference League", slugs: ["uefa.europa.conf"], grupo: "Copas internacionales", ambito: "Europa" },
+  { id: "fa-cup", nombre: "FA Cup", slugs: ["eng.fa"], grupo: "Copas nacionales", ambito: "Inglaterra" },
+  { id: "copa-del-rey", nombre: "Copa del Rey", slugs: ["esp.copa_del_rey"], grupo: "Copas nacionales", ambito: "España" },
+  { id: "supercopa-espana", nombre: "Supercopa de España", slugs: ["esp.super_cup"], grupo: "Copas nacionales", ambito: "España" },
+  { id: "coppa-italia", nombre: "Coppa Italia", slugs: ["ita.coppa_italia"], grupo: "Copas nacionales", ambito: "Italia" },
+  { id: "supercopa-italia", nombre: "Supercopa de Italia", slugs: ["ita.super_cup"], grupo: "Copas nacionales", ambito: "Italia" },
+  { id: "dfb-pokal", nombre: "Copa de Alemania", slugs: ["ger.dfb_pokal"], grupo: "Copas nacionales", ambito: "Alemania" },
+  { id: "coupe-de-france", nombre: "Copa de Francia", slugs: ["fra.coupe_de_france"], grupo: "Copas nacionales", ambito: "Francia" },
+  { id: "carabao-cup", nombre: "Carabao Cup", slugs: ["eng.league_cup"], grupo: "Copas nacionales", ambito: "Inglaterra" },
+  { id: "liga-1-peru", nombre: "Liga 1 Perú", slugs: ["per.1"], grupo: "Más ligas", ambito: "Perú" },
+  { id: "brasileirao", nombre: "Brasileirão", slugs: ["bra.1"], grupo: "Más ligas", ambito: "Brasil" },
+  { id: "liga-argentina", nombre: "Liga Profesional Argentina", slugs: ["arg.1"], grupo: "Más ligas", ambito: "Argentina" },
+  { id: "sudamericana", nombre: "Copa Sudamericana", slugs: ["conmebol.sudamericana"], grupo: "Copas internacionales", ambito: "Sudamérica" },
+  { id: "mls", nombre: "MLS", slugs: ["usa.1"], grupo: "Más ligas", ambito: "Estados Unidos y Canadá" },
+  { id: "eredivisie", nombre: "Eredivisie", slugs: ["ned.1"], grupo: "Más ligas", ambito: "Países Bajos" },
+  { id: "primeira", nombre: "Primeira Liga", slugs: ["por.1"], grupo: "Más ligas", ambito: "Portugal" },
+  { id: "liga-mx", nombre: "Liga MX", slugs: ["mex.1"], grupo: "Más ligas", ambito: "México" },
+  { id: "championship", nombre: "Championship", slugs: ["eng.2"], grupo: "Más ligas", ambito: "Inglaterra, 2.ª división" },
 ];
 
-/** Lista inicial de «Mis ligas» (ids del catálogo, en orden). */
+/** Lista inicial de «Mis ligas» (ids del catálogo, en orden): las 5 grandes ligas con todas sus copas, y lo internacional. */
 export const LISTA_INICIAL: string[] = [
   "champions",
   "premier",
@@ -57,6 +71,14 @@ export const LISTA_INICIAL: string[] = [
   "bundesliga",
   "ligue-1",
   "europa",
+  "fa-cup",
+  "copa-del-rey",
+  "coppa-italia",
+  "dfb-pokal",
+  "coupe-de-france",
+  "carabao-cup",
+  "supercopa-espana",
+  "supercopa-italia",
   "libertadores",
   "selecciones",
 ];
@@ -95,6 +117,16 @@ export const LIGA_ID_A_SLUG: Record<string, string> = {
   "781": "uefa.euro",
   "2395": "uefa.nations",
   "3922": "fifa.friendly",
+  "5501": "fifa.cwc",
+  "20296": "uefa.europa.conf",
+  "3918": "eng.fa",
+  "3951": "esp.copa_del_rey",
+  "8102": "esp.super_cup",
+  "3956": "ita.coppa_italia",
+  "8103": "ita.super_cup",
+  "3954": "ger.dfb_pokal",
+  "3952": "fra.coupe_de_france",
+  "3920": "eng.league_cup",
 };
 
 const POR_SLUG = new Map<string, Competicion>(
@@ -103,6 +135,16 @@ const POR_SLUG = new Map<string, Competicion>(
 
 export function competicionDeSlug(slug: string): Competicion | undefined {
   return POR_SLUG.get(slug);
+}
+
+export type Bloque = "Ligas" | "Copas" | "Selecciones" | "Resto del mundo";
+
+/** Subtítulo de la portada para una liga. Fuera del catálogo ESPN no dice si es liga o copa: «Resto del mundo». */
+export function bloqueDeSlug(slug: string): Bloque {
+  const g = POR_SLUG.get(slug)?.grupo;
+  if (!g) return "Resto del mundo";
+  if (g === "Selecciones") return g;
+  return g.startsWith("Copas") ? "Copas" : "Ligas";
 }
 
 /** Posición en el catálogo; las ligas fuera de él van al final. */
@@ -137,6 +179,15 @@ const LOGO_DE_SLUG: Record<string, number> = {
   "por.1": 14,
   "mex.1": 22,
   "eng.2": 24,
+  "fifa.cwc": 1932,
+  "uefa.europa.conf": 20296,
+  "eng.fa": 40,
+  "esp.copa_del_rey": 80,
+  "esp.super_cup": 431,
+  "ita.coppa_italia": 2192,
+  "ger.dfb_pokal": 2061,
+  "fra.coupe_de_france": 182,
+  "eng.league_cup": 41,
 };
 
 /** URL del logo de una liga a `px` (el combinador de ESPN lo reduce); `oscuro` usa la variante para fondo oscuro. */

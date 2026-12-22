@@ -1,6 +1,6 @@
 import { cambioDeDia, fechasAPedir, proximaPeticion } from "../lib/actualizar";
-import { CATALOGO, LISTA_INICIAL, REGIONES, logoLiga } from "../lib/catalogo";
-import { elegirTuEquipo, repartirDia, repartirPortada, type TuEquipo, type Capa, type Capas, type Otras } from "../lib/capas";
+import { bloqueDeSlug, CATALOGO, GRUPOS, LISTA_INICIAL, logoLiga } from "../lib/catalogo";
+import { separarPorBloque, elegirTuEquipo, repartirDia, repartirPortada, type TuEquipo, type Capa, type Capas, type Otras } from "../lib/capas";
 import { colorContorno, colorearCartel, sinColorEspn } from "../lib/colores";
 import { fechaLocal, horaLocal, resolverZona, sumarDias } from "../lib/dia";
 import { placa, relojPartido } from "../lib/formato";
@@ -87,6 +87,7 @@ const svg = (cuerpo: string, extra = "") =>
 const ICONO = {
   mover: svg('<g fill="currentColor" stroke="none"><rect x="7" y="4" width="4" height="4"/><rect x="13" y="4" width="4" height="4"/><rect x="7" y="10" width="4" height="4"/><rect x="13" y="10" width="4" height="4"/><rect x="7" y="16" width="4" height="4"/><rect x="13" y="16" width="4" height="4"/></g>'),
   quitar: svg('<path d="M6 6l12 12M18 6 6 18"/>'),
+  trofeo: svg('<path d="M7 4h10v5a5 5 0 0 1-10 0zM7 6H4c0 3 1 5 3.5 5M17 6h3c0 3-1 5-3.5 5M12 14v5M8 20h8"/>'),
   anadir: svg('<path d="M12 4v16M4 12h16"/>'),
   estrella: svg('<path d="m12 2.5 2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.3 1.3-6.6-4.9-4.6 6.6-.8z" fill="currentColor" stroke="none"/>', ' class="fav"'),
 };
@@ -100,7 +101,8 @@ function reducido(url: string, px: number): string {
 /** `fondoClaro`: el logo va sobre una teja clara (ajustes), así que no se cambia a la variante oscura. */
 function logoDeLiga(slug: string, px: number, fondoClaro = false): string {
   const claro = logoLiga(slug, px * 2);
-  if (!claro) return "";
+  // Copa sin logo en ESPN (Supercopa de Italia): un trofeo ocupa su sitio.
+  if (!claro) return bloqueDeSlug(slug) === "Copas" ? `<span class="lg">${ICONO.trofeo}</span>` : "";
   if (fondoClaro) return `<img class="lg" src="${esc(claro)}" width="${px}" height="${px}" alt="" loading="lazy">`;
   return `<picture class="lg"><source media="(prefers-color-scheme: dark)" srcset="${esc(logoLiga(slug, px * 2, true)!)}"><img src="${esc(claro)}" width="${px}" height="${px}" alt="" loading="lazy"></picture>`;
 }
@@ -311,15 +313,26 @@ function carteles(lista: Item[], ahora: number, mini = false): string {
     .join("");
 }
 
+/** Carteles separados en Ligas, Copas y Selecciones; con un solo bloque no hace falta subtítulo, salvo el `prefijo`. */
+function porBloques(lista: Item[], ahora: number, mini = false, prefijo = ""): string {
+  const bs = separarPorBloque(lista);
+  return bs
+    .map((b) => {
+      const t = [prefijo, bs.length > 1 ? b.bloque : ""].filter(Boolean).join(" · ");
+      return (t && `<p class="subcapa">${t}</p>`) + carteles(b.items, ahora, mini);
+    })
+    .join("");
+}
+
 function capa(clave: string, c: Capa | null, ahora: number, opciones: { mini?: boolean; punto?: boolean } = {}): string {
   if (!c) return "";
   const punto = opciones.punto ? `<i class="punto" aria-hidden="true"></i>` : "";
-  return `<section aria-labelledby="t-${clave}"><div class="capa-t"><h2 class="apartado" id="t-${clave}">${punto}${esc(c.titulo)}</h2><span class="cuenta">${esc(c.contador)}</span></div>${carteles(c.items, ahora, opciones.mini)}</section>`;
+  return `<section aria-labelledby="t-${clave}"><div class="capa-t"><h2 class="apartado" id="t-${clave}">${punto}${esc(c.titulo)}</h2><span class="cuenta">${esc(c.contador)}</span></div>${porBloques(c.items, ahora, opciones.mini)}</section>`;
 }
 
 function otras(o: Otras | null, clave: string, abrir: boolean, ahora: number): string {
   if (!o) return "";
-  const sub = (t: string, lista: Item[], mini = false) => (lista.length ? `<p class="subcapa">${t}</p>${carteles(lista, ahora, mini)}` : "");
+  const sub = (t: string, lista: Item[], mini = false) => porBloques(lista, ahora, mini, t);
   return `<details class="mas otras" data-clave="${clave}"${abrir ? " open" : ""}><summary><span>Otras ligas</span><span class="res">${esc(o.resumen)}</span></summary><div class="cont">${sub("En vivo", o.enVivo)}${sub("Próximos", o.proximos)}${sub("Resultados", o.resultados, true)}</div></details>`;
 }
 
@@ -693,17 +706,17 @@ function renderAjustes(foco?: string): void {
     return fila(
       boton("mueve", id, `Mover ${nom}`, ICONO.mover, ` aria-describedby="ayuda-orden" aria-pressed="${t}"`) + (logoDeLiga(c.slugs[0]!, 28, true) || `<span class="lg"></span>`),
       nom,
-      "",
+      c.ambito,
       boton("quita", id, `Quitar ${nom}`, ICONO.quitar),
       ` data-id="${id}"${t ? " data-tomada" : ""}`,
     );
   }).join("");
   const filaAnade = (c: (typeof CATALOGO)[number]) =>
-    fila(logoDeLiga(c.slugs[0]!, 28, true) || `<span class="lg"></span>`, c.nombre, "", boton("anade", c.id, `Añadir ${c.nombre}`, ICONO.anadir));
+    fila(logoDeLiga(c.slugs[0]!, 28, true) || `<span class="lg"></span>`, c.nombre, c.ambito, boton("anade", c.id, `Añadir ${c.nombre}`, ICONO.anadir));
   const faltan = CATALOGO.filter((c) => !MIS_LIGAS.includes(c.id));
-  const resto = REGIONES.map((r) => ({ r, cs: faltan.filter((c) => c.region === r) }))
+  const resto = GRUPOS.map((r) => ({ r, cs: faltan.filter((c) => c.grupo === r) }))
     .filter((g) => g.cs.length)
-    .map((g) => `<h4 class="sub">${g.r}</h4><ul class="filas" aria-label="Añadir ligas: ${g.r}">${g.cs.map(filaAnade).join("")}</ul>`)
+    .map((g) => `<h4 class="sub">${g.r}</h4><ul class="filas" aria-label="Añadir: ${g.r}">${g.cs.map(filaAnade).join("")}</ul>`)
     .join("");
   const tab = (id: PestanaAj, txt: string) =>
     `<button type="button" role="tab" id="tab-aj-${id}" data-aj="${id}" aria-controls="panel-aj" aria-selected="${pestanaAj === id}"${pestanaAj === id ? "" : ' tabindex="-1"'}>${txt}</button>`;

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { elegirTuEquipo, repartirDia, repartirPortada } from "../src/lib/capas";
-import { CATALOGO, LISTA_INICIAL, REGIONES } from "../src/lib/catalogo";
+import { separarPorBloque, elegirTuEquipo, repartirDia, repartirPortada } from "../src/lib/capas";
+import { CATALOGO, GRUPOS, LISTA_INICIAL, LIGA_ID_A_SLUG } from "../src/lib/catalogo";
 import { clasificarEstado } from "../src/lib/estados";
 import { agruparDia, calcularPortada, type Item } from "../src/lib/portada";
 import type { Partido } from "../src/lib/tipos";
@@ -232,7 +232,22 @@ describe("elegirTuEquipo", () => {
 });
 
 describe("catálogo", () => {
-  it("todas las competiciones tienen región válida", () => {
-    for (const c of CATALOGO) expect(REGIONES, c.id).toContain(c.region);
+  it("todas las competiciones tienen grupo válido y sus slugs, id de ESPN", () => {
+    const conId = Object.values(LIGA_ID_A_SLUG);
+    for (const c of CATALOGO) {
+      expect(GRUPOS, c.id).toContain(c.grupo);
+      for (const s of c.slugs) expect(conId, s).toContain(s);
+    }
+  });
+
+  it("separa ligas, copas y selecciones: primero el bloque del partido más relevante, el resto del mundo al final", () => {
+    const de = (slug: string) => ({ partido: { ligaSlug: slug } }) as never;
+    const r = separarPorBloque(["espn.99", "uefa.champions", "esp.1", "eng.fa", "fifa.world", "per.1"].map(de));
+    expect(r.map((b) => [b.bloque, b.items.map((i) => i.partido.ligaSlug)])).toEqual([
+      ["Copas", ["uefa.champions", "eng.fa"]],
+      ["Ligas", ["esp.1", "per.1"]],
+      ["Selecciones", ["fifa.world"]],
+      ["Resto del mundo", ["espn.99"]],
+    ]);
   });
 });

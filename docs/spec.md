@@ -41,9 +41,9 @@ Al buscar en Google «partidos de hoy», aparecen los partidos finalizados de ay
       - Si falla una actualización, conserva los últimos datos y muestra el aviso «Sin actualizar desde HH:MM».
   - **Zona horaria del navegador:** «hoy», «ayer», «mañana», «este fin de semana» y todas las horas se resuelven en la zona IANA del navegador (`Intl.DateTimeFormat().resolvedOptions().timeZone`), que el cliente envía al servidor. Si el navegador no la da, se usa `America/Lima`.
   - **«Mis ligas»: la selección y el orden los decide el usuario.** Es una lista ordenada que se guarda en `localStorage`, sin cuentas. El usuario puede añadir y quitar competiciones de un catálogo y reordenarlas (subir y bajar). La portada muestra solo las competiciones de la lista y en ese orden.
-    - **Lista inicial**, para quien aún no ha configurado nada: Champions League, Premier League, LaLiga, Serie A, Bundesliga, Ligue 1, Europa League, Copa Libertadores y Selecciones.
+    - **Lista inicial**, para quien aún no ha configurado nada: Champions League, Premier League, LaLiga, Serie A, Bundesliga, Ligue 1, Europa League, las copas nacionales de esos cinco países (FA Cup, Carabao Cup, Copa del Rey, Coppa Italia, Copa de Alemania, Copa de Francia y las supercopas de España e Italia), Copa Libertadores y Selecciones.
     - **Una entrada del catálogo puede agrupar varios slugs.** Ocupa un solo puesto y se añade o se quita entera. «Selecciones» agrupa las selecciones absolutas masculinas: `fifa.world`, `fifa.worldq.*` de todas las confederaciones, `conmebol.america`, `uefa.euro`, `uefa.nations` y `fifa.friendly`. Los slugs se verifican en el corte 1.
-    - **Catálogo** (lo que se puede añadir): la lista inicial más Liga 1 Perú, Brasileirão, Liga Profesional Argentina, Copa Sudamericana, MLS, Eredivisie, Primeira Liga, Liga MX y Championship.
+    - **Catálogo** (lo que se puede añadir): la lista inicial más Conference League, Mundial de Clubes, Liga 1 Perú, Brasileirão, Liga Profesional Argentina, Copa Sudamericana, MLS, Eredivisie, Primeira Liga, Liga MX y Championship.
     - Los partidos de competiciones que no están en la lista aparecen plegados en «Ver más» al final de cada apartado.
     - El usuario puede restablecer la lista inicial.
     - **Entradas inválidas:**

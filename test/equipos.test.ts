@@ -54,7 +54,7 @@ describe("obtenerEquipos", () => {
       url.includes("/fifa.") || url.includes(".america/") || url.includes(".euro/") || url.includes(".nations/")
         ? new Response("", { status: 500 })
         : new Response(JSON.stringify(fixture))) as unknown as typeof fetch;
-    expect((await obtenerEquipos(ko, crearCacheMemoria())).ligasFallidas).toEqual(["Selecciones"]);
+    expect((await obtenerEquipos(ko, crearCacheMemoria())).ligasFallidas).toEqual(["Selecciones", "Mundial de Clubes"]);
   });
   it("sirve de la caché sin volver a pedir", async () => {
     let llamadas = 0;
