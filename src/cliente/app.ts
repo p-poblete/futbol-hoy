@@ -1,12 +1,12 @@
 import { cambioDeDia, fechasAPedir, proximaPeticion } from "../lib/actualizar";
-import { bloqueDeSlug, CATALOGO, GRUPOS, LISTA_INICIAL, logoLiga } from "../lib/catalogo";
+import { bloqueDeSlug, CATALOGO, GRUPOS, type GrupoComp, LISTA_INICIAL, logoLiga } from "../lib/catalogo";
 import { separarPorBloque, elegirTuEquipo, repartirDia, repartirPortada, type TuEquipo, type Capa, type Capas, type Otras } from "../lib/capas";
 import { colorContorno, colorearCartel, sinColorEspn } from "../lib/colores";
 import { fechaLocal, horaLocal, resolverZona, sumarDias } from "../lib/dia";
 import { placa, relojPartido } from "../lib/formato";
 import { agruparDia, calcularPortada, type Item } from "../lib/portada";
 import { buscarEquipos, type EquipoLista } from "../lib/equipos";
-import { CLAVE_EQUIPOS, CLAVE_LIGAS, equiposConocidos, escribirEquipos, escribirLigas, escribirSonido, leerEquipos, leerLigas, leerSonido, moverA, CLAVE_SONIDO } from "../lib/preferencias";
+import { CLAVE_EQUIPOS, CLAVE_LIGAS, equiposConocidos, escribirEquipos, escribirLigas, escribirSonido, leerEquipos, leerLigas, leerSonido, moverEnSublista, CLAVE_SONIDO } from "../lib/preferencias";
 import type { Partido } from "../lib/tipos";
 import { aplicarCambios, avisoGol, bandaGol, bandaSilbato, botaPunto, bajarHoja, capturar, cesped, desplegar, entradaInicial, entrarPanel, estrella, limpiarHoja, moverInd, posicionarInd, reducido as movimientoReducido, salirPanel, subirHoja, tiron, vibrar, type Rango } from "./movimiento";
 import { detectar, elegir, fotografiar, type Evento, type Foto } from "../lib/eventos";
@@ -578,6 +578,23 @@ const ajustes = document.getElementById("ajustes") as HTMLDialogElement;
 const abrirAjustes = document.getElementById("abrir-ajustes") as HTMLButtonElement;
 const nombreLiga = (id: string) => CATALOGO.find((c) => c.id === id)?.nombre ?? id;
 
+/** Lo elegido por el usuario, por secciones; cada lista se ordena por separado. Las ligas van juntas para poder subir cualquiera al primer puesto. */
+const MIAS: { titulo: string; listas: { sub: string; grupos: GrupoComp[] }[] }[] = [
+  { titulo: "Mis ligas", listas: [{ sub: "", grupos: ["Grandes ligas", "Más ligas"] }] },
+  {
+    titulo: "Mis copas",
+    listas: [
+      { sub: "Internacionales", grupos: ["Copas internacionales"] },
+      { sub: "Nacionales", grupos: ["Copas nacionales"] },
+    ],
+  },
+  { titulo: "Mis selecciones", listas: [{ sub: "", grupos: ["Selecciones"] }] },
+];
+const misDe = (grupos: GrupoComp[]) => MIS_LIGAS.filter((id) => grupos.includes(CATALOGO.find((c) => c.id === id)!.grupo));
+/** La lista de Ajustes en la que está `id`, en orden. */
+const listaDe = (id: string): string[] =>
+  MIAS.flatMap((s) => s.listas).map((l) => misDe(l.grupos)).find((l) => l.includes(id)) ?? [];
+
 function guardarLigas(nuevas: string[]): void {
   MIS_LIGAS = nuevas;
   try {
@@ -608,7 +625,8 @@ function guardarEquipos(nuevos: string[]): void {
   render();
 }
 
-async function abrirBuscador(): Promise<void> {
+/** Carga la lista de equipos al abrir su pestaña; `enfocar` solo al reintentar con el botón. */
+async function cargarListaEquipos(enfocar = false): Promise<void> {
   if (estadoEquipos === "cargando") return;
   if (listaEquipos) {
     estadoEquipos = "listo";
@@ -628,7 +646,7 @@ async function abrirBuscador(): Promise<void> {
     estadoEquipos = "error";
   }
   renderEquipos();
-  ajustes.querySelector<HTMLElement>(estadoEquipos === "listo" ? "#q-equipo" : "button[data-a='eq-abre']")?.focus();
+  if (enfocar) ajustes.querySelector<HTMLElement>(estadoEquipos === "listo" ? "#q-equipo" : "button[data-a='eq-abre']")?.focus();
 }
 
 const MAX_RESULTADOS = 30;
@@ -662,14 +680,17 @@ function renderEquipos(): void {
   if (listaEquipos) {
     html += favs.length
       ? `<ul class="filas" aria-label="Mis equipos">${favs.map((e) => fila(escudoFila(e.escudo) + estrellaFila, e.nombre, e.liga, boton("eq-quita", e.id, `Quitar ${e.nombre}`, ICONO.quitar))).join("")}</ul>`
-      : `<p class="aviso">Aún no tienes equipos favoritos.</p>`;
-  } else if (MIS_EQUIPOS.length) {
-    html += `<p class="aviso">${MIS_EQUIPOS.length === 1 ? "Tienes 1 equipo guardado" : `Tienes ${MIS_EQUIPOS.length} equipos guardados`}. Abre el buscador para verlos y editarlos.</p>`;
+      : MIS_EQUIPOS.length
+        ? ""
+        : `<p class="aviso">Aún no tienes equipos favoritos.</p>`;
+    const faltan = MIS_EQUIPOS.length - favs.length;
+    if (faltan) html += `<p class="aviso">${faltan === 1 ? "Un equipo guardado no aparece" : `${faltan} equipos guardados no aparecen`} ahora en la lista de ESPN.</p>`;
   }
-  if (estadoEquipos === "cerrado" || estadoEquipos === "error") {
-    html += `<div class="acc"><button type="button" data-a="eq-abre" class="sec">Buscar equipos</button></div>`;
-    if (estadoEquipos === "error") html += `<p class="aviso" role="alert">No se pudo cargar la lista de equipos. Inténtalo de nuevo.</p>`;
-  } else if (estadoEquipos === "cargando") {
+  if (estadoEquipos === "error") {
+    html +=
+      `<p class="aviso" role="alert">No se pudo cargar la lista de equipos.</p>` +
+      `<div class="acc"><button type="button" data-a="eq-abre" class="sec">Reintentar</button></div>`;
+  } else if (estadoEquipos !== "listo") {
     html += `<p class="aviso" role="status">Cargando equipos…</p>`;
   } else {
     html +=
@@ -698,18 +719,28 @@ function indAj(): Rango | null {
 }
 
 function renderAjustes(foco?: string): void {
-  const n = MIS_LIGAS.length;
-  const lista = MIS_LIGAS.map((id) => {
+  const filaMia = (id: string, _i: number, lista: string[]) => {
     const nom = nombreLiga(id);
     const c = CATALOGO.find((x) => x.id === id)!;
     const t = tomada?.id === id;
     return fila(
-      boton("mueve", id, `Mover ${nom}`, ICONO.mover, ` aria-describedby="ayuda-orden" aria-pressed="${t}"`) + (logoDeLiga(c.slugs[0]!, 28, true) || `<span class="lg"></span>`),
+      (lista.length > 1 ? boton("mueve", id, `Mover ${nom}`, ICONO.mover, ` aria-describedby="ayuda-orden" aria-pressed="${t}"`) : "") + (logoDeLiga(c.slugs[0]!, 28, true) || `<span class="lg"></span>`),
       nom,
       c.ambito,
       boton("quita", id, `Quitar ${nom}`, ICONO.quitar),
       ` data-id="${id}"${t ? " data-tomada" : ""}`,
     );
+  };
+  const mias = MIAS.map(({ titulo, listas }) => {
+    const cuerpo = listas
+      .map(({ sub, grupos }) => {
+        const l = misDe(grupos);
+        if (!l.length) return "";
+        const nombre = sub ? `${titulo}, ${sub.toLowerCase()}` : titulo;
+        return (sub && `<h4 class="sub">${sub}</h4>`) + `<ol class="filas orden" aria-label="${nombre}, en orden">${l.map(filaMia).join("")}</ol>`;
+      })
+      .join("");
+    return cuerpo && `<h3 class="bloque">${titulo}</h3>${cuerpo}`;
   }).join("");
   const filaAnade = (c: (typeof CATALOGO)[number]) =>
     fila(logoDeLiga(c.slugs[0]!, 28, true) || `<span class="lg"></span>`, c.nombre, c.ambito, boton("anade", c.id, `Añadir ${c.nombre}`, ICONO.anadir));
@@ -721,8 +752,8 @@ function renderAjustes(foco?: string): void {
   const tab = (id: PestanaAj, txt: string) =>
     `<button type="button" role="tab" id="tab-aj-${id}" data-aj="${id}" aria-controls="panel-aj" aria-selected="${pestanaAj === id}"${pestanaAj === id ? "" : ' tabindex="-1"'}>${txt}</button>`;
   const ligas =
-    `<h3 class="bloque">Mis ligas</h3><p class="ayuda" id="ayuda-orden">Arrastra <span class="ico-inline">${ICONO.mover}</span> para ordenar. Con teclado: Espacio para tomar, flechas para mover, Espacio para soltar.</p>` +
-    (n ? `<ol class="filas orden" aria-label="Mis ligas, en orden">${lista}</ol>` : `<p class="aviso">No tienes ligas: todo aparece en «Otras ligas».</p>`) +
+    `<p class="ayuda" id="ayuda-orden">Arrastra <span class="ico-inline">${ICONO.mover}</span> para ordenar. Con teclado: Espacio para tomar, flechas para mover, Espacio para soltar.</p>` +
+    (mias || `<p class="aviso">No tienes ligas ni copas: todo aparece en «Otras ligas».</p>`) +
     (faltan.length ? `<h3 class="bloque">Añadir</h3>${resto}` : "") +
     `<div class="acc"><button type="button" data-a="reset" class="texto">Restablecer lista inicial</button></div>` +
     `<h3 class="bloque">General</h3><ul class="filas"><li><span class="ln" id="t-sonido">Sonido y vibración</span><button type="button" role="switch" class="sw" data-a="sonido" aria-labelledby="t-sonido" aria-checked="${sonidoActivo()}"></button></li></ul>` +
@@ -730,7 +761,7 @@ function renderAjustes(foco?: string): void {
   ajustes.innerHTML =
     `<div class="hoja-in"><div class="asa" aria-hidden="true"></div>` +
     `<div class="cab-aj"><h2 id="t-ajustes" tabindex="-1">Ajustes</h2><button type="button" data-a="cerrar" class="listo">Listo</button></div>` +
-    `<div class="tabs-aj" role="tablist" aria-label="Ajustes"><span class="ind" aria-hidden="true"></span>${tab("ligas", "Ligas")}${tab("equipos", "Equipos")}</div>` +
+    `<div class="tabs-aj" role="tablist" aria-label="Ajustes"><span class="ind" aria-hidden="true"></span>${tab("ligas", "Competiciones")}${tab("equipos", "Equipos")}</div>` +
     `<div id="panel-aj" role="tabpanel" aria-labelledby="tab-aj-${pestanaAj}">` +
     (pestanaAj === "ligas" ? ligas : `<section id="mis-equipos" aria-labelledby="t-equipos"></section>`) +
     `</div></div>`;
@@ -805,6 +836,7 @@ function cambiarPestanaAj(p: PestanaAj): void {
   const cont = ajustes.querySelector<HTMLElement>(".tabs-aj");
   if (cont && previo && rangoAj) moverInd(cont, previo, rangoAj);
   ajustes.querySelector<HTMLElement>(`#tab-aj-${p}`)?.focus();
+  if (p === "equipos" && !listaEquipos) void cargarListaEquipos();
 }
 
 ajustes.addEventListener("keydown", (e) => {
@@ -826,6 +858,7 @@ ajustes.addEventListener("input", (e) => {
 });
 
 const selMover = (id: string) => `button[data-a="mueve"][data-id="${id}"]`;
+const selQuitar = (id: string) => `button[data-a="quita"][data-id="${id}"]`;
 
 // Seleccionar texto dentro y soltar en el velo da un clic cuyo destino es el diálogo: no debe cerrarlo.
 let pulsadoVelo = false;
@@ -862,7 +895,7 @@ ajustes.addEventListener("click", (e) => {
       return;
     }
     case "eq-abre":
-      void abrirBuscador();
+      void cargarListaEquipos(true);
       return;
     case "eq-anade":
       if (!MIS_EQUIPOS.includes(id)) guardarEquipos([...MIS_EQUIPOS, id]);
@@ -879,18 +912,22 @@ ajustes.addEventListener("click", (e) => {
       ajustes.querySelector<HTMLElement>("#mis-equipos ul button, #q-equipo, #mis-equipos button")?.focus();
       return;
     }
-    case "quita":
+    case "quita": {
       if (i < 0) return;
+      const hermanas = listaDe(id);
+      const k = hermanas.indexOf(id);
+      const vecina = hermanas[k + 1] ?? hermanas[k - 1];
       l.splice(i, 1);
       guardarLigas(l);
-      renderAjustes(l.length ? `.orden li:nth-child(${Math.min(i + 1, l.length)}) button[data-a="quita"]` : undefined);
+      renderAjustes(vecina ? selQuitar(vecina) : `button[data-a="anade"][data-id="${id}"]`);
       anunciar(`${nombreLiga(id)} quitada.`);
       return;
+    }
     case "anade":
       if (i >= 0) return;
       l.push(id);
       guardarLigas(l);
-      renderAjustes(selMover(id));
+      renderAjustes(selQuitar(id));
       anunciar(`${nombreLiga(id)} añadida al final.`);
       return;
     case "reset":
@@ -909,7 +946,10 @@ ajustes.addEventListener("keydown", (e) => {
   if (!b) return;
   const id = b.dataset.id!;
   const nom = nombreLiga(id);
-  const pos = () => `posición ${MIS_LIGAS.indexOf(id) + 1} de ${MIS_LIGAS.length}`;
+  const pos = () => {
+    const l = listaDe(id);
+    return `posición ${l.indexOf(id) + 1} de ${l.length}`;
+  };
   if (e.key === " " || e.key === "Enter") {
     e.preventDefault();
     if (tomada?.id === id) {
@@ -922,9 +962,10 @@ ajustes.addEventListener("keydown", (e) => {
     renderAjustes(selMover(id));
   } else if (tomada?.id === id && (e.key === "ArrowUp" || e.key === "ArrowDown")) {
     e.preventDefault();
-    const j = MIS_LIGAS.indexOf(id) + (e.key === "ArrowUp" ? -1 : 1);
-    if (j < 0 || j >= MIS_LIGAS.length) return;
-    guardarLigas(moverA(MIS_LIGAS, id, j));
+    const l = listaDe(id);
+    const j = l.indexOf(id) + (e.key === "ArrowUp" ? -1 : 1);
+    if (j < 0 || j >= l.length) return;
+    guardarLigas(moverEnSublista(MIS_LIGAS, l, id, j));
     renderAjustes(selMover(id));
     anunciar(pos());
   } else if (tomada?.id === id && e.key === "Escape") {
@@ -997,9 +1038,9 @@ function terminarArrastre(guardar: boolean): void {
     delete f.dataset.arrastre;
   });
   if (!guardar || destino === desde) return;
-  guardarLigas(moverA(MIS_LIGAS, id, destino));
+  guardarLigas(moverEnSublista(MIS_LIGAS, listaDe(id), id, destino));
   renderAjustes(selMover(id));
-  anunciar(`${nombreLiga(id)} en la posición ${destino + 1} de ${MIS_LIGAS.length}.`);
+  anunciar(`${nombreLiga(id)} en la posición ${destino + 1} de ${filas.length}.`);
 }
 ajustes.addEventListener("pointerup", () => terminarArrastre(true));
 ajustes.addEventListener("pointercancel", () => terminarArrastre(false));

@@ -55,6 +55,13 @@ export function moverA(lista: string[], id: string, destino: number): string[] {
   return l;
 }
 
+/** Mueve `id` dentro de `sublista` (parte de `lista`) sin tocar los puestos de lo que no está en ella. */
+export function moverEnSublista(lista: string[], sublista: string[], id: string, destino: number): string[] {
+  const movida = moverA(sublista, id, destino);
+  let k = 0;
+  return lista.map((x) => (sublista.includes(x) ? movida[k++]! : x));
+}
+
 export const CLAVE_SONIDO = "futbolhoy:sonido";
 
 /** «Sonido y vibración»: activado salvo que se guardara "0". */

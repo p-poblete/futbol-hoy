@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { LISTA_INICIAL } from "../src/lib/catalogo";
-import { equiposConocidos, escribirEquipos, escribirLigas, leerEquipos, leerLigas, moverA } from "../src/lib/preferencias";
+import { equiposConocidos, escribirEquipos, escribirLigas, leerEquipos, leerLigas, moverA, moverEnSublista } from "../src/lib/preferencias";
 
 describe("preferencias de ligas", () => {
   it("sin clave o JSON inválido → lista inicial", () => {
@@ -34,6 +34,12 @@ describe("preferencias de equipos", () => {
   it("ids desconocidos se ignoran al mostrar", () => {
     const lista = [{ id: "1" }, { id: "2" }];
     expect(equiposConocidos(["2", "zzz", "1"], lista)).toEqual([{ id: "2" }, { id: "1" }]);
+  });
+});
+
+describe("moverEnSublista", () => {
+  it("ordena las copas entre sí y deja las ligas en su sitio", () => {
+    expect(moverEnSublista(["c1", "l1", "c2", "l2", "c3"], ["c1", "c2", "c3"], "c3", 0)).toEqual(["c3", "l1", "c1", "l2", "c2"]);
   });
 });
 
