@@ -204,7 +204,7 @@ Se construye sobre la salida actual de `calcularPortada` (`src/lib/portada.ts`).
 - **Carga:**
   - Esqueletos con la forma de las capas: un título, dos carteles de 112 px y tres mini carteles de 44 px.
   - Las alturas reservadas coinciden con las reales, para que el CLS quede < 0,1.
-- **Error sin datos:** mensaje en tinta («No se pudieron cargar los partidos. Comprueba la conexión.») y «Reintentar» (primario).
+- **Error sin datos:** mensaje en tinta («No se pudieron cargar los partidos.» y la causa: «ESPN, la fuente de los datos, no responde ahora.» o «No hay conexión a internet.») y «Reintentar» (primario).
 - **Día vacío:**
   - Se da cuando, después del reparto, no hay Tu equipo, En vivo, Próximos ni Resultados propios, y el día no está en el nivel 4.
   - Texto único: «No hay partidos de tus ligas este día».

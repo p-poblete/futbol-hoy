@@ -89,7 +89,7 @@ Para volver atrás, usa *Deployments* en el panel del Worker.
 ## Limitaciones de la fuente de datos
 
 - Se usa la API pública de ESPN (`site.api.espn.com`), no documentada y sin garantías: puede cambiar o dejar de responder sin aviso.
-- Si ESPN responde 403 o 5xx, se reintenta una vez. Si sigue fallando, se muestra la última copia buena de ese día (hasta 3 h) con el aviso «Sin actualizar desde»; sin copia, el día entero da error. El detalle de un partido sigue la misma regla. Nunca se muestra una lista parcial.
+- Si ESPN responde 403 o 5xx, se reintenta una vez. Si sigue fallando, el navegador consulta a ESPN directamente y, si tampoco puede, se muestra la última copia buena de ese día (hasta 3 h) con el aviso «Sin actualizar desde»; sin copia, el día entero da error. El detalle de un partido sigue la misma regla. Nunca se muestra una lista parcial.
 - Solo se admiten fechas a 7 días o menos de hoy.
 - Los datos pueden ir con retraso: se guardan en caché 30 s cuando hay partidos en vivo o por empezar en la próxima hora y 10 min en otro caso. La lista de equipos, 24 h (1 h si falla alguna liga).
 - El buscador de equipos no consulta las copas nacionales.

@@ -11,6 +11,7 @@ import type { Partido } from "../lib/tipos";
 import { aplicarCambios, avisoGol, bandaGol, bandaSilbato, botaPunto, bajarHoja, capturar, cesped, desplegar, entradaInicial, entrarPanel, estrella, limpiarHoja, moverInd, posicionarInd, reducido as movimientoReducido, salirPanel, subirHoja, tiron, vibrar, type Rango } from "./movimiento";
 import { detectar, elegir, fotografiar, type Evento, type Foto } from "../lib/eventos";
 import { PITO_EMPIEZA, PITO_FINAL } from "../lib/sonido";
+import { pedirDetalle, pedirPartidos } from "./api";
 import type { Detalle } from "../lib/detalle";
 import { htmlDetalle, type PestanaDetalle } from "./detalle";
 import { ajustarSonido, pitar, sonidoActivo } from "./silbato";
@@ -140,11 +141,7 @@ function partidoValido(p: any): boolean {
 }
 
 async function pedirDia(fecha: string): Promise<Dia & { zona?: string; copia: boolean }> {
-  const r = await fetch(`/api/partidos?fecha=${fecha}&zona=${encodeURIComponent(zona)}`, {
-    signal: AbortSignal.timeout(15_000),
-  });
-  if (!r.ok) throw new Error(`HTTP ${r.status}`);
-  const j = (await r.json()) as { partidos?: unknown; actualizado?: unknown; zona?: unknown; copia?: unknown };
+  const j = (await pedirPartidos(fecha, zona)) as { partidos?: unknown; actualizado?: unknown; zona?: unknown; copia?: unknown };
   const actualizado = Date.parse(String(j.actualizado));
   if (!Array.isArray(j.partidos) || Number.isNaN(actualizado) || !j.partidos.every(partidoValido))
     throw new Error("respuesta inesperada");
@@ -466,7 +463,7 @@ function render(sinAnimar = false, celebrado?: { id: string; lado?: "l" | "v"; f
   let html: string;
   if (listo) html = pestana === "hoy" ? vistaHoy(ahora) : vistaOtroDia(ahora);
   else if (error)
-    html = `<div class="error" role="alert"><p>No se pudieron cargar los partidos. Comprueba la conexión.</p><button type="button" id="reintentar">Reintentar</button></div>`;
+    html = `<div class="error" role="alert"><p>No se pudieron cargar los partidos. ${navigator.onLine ? "ESPN, la fuente de los datos, no responde ahora." : "No hay conexión a internet."}</p><button type="button" id="reintentar">Reintentar</button></div>`;
   else html = esqueleto;
   panel.setAttribute("aria-busy", String(!listo && !error));
   pintarFechas();
@@ -1147,10 +1144,9 @@ async function cargarDetalle(): Promise<void> {
   if (!id) return;
   let datos: Detalle | null = null;
   try {
-    const r = await fetch(`/api/partido?id=${encodeURIComponent(id)}`, { signal: AbortSignal.timeout(15_000) });
-    if (r.ok) datos = (await r.json()) as Detalle;
+    datos = await pedirDetalle(id);
   } catch {
-    // Sin red o sin respuesta a tiempo: se trata igual que un error de la API.
+    // Ni la API ni ESPN respondieron: se pinta el error con «Reintentar».
   }
   if (detPartido?.id !== id || !detalle.open) return; // se cerró o se abrió otro mientras cargaba
   detError = !datos;
