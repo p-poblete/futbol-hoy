@@ -8,6 +8,7 @@ const BASE = "https://site.api.espn.com/apis/site/v2/sports/soccer/all/scoreboar
  * Si llegamos al tope el día falla: nunca una lista incompleta (criterio 9).
  */
 const LIMITE = 1000;
+const ESPERA_REINTENTO = 400;
 
 type Obj = Record<string, unknown>;
 
@@ -99,7 +100,14 @@ export function crearProveedorEspn(fetchFn: typeof fetch = fetch): Proveedor {
       if (!/^\d{8}$/.test(diaEspn)) throw new ErrorProveedor(`Día inválido: ${diaEspn}`);
       let res: Response;
       try {
-        res = await fetchFn(`${BASE}?dates=${diaEspn}&limit=${LIMITE}`, { signal: AbortSignal.timeout(8000) });
+        const pedir = () => fetchFn(`${BASE}?dates=${diaEspn}&limit=${LIMITE}`, { signal: AbortSignal.timeout(6000) });
+        res = await pedir();
+        // ESPN responde 403 de forma intermitente a los servidores de Cloudflare: un solo reintento.
+        if (res.status === 403 || res.status >= 500) {
+          await res.body?.cancel();
+          await new Promise((r) => setTimeout(r, ESPERA_REINTENTO));
+          res = await pedir();
+        }
       } catch (e) {
         throw new ErrorProveedor(`No se pudo contactar con ESPN: ${e instanceof Error ? e.message : String(e)}`);
       }

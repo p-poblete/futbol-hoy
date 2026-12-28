@@ -55,6 +55,20 @@ describe("obtenerDia", () => {
     expect(await cache.get("partidos/2026-12-20/Europe/Madrid")).toBeUndefined();
   });
 
+  it("si ESPN falla, sirve la última copia marcada y con su hora; pasadas 3 h, falla", async () => {
+    let t = AHORA;
+    const cache = crearCacheMemoria(() => t);
+    const partidosDelDia = vi.fn(async () => [partido("1", "2026-12-20T20:00:00.000Z")]);
+    await obtenerDia("2026-12-20", "America/Lima", { partidosDelDia }, cache, t);
+    partidosDelDia.mockRejectedValue(new ErrorProveedor("ESPN respondió 403"));
+    t += 3_600_000;
+    const r = await obtenerDia("2026-12-20", "America/Lima", { partidosDelDia }, cache, t);
+    expect(r).toMatchObject({ copia: true, actualizado: new Date(AHORA).toISOString() });
+    expect(r.partidos).toHaveLength(1);
+    t = AHORA + 3 * 3_600_000;
+    await expect(obtenerDia("2026-12-20", "America/Lima", { partidosDelDia }, cache, t)).rejects.toBeInstanceOf(ErrorProveedor);
+  });
+
   it("rechaza fechas inválidas", async () => {
     await expect(obtenerDia("20-12-2026", null, { partidosDelDia: async () => [] }, crearCacheMemoria())).rejects.toBeInstanceOf(RangeError);
   });

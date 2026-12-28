@@ -111,7 +111,7 @@ function fechaDe(p: Pestana): string {
   return p === "ayer" ? sumarDias(hoy, -1) : p === "manana" ? sumarDias(hoy, 1) : hoy;
 }
 function necesarias(): string[] {
-  return pestana === "hoy" ? [sumarDias(hoy, -1), hoy, sumarDias(hoy, 1)] : [fechaDe(pestana)];
+  return pestana === "hoy" ? [sumarDias(hoy, -1), hoy] : [fechaDe(pestana)];
 }
 const claveActual = () => necesarias().join(",");
 const hayError = () => errorClave === claveActual();
@@ -137,16 +137,16 @@ function partidoValido(p: any): boolean {
   );
 }
 
-async function pedirDia(fecha: string): Promise<Dia & { zona?: string }> {
+async function pedirDia(fecha: string): Promise<Dia & { zona?: string; copia: boolean }> {
   const r = await fetch(`/api/partidos?fecha=${fecha}&zona=${encodeURIComponent(zona)}`, {
     signal: AbortSignal.timeout(15_000),
   });
   if (!r.ok) throw new Error(`HTTP ${r.status}`);
-  const j = (await r.json()) as { partidos?: unknown; actualizado?: unknown; zona?: unknown };
+  const j = (await r.json()) as { partidos?: unknown; actualizado?: unknown; zona?: unknown; copia?: unknown };
   const actualizado = Date.parse(String(j.actualizado));
   if (!Array.isArray(j.partidos) || Number.isNaN(actualizado) || !j.partidos.every(partidoValido))
     throw new Error("respuesta inesperada");
-  return { partidos: j.partidos as Partido[], actualizado, zona: textoNoVacio(j.zona) ? (j.zona as string) : undefined };
+  return { partidos: j.partidos as Partido[], actualizado, zona: textoNoVacio(j.zona) ? (j.zona as string) : undefined, copia: j.copia === true };
 }
 
 /** Si cambió el día local, actualiza `hoy` y descarta días viejos. */
@@ -187,7 +187,9 @@ async function pedir(forzar = false): Promise<void> {
       const r = res[i]!;
       if (r.status === "fulfilled") {
         dias.set(f, { partidos: r.value.partidos, actualizado: r.value.actualizado });
-        fallidas.delete(f);
+        // Copia guardada porque ESPN falló: se pinta, con el aviso «Sin actualizar desde».
+        if (r.value.copia) fallidas.add(f);
+        else fallidas.delete(f);
       } else if (dias.has(f)) fallidas.add(f);
     });
     if (necesitadas.every((f) => dias.has(f))) {
@@ -1091,10 +1093,32 @@ async function seleccionar(p: Pestana, enfocar = false): Promise<void> {
 
 tiron(() => void pedir(true));
 
-document.getElementById("actualizar-cab")!.addEventListener("click", () => void pedir(true));
+/** Botones «Actualizar»: muestran que están trabajando y, si todo llegó, «Al día» durante un momento. */
+let vueltaActualizar = 0;
+function rotularActualizar(texto: string, ocupado = false): void {
+  for (const b of [document.querySelector("#actualizar-cab span"), document.getElementById("actualizar")]) {
+    if (!b) continue;
+    b.textContent = texto;
+    b.closest("button")!.setAttribute("aria-busy", String(ocupado));
+  }
+}
+async function actualizar(): Promise<void> {
+  if (enCurso) return;
+  clearTimeout(vueltaActualizar);
+  rotularActualizar("Actualizando…", true);
+  try {
+    await pedir(true);
+  } finally {
+    const alDia = necesarias().every((f) => dias.has(f) && !fallidas.has(f));
+    rotularActualizar(alDia ? "Al día" : "Actualizar");
+    vueltaActualizar = window.setTimeout(() => rotularActualizar("Actualizar"), 1600);
+  }
+}
+
+document.getElementById("actualizar-cab")!.addEventListener("click", () => void actualizar());
 
 pie.addEventListener("click", (e) => {
-  if ((e.target as HTMLElement).closest("#actualizar")) void pedir(true);
+  if ((e.target as HTMLElement).closest("#actualizar")) void actualizar();
 });
 
 botones.forEach((b, i) => {

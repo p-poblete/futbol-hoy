@@ -54,6 +54,14 @@ describe("crearProveedorEspn", () => {
     expect(partidos).toHaveLength(15);
     expect(String((f.mock.calls as unknown as string[][])[0]![0])).toMatch(/scoreboard\?dates=20261220&limit=\d+/);
   });
+  it("un 403 suelto se reintenta una vez; dos seguidos fallan", async () => {
+    const f = vi.fn(async () => Response.json(fixture)).mockImplementationOnce(async () => new Response("x", { status: 403 }));
+    expect(await crearProveedorEspn(f as unknown as typeof fetch).partidosDelDia("20261220")).toHaveLength(15);
+    expect(f).toHaveBeenCalledTimes(2);
+    const g = vi.fn(async () => new Response("x", { status: 403 }));
+    await expect(crearProveedorEspn(g as unknown as typeof fetch).partidosDelDia("20261220")).rejects.toThrow("403");
+    expect(g).toHaveBeenCalledTimes(2);
+  });
   it("HTTP de error, red caída y JSON inválido → ErrorProveedor", async () => {
     const casos = [
       async () => new Response("x", { status: 500 }),

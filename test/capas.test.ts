@@ -72,20 +72,17 @@ describe("repartirPortada", () => {
     expect(ids(c.proximos!.items)).toEqual([a.id]);
   });
 
-  it("nivel 3: título «Mañana a las…» y contador «mañana»", () => {
-    const m = p("premier", T("19:00", "2026-12-21"));
-    const c = repartirPortada(calc([m]));
-    expect(c.proximos?.titulo).toBe("Mañana a las 19:00");
-    expect(c.proximos?.contador).toBe("1 partido mañana");
-    const m2 = p("premier", T("19:00", "2026-12-21"));
-    expect(repartirPortada(calc([m, m2])).proximos?.contador).toBe("2 partidos mañana");
+  it("solo quedan partidos de mañana: mensaje, sin Próximos ni Otras", () => {
+    const c = repartirPortada(calc([p("premier", T("19:00", "2026-12-21")), p("otra", T("19:00", "2026-12-21"))]));
+    expect(c.mensaje).toBe("No quedan partidos hoy");
+    expect(todosIds(c)).toEqual([]);
   });
 
   it("nivel 4: mensaje, y Resultados y Otras siguen visibles", () => {
     const fin = p("premier", T("12:00"), "STATUS_FULL_TIME");
     const ofin = p("otra", T("12:00"), "STATUS_FULL_TIME");
     const c = repartirPortada(calc([fin, ofin]));
-    expect(c.mensaje).toBe("No quedan partidos hoy ni mañana");
+    expect(c.mensaje).toBe("No quedan partidos hoy");
     expect(c.enVivo).toBeNull();
     expect(c.proximos).toBeNull();
     expect(c.resultados?.items).toHaveLength(1);
@@ -103,7 +100,7 @@ describe("repartirPortada", () => {
   it("día vacío: sin nada propio y fuera del nivel 4; Otras con partidos", () => {
     const o = p("otra", T("12:00"), "STATUS_FULL_TIME");
     const vacio = repartirPortada(calc([o]));
-    expect(vacio.mensaje).toBe("No quedan partidos hoy ni mañana");
+    expect(vacio.mensaje).toBe("No quedan partidos hoy");
     // Con Tu equipo (corte 4) quitando todo lo propio, la portada queda vacía solo si no hay Tu equipo.
     const a = p("premier", T("19:00"));
     const base = calc([a]);

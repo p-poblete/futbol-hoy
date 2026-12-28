@@ -122,10 +122,10 @@ Se construye sobre la salida actual de `calcularPortada` (`src/lib/portada.ts`).
 3. **Próximos:**
    - Contiene los `paraVerAhora.items` por jugar seguidos de `masTarde.grupos`, sin duplicados y en el orden en que llegan.
    - A la derecha, «N hoy».
-   - **Respaldos:** si `paraVerAhora.nivel` es 1, 2 o 3, no hay nada propio en vivo y los `paraVerAhora.items` van en la capa Próximos. El título de esa capa pasa a ser `paraVerAhora.etiqueta` («Lo próximo», «En otras ligas», «Mañana a las HH:MM»). Nunca se cambia el título de «Tu equipo» ni de Resultados.
+   - **Respaldos:** si `paraVerAhora.nivel` es 1 o 2, no hay nada propio en vivo y los `paraVerAhora.items` van en la capa Próximos. El título de esa capa pasa a ser `paraVerAhora.etiqueta` («Lo próximo», «En otras ligas»). Nunca se cambia el título de «Tu equipo» ni de Resultados.
      - En el nivel 2, los partidos son de otras ligas, como ahora. Esos items no se repiten en Otras ligas.
-     - En el nivel 3, el contador dice «N partidos mañana».
-     - En el nivel 4 se muestra su mensaje («No quedan partidos hoy ni mañana») en lugar de En vivo y Próximos; si esas capas tienen partidos propios (p. ej. estado sin confirmar), se pintan bajo el mensaje. Resultados y Otras ligas siguen debajo si tienen partidos.
+     - El nivel 3 (partidos de mañana en «Hoy») se retiró el 2026-12-28.
+     - En el nivel 4 se muestra su mensaje («No quedan partidos hoy») en lugar de En vivo y Próximos; si esas capas tienen partidos propios (p. ej. estado sin confirmar), se pintan bajo el mensaje. Resultados y Otras ligas siguen debajo si tienen partidos.
 4. **Resultados:**
    - Contiene los `finalizados.grupos` (de mis ligas o con favorito), en mini cartel (3.6).
    - A la derecha, «N de tus ligas».
@@ -243,7 +243,7 @@ Motivo: con las reglas RGB, Rayo e Ipswich acababan en gris `#434343` y Málaga 
 - [ ] **C6** · En los dos temas, ninguna mitad de cartel tiene un contraste < 1,6 con la placa. Ningún texto (nombres, horas, etiquetas, apoyo) baja de 4,5:1, o de 3:1 si mide ≥ 18,66 px en negrita o ≥ 24 px. Hay un test unitario de la regla de la mitad y de `textoSobre`.
 - [ ] **C7** · Dado un partido de hoy que empieza en 45 min, la placa muestra «45 min» grande y «21:45» pequeño. Con 60 min muestra «1 h»; con 65 min, «1 h 05»; con 30 s o con la hora ya pasada y el estado por jugar, «Ya empieza». A 6 h o más, o en Mañana, muestra la hora grande. Hay un test con todos estos casos.
 - [ ] **C8** · Dado un conjunto de datos con partidos de mis ligas en vivo, por jugar y finalizados, la portada «Hoy» muestra, en este orden, En vivo → Próximos → Resultados → Otras ligas. Ningún partido aparece dos veces, y Otras ligas empieza plegada.
-- [ ] **C9** · Dado `paraVerAhora.nivel` 1, 2 o 3, la capa Próximos lleva la etiqueta del respaldo como título; en el nivel 3, el contador dice «mañana». Dado el nivel 4, se muestra su mensaje, y Resultados y Otras ligas siguen visibles. Con un favorito jugando, «Tu equipo» conserva su título. Dado un día sin nada propio (y fuera del nivel 4), aparece «No hay partidos de tus ligas este día» con Otras ligas abiertas.
+- [ ] **C9** · Dado `paraVerAhora.nivel` 1 o 2, la capa Próximos lleva la etiqueta del respaldo como título. Dado el nivel 4, se muestra su mensaje, y Resultados y Otras ligas siguen visibles. Con un favorito jugando, «Tu equipo» conserva su título. Dado un día sin nada propio (y fuera del nivel 4), aparece «No hay partidos de tus ligas este día» con Otras ligas abiertas.
 - [ ] **C10** · El resumen de Otras ligas cuenta bien los en vivo, próximos y resultados, y omite los ceros.
 - [ ] **C11** · El encabezado de liga queda fijo arriba mientras se desplazan sus partidos y no tapa el primer cartel.
 - [ ] **C12** · En un resultado, el ganador lleva la franja verde en su borde exterior y va en 700; ninguna mitad se atenúa. En empate, sin franja. El lector de pantalla anuncia «Equipo A N, Equipo B M, final».

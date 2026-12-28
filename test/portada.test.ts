@@ -91,17 +91,15 @@ describe("respaldo escalonado", () => {
     expect(ids(r.masTarde.verMas.flatMap((g) => g.items))).toEqual([luego.id]);
   });
 
-  it("nivel 3 «Mañana a las HH:MM»: prefiere Mis ligas aunque otra liga empiece antes", () => {
+  it("«Hoy» nunca muestra partidos de mañana, ni de Mis ligas ni de favoritos", () => {
     const fin = p("premier", T("12:00"), "STATUS_FULL_TIME");
-    const otra = p("otra", T("09:00", "2026-12-21"));
-    const mi1 = p("laliga", T("10:05", "2026-12-21"));
-    const mi2 = p("premier", T("10:10", "2026-12-21"));
-    const r = calc([fin, otra, mi2, mi1]);
-    expect(r.paraVerAhora).toMatchObject({ nivel: 3, etiqueta: "Mañana a las 10:05" });
-    expect(ids(r.paraVerAhora.items)).toEqual([mi2.id, mi1.id]);
+    const man = [p("laliga", T("00:00", "2026-12-21")), p("otra", T("09:00", "2026-12-21"), "STATUS_SCHEDULED", "fav")];
+    const r = calc([fin, ...man], LISTA_INICIAL, ["fav"]);
+    expect(r.paraVerAhora).toMatchObject({ nivel: 4, mensaje: "No quedan partidos hoy", items: [], verMas: [] });
+    expect(ids([...r.masTarde.grupos, ...r.masTarde.verMas, ...r.finalizados.grupos, ...r.finalizados.verMas].flatMap((g) => g.items))).toEqual([fin.id]);
   });
 
-  it("un partido de hoy con estado desconocido impide el nivel 3 y va a «Más tarde»", () => {
+  it("un partido de hoy con estado desconocido avisa y va a «Más tarde»", () => {
     const desc = p("premier", T("20:00"), "STATUS_RARO");
     const man = p("laliga", T("10:00", "2026-12-21"));
     const r = calc([desc, man]);
@@ -110,25 +108,17 @@ describe("respaldo escalonado", () => {
     expect(ids(r.masTarde.grupos.flatMap((g) => g.items))).toContain(desc.id);
   });
 
-  it("un desconocido que empezó hace más de 3 h ya no impide el nivel 3", () => {
+  it("un desconocido que empezó hace más de 3 h ya no cuenta como posible partido en juego", () => {
     const viejo = p("premier", T("14:59"), "STATUS_RARO");
     const limite = p("premier", T("15:01"), "STATUS_RARO");
-    const man = p("laliga", T("10:00", "2026-12-21"));
-    expect(calc([viejo, man]).paraVerAhora).toMatchObject({ nivel: 3, etiqueta: "Mañana a las 10:00" });
-    expect(calc([limite, man]).paraVerAhora).toMatchObject({ nivel: 4 });
+    expect(calc([viejo]).paraVerAhora.mensaje).toBe("No quedan partidos hoy");
+    expect(calc([limite]).paraVerAhora.mensaje).toBe("Estado sin confirmar: revisa Próximos");
   });
 
-  it("nivel 3 sin Mis ligas mañana → cualquier liga", () => {
-    const otra = p("otra", T("09:00", "2026-12-21"));
-    const r = calc([otra]);
-    expect(r.paraVerAhora).toMatchObject({ nivel: 3, etiqueta: "Mañana a las 09:00" });
-    expect(ids(r.paraVerAhora.items)).toEqual([otra.id]);
-  });
-
-  it("nivel 4: nada hoy ni mañana; los finalizados siguen visibles", () => {
+  it("nivel 4: nada hoy; los finalizados siguen visibles", () => {
     const fin = p("premier", T("12:00"), "STATUS_FULL_TIME");
     const r = calc([fin]);
-    expect(r.paraVerAhora).toMatchObject({ nivel: 4, mensaje: "No quedan partidos hoy ni mañana", items: [] });
+    expect(r.paraVerAhora).toMatchObject({ nivel: 4, mensaje: "No quedan partidos hoy", items: [] });
     expect(ids(r.finalizados.grupos.flatMap((g) => g.items))).toEqual([fin.id]);
   });
 });

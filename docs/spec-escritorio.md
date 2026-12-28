@@ -64,7 +64,7 @@ El esqueleto de carga lleva bloques extra con una clase que los oculta por debaj
 
 ### 3.5 Puntero y foco
 
-- Con `@media (hover: hover)`: «Ajustes», «Actualizar», las pestañas de día no seleccionadas, el `summary` de Otras ligas y los botones de Ajustes muestran un estado hover visible (subrayado o fondo `--hueco`/`--tab`, coherente con cada control). No se añade hover a los carteles: no son interactivos.
+- Con `@media (hover: hover)`: «Ajustes», «Actualizar», las pestañas de día no seleccionadas, el `summary` de Otras ligas y los botones de Ajustes muestran un estado hover visible (subrayado o fondo `--hueco`/`--tab`, coherente con cada control). Los carteles tienen relieve al pasar el puntero desde el 2026-12-28 (petición de Piero), sin cursor de enlace mientras no abran nada.
 - Los controles nuevos o recolocados conservan el `:focus-visible` actual (contorno de 3 px; en la banda, color `--fg`).
 
 ### 3.6 Lo que debe seguir funcionando igual

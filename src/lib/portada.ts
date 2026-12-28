@@ -1,5 +1,5 @@
 import { competicionDeSlug, posicionCatalogo } from "./catalogo";
-import { fechaLocal, horaLocal, intervaloDia, offsetMs, sumarDias } from "./dia";
+import { fechaLocal, intervaloDia, offsetMs } from "./dia";
 import type { Partido } from "./tipos";
 
 const FRANJA_MS = 15 * 60_000;
@@ -27,12 +27,12 @@ export interface Seccion {
   verMas: Grupo[];
 }
 
-export type NivelRespaldo = 0 | 1 | 2 | 3 | 4;
+export type NivelRespaldo = 0 | 1 | 2 | 4;
 
 export interface ParaVerAhora {
-  /** 0 = bloque normal; 1–4 = respaldo escalonado (spec §3). */
+  /** 0 = bloque normal; 1, 2 y 4 = respaldo escalonado (spec §3). El 3 (partidos de mañana) se retiró: «Hoy» solo muestra hoy. */
   nivel: NivelRespaldo;
-  /** «Lo próximo», «En otras ligas», «Mañana a las HH:MM» o null en el nivel 0. */
+  /** «Lo próximo», «En otras ligas» o null en el nivel 0. */
   etiqueta: string | null;
   /** Solo en el nivel 4. */
   mensaje: string | null;
@@ -53,7 +53,7 @@ type Cmp = (a: Item, b: Item) => number;
 
 /**
  * Función pura de la portada (spec §6).
- * `partidos` puede mezclar ayer, hoy y mañana; `ahora` en ms UTC; `misLigas` son ids del catálogo.
+ * `partidos` puede mezclar días: solo cuentan los de hoy y los que siguen en vivo desde ayer; `ahora` en ms UTC; `misLigas` son ids del catálogo.
  */
 export function calcularPortada(
   partidos: Partido[],
@@ -64,7 +64,6 @@ export function calcularPortada(
 ): Portada {
   const fecha = fechaLocal(ahora, zona);
   const hoy = intervaloDia(fecha, zona);
-  const manana = intervaloDia(sumarDias(fecha, 1), zona);
   const favs = new Set(misEquipos);
   const enMis = new Set(misLigas);
   const posMis = (i: Item) => {
@@ -100,7 +99,6 @@ export function calcularPortada(
   const cmpOtras = ord(porFranja, porCatalogo, porHora);
 
   const hoyItems: Item[] = [];
-  const mananaItems: Item[] = [];
   const vistos = new Set<string>();
   for (const p of partidos) {
     if (vistos.has(p.id)) continue;
@@ -108,9 +106,6 @@ export function calcularPortada(
     const inicio = Date.parse(p.inicio);
     if (inicio >= hoy.inicio && inicio < hoy.fin) hoyItems.push(crear(p));
     else if (inicio < hoy.inicio && p.estado.apartado === "vivo") hoyItems.push(crear(p));
-    else if (inicio >= manana.inicio && inicio < manana.fin && p.estado.apartado === "porJugar") {
-      mananaItems.push(crear(p));
-    }
   }
 
   const vivos = hoyItems.filter((i) => i.partido.estado.apartado === "vivo");
@@ -155,20 +150,10 @@ export function calcularPortada(
       verMas: [],
     };
   } else if (hoyItems.some((i) => i.partido.estado.apartado === "desconocido" && t(i) > ahora - VENTANA_MS)) {
-    // Un estado sin confirmar que empezó hace menos de 3 h (o aún no empieza) podría estar en juego: no se salta a mañana.
+    // Un estado sin confirmar que empezó hace menos de 3 h (o aún no empieza) podría estar en juego.
     bloque = { nivel: 4, etiqueta: null, mensaje: "Estado sin confirmar: revisa Próximos", items: [], verMas: [] };
-  } else if (mananaItems.length > 0) {
-    const propiosManana = mananaItems.filter((i) => i.propio);
-    const items = primeraFranja(propiosManana.length > 0 ? propiosManana : mananaItems, cmpProximos);
-    bloque = {
-      nivel: 3,
-      etiqueta: `Mañana a las ${horaLocal(Math.min(...items.map(t)), zona)}`,
-      mensaje: null,
-      items,
-      verMas: [],
-    };
   } else {
-    bloque = { nivel: 4, etiqueta: null, mensaje: "No quedan partidos hoy ni mañana", items: [], verMas: [] };
+    bloque = { nivel: 4, etiqueta: null, mensaje: "No quedan partidos hoy", items: [], verMas: [] };
   }
 
   const usados = new Set([...bloque.items, ...bloque.verMas].map((i) => i.partido.id));

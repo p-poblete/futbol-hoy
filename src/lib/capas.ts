@@ -112,9 +112,9 @@ export function repartirPortada(portada: Portada, op: OpcionesCapas = {}): Capas
   const flat = (s: Seccion) => s.grupos.flatMap((g) => g.items);
   const flatMas = (s: Seccion) => s.verMas.flatMap((g) => g.items);
 
-  const respaldo = b.nivel >= 1 && b.nivel <= 3;
+  const respaldo = b.nivel === 1 || b.nivel === 2;
   // Nivel 0: los vivos propios van a En vivo; el resto de «Para ver ahora» abre Próximos.
-  // Niveles 1–3: nada propio en vivo, todo va a Próximos con la etiqueta del respaldo.
+  // Niveles 1 y 2: nada propio en vivo, todo va a Próximos con la etiqueta del respaldo.
   const enVivo = depurar(respaldo ? [] : b.items.filter((i) => apartadoDe(i) === "vivo"), vistos, excluir);
   const proximos = depurar(
     [...(respaldo ? b.items : b.items.filter((i) => apartadoDe(i) !== "vivo")), ...flat(portada.masTarde)],
@@ -127,12 +127,11 @@ export function repartirPortada(portada: Portada, op: OpcionesCapas = {}): Capas
   const otrasProx = depurar([...b.verMas.filter((i) => apartadoDe(i) !== "vivo"), ...flatMas(portada.masTarde)], vistos, excluir);
   const otrasRes = depurar(flatMas(portada.finalizados), vistos, excluir);
 
-  const manana = b.nivel === 3 && flat(portada.masTarde).length === 0;
   return armar(
     enVivo,
     proximos,
     respaldo ? (b.etiqueta ?? "Próximos") : "Próximos",
-    manana ? "mañana" : b.nivel === 3 ? "" : "hoy",
+    "hoy",
     resultados,
     b.nivel === 4 ? b.mensaje : null,
     otras(otrasVivo, otrasProx, otrasRes),

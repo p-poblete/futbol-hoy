@@ -9,7 +9,7 @@ Versión: 0.8 · Fecha: 2026-12-20 · Estado: cortes 1–3 hechos; revisada (pez
 - **Objetivo:** una web que, al abrirla, enseña primero lo que se puede ver ya (en vivo o a punto de empezar) y después los partidos de fútbol de hoy de las mejores ligas y competiciones del mundo, con su hora local y su estado. Un asistente en lenguaje natural responde preguntas con datos reales y vigentes (resultados en vivo y recientes, próximos partidos, tablas). Otros deportes quedan para después de la v1.
 - **Flujo básico (prioridad):** el usuario abre la página y ve al momento los partidos de hoy con la hora de su zona, sin escribir nada. Puede cambiar a ayer o mañana. El chat complementa este flujo, no lo sustituye.
 - **Usuario:** aficionados al fútbol internacional que consultan desde el móvil «¿qué partidos hay hoy y a qué hora?». No está centrado en ningún país. Segundo público: reclutadores que revisan el portafolio de desarrollador de IA.
-- **Métrica de éxito:** la portada no muestra nunca en «Hoy» un partido de otro día sin etiquetarlo. Las únicas excepciones son los respaldos etiquetados «Mañana a las HH:MM» y «Empezó ayer». En un conjunto de evaluación de 30 preguntas al chat, al menos el 90 % de las respuestas acierta fecha, equipos y hora, y ninguna confunde «hoy» con «ayer».
+- **Métrica de éxito:** la portada no muestra nunca en «Hoy» un partido de otro día sin etiquetarlo. La única excepción es «Empezó ayer», para los que siguen en vivo. En un conjunto de evaluación de 30 preguntas al chat, al menos el 90 % de las respuestas acierta fecha, equipos y hora, y ninguna confunde «hoy» con «ayer».
 - **Fecha límite y horas disponibles:** sin fecha fija; se avanza por cortes.
 
 ## 2. Problema
@@ -26,9 +26,9 @@ Al buscar en Google «partidos de hoy», aparecen los partidos finalizados de ay
       - **Respaldo escalonado**, para que el bloque nunca quede vacío:
         1. Si no hay nada de «Mis ligas» en vivo ni en las próximas 3 horas, muestra «Lo próximo»: la siguiente franja de 15 minutos con partidos de «Mis ligas» de hoy, aunque falten más de 3 horas.
         2. Si a «Mis ligas» no le queda nada por jugar ni en vivo hoy, muestra «En otras ligas»: lo que esté en vivo o empiece en las próximas 3 horas en competiciones fuera de la lista. Si no hay nada en esa ventana, muestra la siguiente franja de hoy de cualquier liga. El orden es por hora y, en caso de empate, por el orden del catálogo (las ligas que no están en el catálogo van al final).
-        3. Si hoy no queda nada por jugar ni en vivo en ninguna liga, muestra «Mañana a las HH:MM»: la primera franja de 15 minutos de mañana con partidos, primero de «Mis ligas» y, si no hay, de cualquier liga. Excepción: si hoy hay un partido con estado desconocido que aún no empieza o empezó hace menos de 3 horas (podría estar en juego), no se salta a mañana; el bloque dice «Estado sin confirmar: mira «Más tarde»» (decisión del 2026-12-20).
-        4. Si no hay partidos por jugar ni en vivo hoy ni mañana, el bloque dice «No quedan partidos hoy ni mañana». Los finalizados de hoy siguen visibles debajo.
-      - Cada respaldo lleva su etiqueta visible («Lo próximo», «En otras ligas», «Mañana a las HH:MM»), para que no parezca que es un partido en vivo o de hoy.
+        3. *(Retirado el 2026-12-28 por decisión de Piero: «Hoy» nunca muestra partidos de mañana.)* Si hoy hay un partido con estado desconocido que aún no empieza o empezó hace menos de 3 horas, el bloque lo avisa.
+        4. Si no hay partidos por jugar ni en vivo hoy, el bloque dice «No quedan partidos hoy». Los finalizados de hoy siguen visibles debajo.
+      - Cada respaldo lleva su etiqueta visible («Lo próximo», «En otras ligas»), para que no parezca que es un partido en vivo o de hoy.
     - Debajo del bloque: **«Más tarde»** (el resto de los partidos por jugar de hoy) y **«Finalizados»**. En los dos, los partidos se agrupan en bloques por competición en el orden de «Mis ligas» y, dentro de cada bloque, por hora de inicio. Un partido aparece en un solo apartado. Un apartado vacío no se muestra.
     - Las pestañas «Ayer» y «Mañana» no tienen bloque destacado: muestran los partidos de ese día agrupados por competición (en el orden de «Mis ligas») y, dentro, por hora.
     - Cada partido muestra los equipos, la hora local, el estado y el marcador. Los partidos en vivo muestran además el minuto.
@@ -68,7 +68,7 @@ Al buscar en Google «partidos de hoy», aparecen los partidos finalizados de ay
 
 ## 4. Criterios de aceptación
 
-1. [ ] Dado que hoy es D en la zona del navegador, cuando abro la página, entonces veo sin escribir nada solo partidos de D en esa zona, salvo los respaldos etiquetados «Mañana a las HH:MM» y «Empezó ayer»: primero «Para ver ahora», luego «Más tarde» y luego «Finalizados». Cada partido aparece una sola vez.
+1. [ ] Dado que hoy es D en la zona del navegador, cuando abro la página, entonces veo sin escribir nada solo partidos de D en esa zona, salvo los etiquetados «Empezó ayer»: primero «Para ver ahora», luego «Más tarde» y luego «Finalizados». Cada partido aparece una sola vez.
 2. [ ] Dado que a las 18:00 hay un partido de la Bundesliga en vivo, uno de la Premier a las 18:40, uno de la Serie A a las 18:35 y uno de LaLiga a las 20:30, con la lista inicial de «Mis ligas», entonces «Para ver ahora» muestra: Bundesliga (en vivo), Premier 18:40 y Serie A 18:35 (misma franja de 15 min, así que desempata la liga) y LaLiga 20:30. Este caso, y uno por cada nivel del respaldo, se cubre con tests de una función pura con datos fijos.
 3. [ ] Dado que «Mis ligas» no tiene partidos en vivo ni en las próximas 3 horas, entonces el bloque muestra el respaldo que toca según el orden escalonado, con su etiqueta. Si no hay partidos por jugar ni en vivo hoy ni mañana, muestra «No quedan partidos hoy ni mañana». Hay casos de test para: otras ligas solo dentro de 5 h, un partido en vivo que empezó ayer, un aplazado dentro de la ventana de 3 h, «Mis ligas» vacía y franjas en el límite (18:44 y 18:46).
 4. [ ] Dadas las pestañas Ayer y Mañana, cuando pulso una, entonces veo los partidos de D−1 o D+1 agrupados por competición y hora, sin bloque destacado.

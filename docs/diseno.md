@@ -16,7 +16,7 @@ Sigue `prefers-color-scheme`. Mismas formas en los dos modos; cambian solo el su
 
 | Token | Claro | Oscuro | Uso |
 |---|---|---|---|
-| `--suelo` | `#efefea` | `#0f0f0e` | Fondo de la página |
+| `--suelo` | `#ffffff` | `#191918` | Fondo de la página |
 | `--tinta` | `#111111` | `#efefea` | Texto principal y títulos |
 | `--suave` | `#5d5d57` | `#a3a39b` | Liga, notas, «Ver más» |
 | `--placa` | `#111111` | `#efefea` | Placa central del cartel, pestaña activa |
@@ -62,7 +62,7 @@ Luminancia: `(0,299 R + 0,587 G + 0,114 B) / 255`. La regla 3 necesita leer los 
 ## 5. Espacio y forma
 
 - Márgenes laterales de 16px. Entre carteles, 16px. Antes de cada título de apartado, 24px.
-- Esquinas rectas en todo (carteles, pestañas, etiquetas). Sin sombras, sin degradados ni bordes finos.
+- Esquinas rectas en todo (carteles, pestañas, etiquetas). **Relieve (2026-12-28, sustituye a «sin sombras ni degradados»):** los carteles llevan sombra neutra (`--sombra`), luz y sombra suaves sobre el color del club y, con puntero, crecen un 3 % con `--sombra-alta`. Sin brillos de color.
 - Ancho máximo del contenido en escritorio: 480px centrado (la app es de móvil; en escritorio se ve como columna).
 
 ## 6. Componentes
@@ -74,7 +74,7 @@ Definitivo desde el 2026-12-22: FÚTBOL HOY con la O como balón; paneles verdes
 Ocupan todo el ancho en tres partes iguales (separación 6px), fondo `--tab`, la activa en `--placa`. Son `<a>` o `<button>` con `aria-current` o `aria-selected`.
 
 ### Título de apartado
-«Para ver ahora», «Más tarde», «Finalizados» y los respaldos («Lo próximo», «En otras ligas», «Mañana a las HH:MM»). Los respaldos se escriben como título, para que nunca parezca «en vivo» o «hoy».
+«Para ver ahora», «Más tarde», «Finalizados» y los respaldos («Lo próximo», «En otras ligas»). Los respaldos se escriben como título, para que nunca parezca «en vivo» o «hoy».
 
 ### Cartel de partido (B1)
 - Encima, el nombre de la liga (13px, `--suave`).
