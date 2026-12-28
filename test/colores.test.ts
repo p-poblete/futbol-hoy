@@ -87,7 +87,7 @@ describe("colores de clubes v2 (spec-rediseno §3.8)", () => {
         expect(contraste(f.v, f.tv === "#fff" ? "#ffffff" : f.tv === "#000" ? "#000000" : "#111111"), etiqueta).toBeGreaterThanOrEqual(4.5);
       }
     }
-  });
+  }, 30_000); // recorre todos los pares: en un CI cargado supera los 5 s por defecto
 
   it("C22: el local solo cambia por blanco con alterno o por la placa", () => {
     for (const a of CLUBES) {
