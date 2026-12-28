@@ -99,4 +99,4 @@ Los nombres, escudos y logotipos pertenecen a sus titulares. El proyecto no est�
 
 ## Autoría y licencia
 
-Mantiene [p-poblete](https://github.com/p-poblete). El repositorio no incluye licencia.
+Mantiene [p-poblete](https://github.com/p-poblete). Código con licencia [MIT](LICENSE); no cubre los datos de ESPN ni los nombres, escudos y logotipos de terceros.
