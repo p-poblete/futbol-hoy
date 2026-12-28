@@ -4,6 +4,12 @@ Web que muestra los partidos de fútbol de hoy con la hora de tu zona, para sabe
 
 **Demo:** https://futbol-hoy.ppobletea.workers.dev · **Estado:** en desarrollo
 
+## Capturas
+
+![Portada de Fútbol Hoy en escritorio, con los partidos del día y la hora local](docs/capturas/escritorio.png)
+
+<img src="docs/capturas/movil.png" alt="Portada de Fútbol Hoy en un móvil, con los partidos del día en una sola columna" width="390">
+
 ## Funciones
 
 - Partidos de ayer, hoy y mañana, con hora local, marcador y minuto en vivo.
