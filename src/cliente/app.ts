@@ -1245,7 +1245,7 @@ detalle.addEventListener("close", () => {
   panel.querySelector<HTMLElement>(`[data-id="${CSS.escape(id ?? "")}"] .abre`)?.focus({ preventScroll: true });
 });
 
-tiron(() => void pedir(true));
+tiron(() => actualizar());
 
 /** Botones «Actualizar»: muestran que están trabajando y, si todo llegó, «Al día» durante un momento. */
 let vueltaActualizar = 0;

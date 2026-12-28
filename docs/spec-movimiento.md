@@ -86,6 +86,8 @@ La cuenta atrás (§3.3.6) y los números que ruedan sin banda guardan el texto 
 - Mientras se tira: `.app` entera baja con `transform: translateY(r)` con resistencia (`r = 130 × (1 − e^(−dy/170))` px), sin cambiar ninguna altura; en el hueco de arriba asoma el mismo césped (un pseudoelemento fijo de `body`, detrás de `.app`, solo visible mientras se tira) y aparece un balón blanco que baja y crece de 0,6 a 1. Sin texto ni cambio de color.
 - Al soltar pasado el umbral (70 px): el balón sale disparado hacia arriba con la estela del gol (240 ms `ACC`); al tocar el borde superior, 7 rayas en abanico, la cabecera tiembla 220 ms, el punto de la marca salta y se llama a `pedir(true)`. Por debajo del umbral, todo vuelve con `SUAVE` y no se actualiza.
 
+- **Cambios del 2026-12-28** (mandan sobre lo anterior; Piero: en el móvil no lo detectaba): en táctil el gesto vale desde cualquier punto de la página, no solo desde la cabecera; el umbral baja a 55 px (unos 94 px de dedo, antes 131), y tras soltar la página espera abierta 64 px con el balón girando hasta que llegan los datos (0,5–8 s) antes del chute.
+
 ### 3.6 Ajuste «Sonido y vibración»
 
 - Nueva fila en Ajustes, al final de la pestaña «Ligas», bajo un título «General»: interruptor accesible (`<button role="switch" aria-checked>`) «Sonido y vibración». **Activado por defecto** (decisión de Piero, 2026-12-20). Se guarda en `localStorage` con una clave nueva en `src/lib/preferencias.ts`.

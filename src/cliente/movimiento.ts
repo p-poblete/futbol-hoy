@@ -598,11 +598,14 @@ export function avisoGol(texto: string, arriba: boolean, alTocar: () => void): v
 
 // ---------- Tirar para actualizar ----------
 
+/** Hueco (px) que queda abierto mientras se actualiza. */
+const ESPERA_PX = 64;
+
 /**
- * Gesto de tirar de la cabecera hacia abajo con la página arriba del todo (§3.5).
- * Táctil con `touch*` (`touchmove` no pasivo, solo mientras se tira hacia abajo); ratón con eventos de puntero.
+ * Gesto de tirar hacia abajo con la página arriba del todo (§3.5): táctil desde cualquier punto; ratón, desde la cabecera.
+ * `touchmove` es no pasivo y solo se cancela mientras se tira. El balón gira hasta que `alActualizar` termina.
  */
-export function tiron(alActualizar: () => void): void {
+export function tiron(alActualizar: () => Promise<void>): void {
   const app = document.querySelector<HTMLElement>(".app");
   const banda = document.querySelector<HTMLElement>(".banda");
   if (!app || !banda) return;
@@ -644,12 +647,24 @@ export function tiron(alActualizar: () => void): void {
       visible = false;
     };
     if (reducido()) {
-      if (listo) alActualizar();
+      if (listo) void alActualizar();
       lim();
       return;
     }
     ocupado = true;
-    const r = resistencia(dy);
+    let r = resistencia(dy);
+    if (listo) {
+      // La página espera abierta, con el balón girando, hasta que llegan los datos (mín. 500 ms, máx. 8 s).
+      an(app, [{ transform: `translateY(${r}px)` }, { transform: `translateY(${ESPERA_PX}px)` }], 180, DEC);
+      r = ESPERA_PX;
+      app.style.transform = `translateY(${r}px)`;
+      ptr.style.opacity = "1";
+      ptr.style.transform = `translate(-50%, ${r - 50}px)`;
+      const giro = ptr.querySelector("svg")!.animate([{ rotate: "0deg" }, { rotate: "360deg" }], { duration: 700, iterations: Infinity });
+      const pausa = (ms: number) => new Promise<void>((ok) => setTimeout(ok, ms));
+      await Promise.all([Promise.race([alActualizar().catch(() => {}), pausa(8000)]), pausa(500)]);
+      giro.cancel();
+    }
     app.style.transform = "";
     // El césped de detrás se quita cuando `.app` ha vuelto, no antes (si no, asoma el fondo).
     const a = (vuelta = an(app, [{ transform: `translateY(${r}px)` }, { transform: "none" }], SUAVE.ms, SUAVE.easing));
@@ -684,20 +699,20 @@ export function tiron(alActualizar: () => void): void {
     }
     an(banda, [{ transform: "none" }, { transform: "translate(3px,-3px)" }, { transform: "translate(-3px,2px)" }, { transform: "translate(2px,-1px)" }, { transform: "none" }], 220, "linear");
     botaPunto("salta");
-    alActualizar();
     ocupado = false;
   };
 
   const empezar = (x: number, y: number) => {
-    if (ocupado || scrollY > 0) return;
+    if (ocupado || scrollY > 1) return;
     g = { x, y, dy: 0, tira: false };
   };
   const mover = (x: number, y: number): boolean => {
-    if (!g || scrollY > 0) return false;
+    if (!g || scrollY > 1) return false;
     const dx = x - g.x;
     const dy = y - g.y;
     if (!g.tira) {
-      if (Math.abs(dx) + Math.abs(dy) < 6) return false;
+      // Se cancela desde el primer píxel hacia abajo: si no, iOS se queda el gesto y ya no lo suelta.
+      if (Math.abs(dx) + Math.abs(dy) < 6) return esTiron(dx, dy);
       if (!esTiron(dx, dy)) {
         g = null;
         return false;
@@ -714,16 +729,24 @@ export function tiron(alActualizar: () => void): void {
     if (e?.tira) void soltar(cancelado ? 0 : e.dy);
   };
 
-  banda.addEventListener("touchstart", (e) => empezar(e.touches[0].clientX, e.touches[0].clientY), { passive: true });
-  banda.addEventListener(
+  // En `document`: con pocos partidos, `.app` no llega al final de la pantalla. Los diálogos se quedan su gesto.
+  document.addEventListener(
+    "touchstart",
+    (e) => {
+      if (e.touches.length > 1) return terminar(true); // pellizco
+      if (!document.querySelector("dialog[open]")) empezar(e.touches[0]!.clientX, e.touches[0]!.clientY);
+    },
+    { passive: true },
+  );
+  document.addEventListener(
     "touchmove",
     (e) => {
-      if (mover(e.touches[0].clientX, e.touches[0].clientY) && e.cancelable) e.preventDefault();
+      if (mover(e.touches[0]!.clientX, e.touches[0]!.clientY) && e.cancelable) e.preventDefault();
     },
     { passive: false },
   );
-  banda.addEventListener("touchend", () => terminar(false));
-  banda.addEventListener("touchcancel", () => terminar(true));
+  document.addEventListener("touchend", () => terminar(false));
+  document.addEventListener("touchcancel", () => terminar(true));
 
   banda.addEventListener("pointerdown", (e) => {
     if (e.pointerType !== "mouse" || e.button !== 0 || (e.target as HTMLElement).closest("button")) return;

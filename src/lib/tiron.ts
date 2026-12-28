@@ -1,7 +1,7 @@
 /** Lógica pura de «tirar para actualizar» (spec de movimiento §3.5). */
 
 /** Desplazamiento a partir del que se actualiza al soltar, en px de pantalla. */
-export const UMBRAL = 70;
+export const UMBRAL = 55;
 
 /** Resistencia: cuánto baja `.app` (px) para un arrastre `dy` (px del dedo). */
 export const resistencia = (dy: number): number => 130 * (1 - Math.exp(-Math.max(0, dy) / 170));

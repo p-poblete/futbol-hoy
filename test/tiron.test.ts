@@ -8,11 +8,11 @@ describe("tirar para actualizar", () => {
     expect(resistencia(100)).toBeGreaterThan(resistencia(50));
     expect(resistencia(5000)).toBeLessThan(130);
   });
-  it("el umbral se cruza hacia los 131,4 px de dedo", () => {
-    expect(resistencia(131)).toBeLessThan(UMBRAL);
-    expect(resistencia(132)).toBeGreaterThan(UMBRAL);
-    expect(pasaUmbral(120)).toBe(false);
-    expect(pasaUmbral(135)).toBe(true);
+  it("el umbral se cruza hacia los 93,6 px de dedo", () => {
+    expect(resistencia(93)).toBeLessThan(UMBRAL);
+    expect(resistencia(94)).toBeGreaterThan(UMBRAL);
+    expect(pasaUmbral(85)).toBe(false);
+    expect(pasaUmbral(100)).toBe(true);
   });
   it("solo es tirón bajando y más vertical que horizontal", () => {
     expect(esTiron(5, 20)).toBe(true);

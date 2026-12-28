@@ -2,6 +2,7 @@
 
 ## Estado actual (2026-12-28)
 
+- Tirar para actualizar (2026-12-28): desde cualquier punto en táctil, umbral de unos 94 px y balón girando hasta que llegan los datos (`docs/spec-movimiento.md` §3.5). Probado con toques emulados; falta en teléfono real.
 - ESPN da 403 a algunos centros de datos de Cloudflare (visto en GIG) y el reintento desde allí no basta: `src/cliente/api.ts` hace que el navegador pregunte a ESPN directamente (CORS abierto) si la API falla o solo tiene copia. `/api/equipos` no tiene este respaldo.
 - Detalle del partido (2026-12-28, `docs/spec-detalle.md`): cada cartel lleva un botón `.abre` que abre `<dialog id="detalle">`; `GET /api/partido?id=` (`src/lib/detalle.ts`) reduce el `summary` de ESPN; HTML en `src/cliente/detalle.ts`. En propia puerta, `team` de ESPN es el equipo beneficiado. Refresco en vivo probado con un partido simulado, no real. Posibles siguientes: tabla por liga, cabecera fija, más días, filtros.
 - Relieve e interactividad (2026-12-28): sombras y volumen en carteles, hover (3 %, escudos 16 %), fondo oscuro `#191918`, «Actualizar» con «Actualizando…»/«Al día». Mini cartel sin marcador con columna de 88 px («Cancelado» se cortaba). 217 tests, typecheck y build OK.
