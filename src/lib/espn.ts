@@ -94,31 +94,34 @@ export function normalizarRespuesta(json: unknown): Partido[] {
   return raiz.events.map(normalizar);
 }
 
+/** Pide JSON a ESPN; cualquier fallo es un ErrorProveedor. */
+export async function pedirEspn(url: string, fetchFn: typeof fetch): Promise<unknown> {
+  let res: Response;
+  try {
+    const pedir = () => fetchFn(url, { signal: AbortSignal.timeout(6000) });
+    res = await pedir();
+    // ESPN responde 403 de forma intermitente a los servidores de Cloudflare: un solo reintento.
+    if (res.status === 403 || res.status >= 500) {
+      await res.body?.cancel();
+      await new Promise((r) => setTimeout(r, ESPERA_REINTENTO));
+      res = await pedir();
+    }
+  } catch (e) {
+    throw new ErrorProveedor(`No se pudo contactar con ESPN: ${e instanceof Error ? e.message : String(e)}`);
+  }
+  if (!res.ok) throw new ErrorProveedor(`ESPN respondió ${res.status}`);
+  try {
+    return await res.json();
+  } catch {
+    throw new ErrorProveedor("ESPN no devolvió JSON válido");
+  }
+}
+
 export function crearProveedorEspn(fetchFn: typeof fetch = fetch): Proveedor {
   return {
     async partidosDelDia(diaEspn) {
       if (!/^\d{8}$/.test(diaEspn)) throw new ErrorProveedor(`Día inválido: ${diaEspn}`);
-      let res: Response;
-      try {
-        const pedir = () => fetchFn(`${BASE}?dates=${diaEspn}&limit=${LIMITE}`, { signal: AbortSignal.timeout(6000) });
-        res = await pedir();
-        // ESPN responde 403 de forma intermitente a los servidores de Cloudflare: un solo reintento.
-        if (res.status === 403 || res.status >= 500) {
-          await res.body?.cancel();
-          await new Promise((r) => setTimeout(r, ESPERA_REINTENTO));
-          res = await pedir();
-        }
-      } catch (e) {
-        throw new ErrorProveedor(`No se pudo contactar con ESPN: ${e instanceof Error ? e.message : String(e)}`);
-      }
-      if (!res.ok) throw new ErrorProveedor(`ESPN respondió ${res.status}`);
-      let json: unknown;
-      try {
-        json = await res.json();
-      } catch {
-        throw new ErrorProveedor("ESPN no devolvió JSON válido");
-      }
-      return normalizarRespuesta(json);
+      return normalizarRespuesta(await pedirEspn(`${BASE}?dates=${diaEspn}&limit=${LIMITE}`, fetchFn));
     },
   };
 }

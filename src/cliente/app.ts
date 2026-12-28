@@ -11,6 +11,8 @@ import type { Partido } from "../lib/tipos";
 import { aplicarCambios, avisoGol, bandaGol, bandaSilbato, botaPunto, bajarHoja, capturar, cesped, desplegar, entradaInicial, entrarPanel, estrella, limpiarHoja, moverInd, posicionarInd, reducido as movimientoReducido, salirPanel, subirHoja, tiron, vibrar, type Rango } from "./movimiento";
 import { detectar, elegir, fotografiar, type Evento, type Foto } from "../lib/eventos";
 import { PITO_EMPIEZA, PITO_FINAL } from "../lib/sonido";
+import type { Detalle } from "../lib/detalle";
+import { htmlDetalle, type PestanaDetalle } from "./detalle";
 import { ajustarSonido, pitar, sonidoActivo } from "./silbato";
 import { analizarColor, analizarEscudo, colorGuardado, contornoGuardado } from "./escudos";
 
@@ -200,6 +202,7 @@ async function pedir(forzar = false): Promise<void> {
   programar();
   try {
     render();
+    if (detalle.open) refrescarDetalle();
   } finally {
     // Tras volver de segundo plano, la última petición encadenada pinta sin celebrar; las siguientes sí.
     if (pendiente) {
@@ -253,22 +256,30 @@ function mitad(e: Partido["local"], lado: "l" | "v", fondo: string, favorito: bo
   return `<div class="eq ${lado}${clase}"${pend}${col}>${escudo(e, fondo)}<span class="nom">${esc(e.nombre)}${favorito ? `${ICONO.estrella}<span class="sr">(favorito)</span>` : ""}</span></div>`;
 }
 
-export function cartel(i: Item, ahora: number, grande?: { apoyo: string }): string {
-  const p = i.partido;
+/** Las dos mitades y la placa, iguales en el cartel y en el detalle. */
+function caja(p: Partido, ahora: number): string {
   const c = colores(p);
   const pl = placa(p, ahora, zona);
-  const fin = p.estado.apartado === "finalizado" ? " fin" : "";
-  const nota = i.empezoAyer ? `<span class="nota">Empezó ayer</span>` : "";
   const etiqueta = pl.etiqueta
     ? `<span class="${pl.vivo ? "vivo-tag" : "falta"}">${esc(pl.etiqueta)}</span>`
     : "";
   const favL = MIS_EQUIPOS.includes(p.local.id);
   const favV = MIS_EQUIPOS.includes(p.visitante.id);
-  const apoyo = grande ? `<p class="apoyo">${esc(grande.apoyo)}</p>` : "";
   const cuenta = p.estado.apartado === "porJugar" && /^(\d+ (min|h)( \d\d)?|Ya empieza)$/.test(pl.principal) ? ` data-cuenta="${esc(pl.principal)}"` : "";
   const rl = relojPartido(p);
   const reloj = rl ? `<i class="reloj${rl.descanso ? " ht" : ""}" style="--min:${rl.fraccion}" aria-hidden="true"></i>` : "";
-  return `<article class="p${fin}${grande ? " grande" : ""}" data-id="${esc(p.id)}" style="${estilo(c)}">${nota}<div class="caja">${mitad(p.local, "l", c.l, favL)}<div class="centro"><span class="${pl.marcador ? "marcador" : "hora"}${/^\d/.test(pl.principal) ? "" : " texto-placa"}"${cuenta}>${esc(pl.principal)}</span>${etiqueta}</div>${mitad(p.visitante, "v", c.v, favV)}${reloj}</div>${apoyo}</article>`;
+  return `<div class="caja">${mitad(p.local, "l", c.l, favL)}<div class="centro"><span class="${pl.marcador ? "marcador" : "hora"}${/^\d/.test(pl.principal) ? "" : " texto-placa"}"${cuenta}>${esc(pl.principal)}</span>${etiqueta}</div>${mitad(p.visitante, "v", c.v, favV)}${reloj}</div>`;
+}
+
+/** Botón invisible que cubre el cartel: abre el detalle con toque, clic o teclado. */
+const abre = (etiqueta: string) => `<button type="button" class="abre" aria-haspopup="dialog" aria-label="${esc(etiqueta)}"></button>`;
+
+export function cartel(i: Item, ahora: number, grande?: { apoyo: string }): string {
+  const p = i.partido;
+  const fin = p.estado.apartado === "finalizado" ? " fin" : "";
+  const nota = i.empezoAyer ? `<span class="nota">Empezó ayer</span>` : "";
+  const apoyo = grande ? `<p class="apoyo">${esc(grande.apoyo)}</p>` : "";
+  return `<article class="p${fin}${grande ? " grande" : ""}" data-id="${esc(p.id)}" style="${estilo(colores(p))}">${nota}${caja(p, ahora)}${apoyo}${abre(`Ver detalle: ${p.local.nombre} contra ${p.visitante.nombre}`)}</article>`;
 }
 
 /** «Tu equipo» (spec §3.5): carteles grandes con «Liga · estado» y, si hay, «Después: HH:MM». */
@@ -296,7 +307,7 @@ function miniCartel(i: Item): string {
     g === null
       ? `${p.local.nombre} contra ${p.visitante.nombre}, ${(p.estado.etiqueta ?? "sin resultado").toLowerCase()}`
       : `${p.local.nombre} ${p.local.goles}, ${p.visitante.nombre} ${p.visitante.goles}, final`;
-  return `<article class="p mini${g === "l" || g === "v" ? ` gana-${g}` : ""}" role="img" aria-label="${esc(aria)}" data-id="${esc(p.id)}" style="${estilo(c)}"><div class="caja">${mitad(p.local, "l", c.l, false, cl("l"))}<div class="centro">${centro}</div>${mitad(p.visitante, "v", c.v, false, cl("v"))}</div></article>`;
+  return `<article class="p mini${g === "l" || g === "v" ? ` gana-${g}` : ""}" data-id="${esc(p.id)}" style="${estilo(c)}"><div class="caja" aria-hidden="true">${mitad(p.local, "l", c.l, false, cl("l"))}<div class="centro">${centro}</div>${mitad(p.visitante, "v", c.v, false, cl("v"))}</div>${abre(`${aria}. Ver detalle`)}</article>`;
 }
 
 /** Carteles con un solo encabezado por liga: agrupa los partidos seguidos de la misma liga, sin cambiar el orden. */
@@ -476,7 +487,7 @@ function render(sinAnimar = false, celebrado?: { id: string; lado?: "l" | "v"; f
     // Eventos: la instantánea actual pasa a ser la anterior en este mismo momento.
     const clave = `${pestana}|${hoy}`;
     const foto = listo ? fotografiar(todos()) : null;
-    const comparar = !!foto && !!fotoPrevia && !!antes && fotoClave === clave && !volviendo && !ajustes.open && document.visibilityState === "visible";
+    const comparar = !!foto && !!fotoPrevia && !!antes && fotoClave === clave && !volviendo && !ajustes.open && !detalle.open && document.visibilityState === "visible";
     const eventos = comparar ? detectar(fotoPrevia!, foto!).filter((e) => cartelDe(e.id)) : [];
     fotoPrevia = foto;
     fotoClave = clave;
@@ -577,6 +588,7 @@ let repintando = false;
 // ---------- Mis ligas ----------
 
 const ajustes = document.getElementById("ajustes") as HTMLDialogElement;
+const detalle = document.getElementById("detalle") as HTMLDialogElement;
 const abrirAjustes = document.getElementById("abrir-ajustes") as HTMLButtonElement;
 const nombreLiga = (id: string) => CATALOGO.find((c) => c.id === id)?.nombre ?? id;
 
@@ -1090,6 +1102,152 @@ async function seleccionar(p: Pestana, enfocar = false): Promise<void> {
   render(true);
   entrarPanel(panel, dir);
 }
+
+// ---------- Detalle del partido (docs/spec-detalle.md) ----------
+
+let detPartido: Partido | null = null;
+let detDatos: Detalle | null = null;
+let detError = false;
+let detPestana: PestanaDetalle = "resumen";
+let detHtml = "";
+let detCerrando = false;
+
+function pintarDetalle(): void {
+  if (!detPartido) return;
+  // La portada refresca el marcador; si el partido ya no está cargado, se queda el último visto.
+  const p = (detPartido = todos().find((x) => x.id === detPartido!.id) ?? detPartido);
+  const inicio = Date.parse(p.inicio);
+  const dia = new Intl.DateTimeFormat("es", { weekday: "long", day: "numeric", month: "long", timeZone: zona }).format(inicio);
+  const html = htmlDetalle({
+    liga: p.ligaNombre,
+    estilo: estilo(colores(p)),
+    marcador: `<div class="p grande">${caja(p, Date.now())}</div>`,
+    equipos: [p.local.nombre, p.visitante.nombre],
+    ids: [p.local.id, p.visitante.id],
+    ficha: [["Fecha", `${dia}, ${horaLocal(inicio, zona)}`]],
+    sinEmpezar: p.estado.apartado === "porJugar",
+    datos: detDatos,
+    error: detError,
+    sinActualizar: detDatos && (detDatos.copia || detError) ? horaLocal(Date.parse(detDatos.actualizado), zona) : null,
+    pestana: detPestana,
+  });
+  if (html === detHtml) return;
+  detHtml = html;
+  // Al refrescar se conservan el foco y el desplazamiento.
+  const foco = detalle.contains(document.activeElement) ? document.activeElement!.id : "";
+  const y = detalle.scrollTop;
+  detalle.innerHTML = html;
+  detalle.scrollTop = y;
+  if (foco) (document.getElementById(foco) ?? document.getElementById("det-cerrar"))?.focus({ preventScroll: true });
+  revisarEscudos(detalle);
+}
+
+async function cargarDetalle(): Promise<void> {
+  const id = detPartido?.id;
+  if (!id) return;
+  let datos: Detalle | null = null;
+  try {
+    const r = await fetch(`/api/partido?id=${encodeURIComponent(id)}`, { signal: AbortSignal.timeout(15_000) });
+    if (r.ok) datos = (await r.json()) as Detalle;
+  } catch {
+    // Sin red o sin respuesta a tiempo: se trata igual que un error de la API.
+  }
+  if (detPartido?.id !== id || !detalle.open) return; // se cerró o se abrió otro mientras cargaba
+  detError = !datos;
+  if (datos) detDatos = datos;
+  pintarDetalle();
+}
+
+/** Tras cada sondeo de la portada: marcador siempre; incidencias si el partido se mueve o está a punto. */
+function refrescarDetalle(): void {
+  pintarDetalle();
+  const p = detPartido!;
+  if (p.estado.apartado === "vivo" || (p.estado.apartado === "porJugar" && Date.parse(p.inicio) <= Date.now() + 3_600_000) || detDatos?.copia) void cargarDetalle();
+}
+
+function abrirDetalle(id: string): void {
+  const p = todos().find((x) => x.id === id);
+  if (!p || detalle.open) return;
+  if (celebrando) {
+    detenerFiesta();
+    htmlPrevio = "";
+    render(true);
+  }
+  detPartido = p;
+  detDatos = null;
+  detError = false;
+  detPestana = "resumen";
+  detHtml = "";
+  pintarDetalle();
+  detalle.showModal();
+  detalle.scrollTop = 0;
+  subirHoja(detalle);
+  document.getElementById("det-cerrar")?.focus();
+  void cargarDetalle();
+}
+
+async function cerrarDetalle(): Promise<void> {
+  if (detCerrando || !detalle.open) return;
+  detCerrando = true;
+  await bajarHoja(detalle);
+  if (detalle.open) detalle.close();
+  else detCerrando = false;
+}
+
+panel.addEventListener("click", (e) => {
+  const id = (e.target as HTMLElement).closest(".abre")?.closest<HTMLElement>("[data-id]")?.dataset.id;
+  if (id) abrirDetalle(id);
+});
+// «cancel» también llega con el gesto Atrás de Android; Escape se intercepta en keydown, como en Ajustes.
+detalle.addEventListener("cancel", (e) => {
+  e.preventDefault();
+  void cerrarDetalle();
+});
+detalle.addEventListener("keydown", (e) => {
+  if (e.key === "Escape") {
+    e.preventDefault();
+    void cerrarDetalle();
+    return;
+  }
+  const t = (e.target as HTMLElement).closest<HTMLElement>("[data-det]");
+  const paso = { ArrowRight: 1, ArrowLeft: -1 }[e.key];
+  if (!t || !paso) return;
+  e.preventDefault();
+  const tabs = [...detalle.querySelectorAll<HTMLElement>("[data-det]")];
+  elegirPestanaDetalle(tabs[(tabs.indexOf(t) + paso + tabs.length) % tabs.length]!);
+});
+function elegirPestanaDetalle(b: HTMLElement): void {
+  detPestana = b.dataset.det as PestanaDetalle;
+  b.focus();
+  pintarDetalle();
+}
+let detVelo = false;
+detalle.addEventListener("pointerdown", (e) => {
+  detVelo = e.target === detalle;
+});
+detalle.addEventListener("click", (e) => {
+  const t = e.target as HTMLElement;
+  if (t === detalle) return void (detVelo && cerrarDetalle());
+  const tab = t.closest<HTMLElement>("[data-det]");
+  if (tab) return elegirPestanaDetalle(tab);
+  const a = t.closest<HTMLElement>("[data-a]")?.dataset.a;
+  if (a === "cerrar") void cerrarDetalle();
+  else if (a === "reintentar") {
+    detError = false;
+    pintarDetalle();
+    void cargarDetalle();
+  }
+});
+detalle.addEventListener("close", () => {
+  limpiarHoja(detalle);
+  detCerrando = false;
+  const id = detPartido?.id;
+  detPartido = null;
+  detalle.innerHTML = "";
+  htmlPrevio = "";
+  render(true);
+  panel.querySelector<HTMLElement>(`[data-id="${CSS.escape(id ?? "")}"] .abre`)?.focus({ preventScroll: true });
+});
 
 tiron(() => void pedir(true));
 

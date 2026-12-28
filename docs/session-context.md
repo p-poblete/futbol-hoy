@@ -2,6 +2,7 @@
 
 ## Estado actual (2026-12-28)
 
+- Detalle del partido (2026-12-28, `docs/spec-detalle.md`): cada cartel lleva un botón `.abre` que abre `<dialog id="detalle">`; `GET /api/partido?id=` (`src/lib/detalle.ts`) reduce el `summary` de ESPN; HTML en `src/cliente/detalle.ts`. En propia puerta, `team` de ESPN es el equipo beneficiado. Refresco en vivo probado con un partido simulado, no real. Posibles siguientes: tabla por liga, cabecera fija, más días, filtros.
 - Relieve e interactividad (2026-12-28): sombras y volumen en carteles, hover (3 %, escudos 16 %), fondo oscuro `#191918`, «Actualizar» con «Actualizando…»/«Al día». Mini cartel sin marcador con columna de 88 px («Cancelado» se cortaba). 217 tests, typecheck y build OK.
 - ESPN responde 403 de forma intermitente a la web publicada (3 de 20 peticiones de prueba): `espn.ts` reintenta una vez y `servicio.ts` sirve la última copia buena (3 h, `copia: true` → «Sin actualizar desde»). `/api/partidos` y `/api/equipos` registran el motivo del fallo. Pendiente: mirar en Observability cuántos 403 quedan; el login de `cf` no tiene ese permiso.
 - «Hoy» ya no muestra partidos de mañana (retirado el respaldo de nivel 3) ni pide ese día: si no queda nada, «No quedan partidos hoy». «Mañana» se carga al abrirla.

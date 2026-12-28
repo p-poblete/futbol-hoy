@@ -8,6 +8,7 @@ Web que muestra los partidos de fútbol de hoy con la hora de tu zona, para sabe
 
 - Partidos de ayer, hoy y mañana, con hora local, marcador y minuto en vivo.
 - La portada de hoy se ordena en En vivo, Próximos, Resultados y Otras ligas, y solo muestra partidos de hoy. Si no queda nada de tus ligas, propone los de otras.
+- Detalle al pulsar un partido: goles, tarjetas y cambios, estadísticas, alineaciones y tabla, según lo que ofrezca ESPN.
 - Actualización sola (cada 60 s si hay partidos en vivo o a menos de una hora), botón «Actualizar» y gesto de tirar para recargar.
 - Ajustes: elegir y ordenar ligas, copas y selecciones; marcar equipos favoritos, que salen destacados en «Tu equipo».
 - Avisos visuales de inicio, gol y final, con sonido y vibración que se pueden desactivar.
@@ -78,7 +79,7 @@ Para volver atrás, usa *Deployments* en el panel del Worker.
 
 ## Estructura
 
-- `src/pages/`: la portada y las rutas `/api/partidos`, `/api/equipos` y `/api/chat`.
+- `src/pages/`: la portada y las rutas `/api/partidos`, `/api/partido`, `/api/equipos` y `/api/chat`.
 - `src/lib/`: fuente de datos, fechas, caché, ordenación, colores y chat.
 - `src/cliente/`: código del navegador.
 - `test/`: tests y datos de ejemplo.
@@ -88,7 +89,7 @@ Para volver atrás, usa *Deployments* en el panel del Worker.
 ## Limitaciones de la fuente de datos
 
 - Se usa la API pública de ESPN (`site.api.espn.com`), no documentada y sin garantías: puede cambiar o dejar de responder sin aviso.
-- Si ESPN responde 403 o 5xx, se reintenta una vez. Si sigue fallando, se muestra la última copia buena de ese día (hasta 3 h) con el aviso «Sin actualizar desde»; sin copia, el día entero da error. Nunca se muestra una lista parcial.
+- Si ESPN responde 403 o 5xx, se reintenta una vez. Si sigue fallando, se muestra la última copia buena de ese día (hasta 3 h) con el aviso «Sin actualizar desde»; sin copia, el día entero da error. El detalle de un partido sigue la misma regla. Nunca se muestra una lista parcial.
 - Solo se admiten fechas a 7 días o menos de hoy.
 - Los datos pueden ir con retraso: se guardan en caché 30 s cuando hay partidos en vivo o por empezar en la próxima hora y 10 min en otro caso. La lista de equipos, 24 h (1 h si falla alguna liga).
 - El buscador de equipos no consulta las copas nacionales.
